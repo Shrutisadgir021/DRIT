@@ -112,6 +112,8 @@ AWS is the primary cloud and Azure is the recovery cloud, and **both are simulat
 
 ## Quick Start
 
+<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 159 tests, experiments with --check" width="100%"></p>
+
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
 
 ```powershell
@@ -128,6 +130,10 @@ Open **http://127.0.0.1:8000** and sign in as `admin` / `admin123`. Open **Banki
 
 <p align="center"><img src="docs/images/sections/03-how-it-works.svg" alt="One loop: trigger, validate, decide, execute, verify, prove; rehearsals and drills calibrate the digital twin" width="100%"></p>
 
+<p align="center"><img src="docs/images/sections/19-validation-pipeline.svg" alt="Validation pipeline: collect, graph, check, score, decide" width="100%"></p>
+
+<p align="center"><img src="docs/images/sections/18-change-path.svg" alt="Every configuration change: impact analysis, targeted checks, blocker gate, blocked or readiness updated" width="100%"></p>
+
 1. **Validate.** The application is a graph of components (frontend → API → database, auth). 31 checks per full run produce a readiness score and a decision such as `RECOVERY_APPROVABLE`.
 
    <p align="center"><img src="docs/images/sections/08-restore-test.svg" alt="Restore test: create a scratch database, restore, verify against the manifest, run 5 test transactions, drop; mean 127.0 ms over 20 runs" width="100%"></p>
@@ -140,6 +146,12 @@ Open **http://127.0.0.1:8000** and sign in as `admin` / `admin123`. Open **Banki
 
    <p align="center"><img src="docs/images/sections/04-state-machine.svg" alt="State machine from PRE_CHECK to COMPLETED, with ROLLED_BACK before irreversible steps and MANUAL_INTERVENTION after them" width="100%"></p>
 
+   <p align="center"><img src="docs/images/sections/16-failover-sequence.svg" alt="Sequence of one failover across admin, API, orchestrator, AWS, Azure and the evidence chain" width="100%"></p>
+
+   <p align="center"><img src="docs/images/sections/20-safety-layers.svg" alt="Defence in depth: roles, recovery lock, readiness gate, fencing, timeouts and compensation, reconciliation and evidence" width="100%"></p>
+
+   <p align="center"><img src="docs/images/sections/21-failover-life.svg" alt="The life of one failover request through each check to completed, rolled back, manual or refused" width="100%"></p>
+
 4. **Verify.** The ledger is reconciled transaction by transaction, and the measured data loss becomes the actual RPO. Failback waits until both ledgers match.
 
    <p align="center"><img src="docs/images/sections/05-reconciliation.svg" alt="Reconciliation: 3 missing transactions block failback; after replay 10,103 transactions match on both sides" width="100%"></p>
@@ -148,7 +160,11 @@ Open **http://127.0.0.1:8000** and sign in as `admin` / `admin123`. Open **Banki
 
    <p align="center"><img src="docs/images/sections/07-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
 
+   <p align="center"><img src="docs/images/sections/17-twin-pipeline.svg" alt="Digital twin pipeline: predict and rehearse, then calibrate and evaluate out of sample" width="100%"></p>
+
 ## Tech Stack
+
+<p align="center"><img src="docs/images/sections/22-rest-api.svg" alt="REST API: sign in, validate, optimize, rehearse, recover" width="100%"></p>
 
 | Layer | Technology |
 |---|---|
@@ -328,6 +344,8 @@ Pages refresh every 10 seconds (toggle in the top bar), so changes found by the 
 
 ## Tests
 
+<p align="center"><img src="docs/images/sections/23-developers.svg" alt="Three tracks: contributors, researchers, operators" width="100%"></p>
+
 ```powershell
 cd DRIT\backend
 python -m pytest
@@ -363,6 +381,10 @@ python scripts\ui_smoke.py http://127.0.0.1:8765 .uitest-shots
 
 <p align="center"><img src="docs/images/sections/10-scenarios.svg" alt="12 PRD scenarios by decision: 4 approvable, 5 blocked, 3 no feasible strategy; infra-only monitoring would miss 6" width="100%"></p>
 
+<p align="center"><img src="docs/images/sections/15-scenario-cards.svg" alt="Thirteen failure scenarios with the decision each reaches" width="100%"></p>
+
+<p align="center"><img src="docs/images/sections/14-targeted-checks.svg" alt="H3: 12 changes, each checked with 2 to 6 of 31 checks, same blockers" width="100%"></p>
+
 ```powershell
 cd DRIT
 python scripts\run_experiments.py
@@ -390,6 +412,8 @@ This writes `experiments/results.md` and `experiments/results.json`. These are s
 **Digital twin.** *Predict*: failures are applied to a copy of the monitored state, the readiness/optimizer pipeline selects a plan, then 2,000 Monte Carlo runs of each plan give an RTO range and the probability of meeting the RTO. *Rehearse*: every plan is executed step by step against the true state (capacity, authorization, replica promotion, real restore + test transactions, start-up in dependency order, DNS cutover) on the same simulated clock as failover. *Hidden faults* (under-reported replica lag, slow restore, slow provisioning, slow DNS) change only the true state, so the twin can be wrong and the error is measured. *Calibrate*: actual ÷ predicted step durations from rehearsals and failover drills replace the ±15 % prior once a step kind has 5 samples.
 
 ## Layout
+
+<p align="center"><img src="docs/images/sections/25-layout.svg" alt="Repository layout: API and orchestrator, decision engine, tests, dashboard, research, deployment" width="100%"></p>
 
 ```
 backend/dri/engine/    pure decision logic (graph, checks, readiness, cost, optimizer, simulator, changes)
@@ -467,6 +491,10 @@ Every point is re-evaluated with the full pipeline.
 
 These checks show the software behaves as described. The research numbers are still results of a simulated environment with synthetic ground truth (see *Important limitations*).
 
+## Roadmap
+
+<p align="center"><img src="docs/images/sections/24-roadmap.svg" alt="Roadmap: v3.0, v3.1, v3.2 priorities, v3.2.0 current; next external anchoring; planned real cloud adapters and OS-level fault injection" width="100%"></p>
+
 ## Important limitations
 
 - **Everything cloud-related is simulated.** The results show the decision logic working, not real AWS-to-Azure recovery. "Actual" RTO comes from a simulated clock and is labelled that way.
@@ -477,6 +505,8 @@ These checks show the software behaves as described. The research numbers are st
 - **Docker Desktop licence.** It is free for personal use, education and small businesses. Larger companies need a paid subscription.
 
 ## Author and licence
+
+<p align="center"><img src="docs/images/sections/26-author.svg" alt="Author Shruti Sadgir, GitHub repository, Apache License 2.0" width="100%"></p>
 
 **Shruti Sadgir**, [github.com/Shrutisadgir021](https://github.com/Shrutisadgir021)
 
