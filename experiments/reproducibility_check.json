@@ -1,0 +1,8 @@
+{
+  "run1": "d78abc54a365240aab57cd8b54b6a20e0028dd3d7198dfa6e7b61e7d273ae269",
+  "run2": "d78abc54a365240aab57cd8b54b6a20e0028dd3d7198dfa6e7b61e7d273ae269",
+  "identical": true,
+  "input_identical": true,
+  "differing_paths": [],
+  "method": "two runs, each on a freshly seeded throw-away database, same code, seeds and relative reference time"
+}

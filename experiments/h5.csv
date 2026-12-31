@@ -1,0 +1,9 @@
+dump,fault,faulty,checksum_says_valid,restore_test_says_valid,detected_by_checksum,detected_by_restore_test,false_alarm,failed_checks
+with source manifest,no fault,False,True,True,False,False,False,[]
+with source manifest,byte flipped after backup,True,False,False,True,True,False,[]
+with source manifest,"truncated dump, checksum taken after damage",True,True,False,False,True,False,"[""row_count"", ""rows_sha256"", ""control_total""]"
+with source manifest,"altered row, checksum taken after damage",True,True,False,False,True,False,"[""rows_sha256"", ""control_total""]"
+legacy dump (no manifest),no fault,False,True,True,False,False,False,[]
+legacy dump (no manifest),byte flipped after backup,True,False,False,True,True,False,[]
+legacy dump (no manifest),"truncated dump, checksum taken after damage",True,True,True,False,False,False,[]
+legacy dump (no manifest),"altered row, checksum taken after damage",True,True,True,False,False,False,[]

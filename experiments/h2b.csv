@@ -1,0 +1,29 @@
+max_rto_min,budget,parametric,parametric_cost,conservative,conservative_cost,fixed,fixed_cost,saving,saving_conservative,only_parametric_feasible,only_parametric_feasible_conservative,materially_cheaper,materially_cheaper_conservative
+8,300,,,,,,,,,False,False,False,False
+8,500,,,,,,,,,False,False,False,False
+8,800,Replication + warm standby at 58.33% capacity,609.69,,,,,,,True,False,False,False
+8,1200,Replication + warm standby at 58.33% capacity,609.69,Replication + full standby at 100% capacity,1014.7,Full standby,1014.7,405.01,0.0,False,False,True,False
+10,300,,,,,,,,,False,False,False,False
+10,500,Replication + warm standby at 41.66% capacity,447.68,,,,,,,True,False,False,False
+10,800,Replication + warm standby at 41.66% capacity,447.68,,,,,,,True,False,False,False
+10,1200,Replication + warm standby at 41.66% capacity,447.68,Replication + full standby at 100% capacity,1014.7,Full standby,1014.7,567.02,0.0,False,False,True,False
+12,300,Replication + warm standby at 25% capacity,285.69,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,0.01,0.0,False,False,False,False
+12,500,Replication + warm standby at 25% capacity,285.69,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,0.01,0.0,False,False,False,False
+12,800,Replication + warm standby at 25% capacity,285.69,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,0.01,0.0,False,False,False,False
+12,1200,Replication + warm standby at 25% capacity,285.69,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,0.01,0.0,False,False,False,False
+15,300,Replication + warm standby at 17.5% capacity,212.79,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,72.91,0.0,False,False,True,False
+15,500,Replication + warm standby at 17.5% capacity,212.79,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,72.91,0.0,False,False,True,False
+15,800,Replication + warm standby at 17.5% capacity,212.79,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,72.91,0.0,False,False,True,False
+15,1200,Replication + warm standby at 17.5% capacity,212.79,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,72.91,0.0,False,False,True,False
+20,300,Replication + warm standby at 5% capacity,91.29,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,194.41,0.0,False,False,True,False
+20,500,Replication + warm standby at 5% capacity,91.29,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,194.41,0.0,False,False,True,False
+20,800,Replication + warm standby at 5% capacity,91.29,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,194.41,0.0,False,False,True,False
+20,1200,Replication + warm standby at 5% capacity,91.29,Replication + warm standby at 25% capacity,285.7,Partial / warm standby,285.7,194.41,0.0,False,False,True,False
+30,300,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+30,500,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+30,800,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+30,1200,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+45,300,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+45,500,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+45,800,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True
+45,1200,Replication + pilot light at 0% capacity,42.7,Replication + pilot light at 0% capacity,42.7,Partial / warm standby,285.7,243.0,243.0,False,False,True,True

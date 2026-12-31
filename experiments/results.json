@@ -1,0 +1,2714 @@
+{
+  "simulated": true,
+  "notice": "SIMULATION results computed on an isolated digital-twin copy of this application. They are inputs to the research evaluation, not real AWS/Azure measurements.",
+  "reference_time": "2026-12-30T05:37:24.230219Z",
+  "application": "Banking API",
+  "summary": {
+    "h1_missed_by_infra_only": 6,
+    "h1_scenarios": 12,
+    "h2_approvable_scenarios": 4,
+    "h2_avg_saving_vs_full_standby": 729.0,
+    "h3_targeted_checks": 50,
+    "h3_full_checks": 372,
+    "h3_check_reduction_pct": 86.6,
+    "h3_same_blockers": 12,
+    "h3_changes": 12,
+    "h2b_policies": 28,
+    "h2b_parametric_feasible": 25,
+    "h2b_fixed_feasible": 22,
+    "h2b_only_parametric_feasible": 3,
+    "h2b_only_parametric_feasible_conservative": 0,
+    "h2b_avg_saving_when_both_feasible": 181.15,
+    "h2b_avg_saving_conservative": 88.36,
+    "h2b_cheaper_count": 18,
+    "h2b_cheaper_count_conservative": 8,
+    "h2b_both_feasible": 22,
+    "h2b_both_feasible_conservative": 22,
+    "h2b_definition": "baseline = cheapest of the application's 3 fixed strategies that meets every constraint, evaluated with the same cost/RPO/risk model; saving = baseline cost - search cost; 'cheaper' = saving >= 1% of the baseline cost; averages and counts are over policies where BOTH the baseline and the search are feasible (denominator h2b_both_feasible)",
+    "h4_cases": 29,
+    "h4_folds": 4,
+    "h4_seed_blocks": 3,
+    "h4_decision_accuracy": 0.8276,
+    "h4_false_positives": 15,
+    "h4_false_negatives": 0,
+    "h4_rto_mae_uncalibrated": 1.908,
+    "h4_rto_mae_calibrated": 1.315,
+    "h4_rto_mae_reduction_ci95": [
+      0.272,
+      0.943
+    ],
+    "h4_coverage_uncalibrated": 0.3684,
+    "h4_coverage_calibrated": 0.7895,
+    "h4_conformal_coverage": 0.9123,
+    "h4_brier_uncalibrated": 0.1465,
+    "h4_brier_calibrated": 0.136,
+    "h4_unseen_accuracy": 0.2778,
+    "h4_unseen_brier": 0.6794,
+    "h4_unseen_false_positives": 13,
+    "h5_faults": 6,
+    "h5_detected_by_checksum": 2,
+    "h5_detected_by_restore_test": 4,
+    "h5_false_alarms": 0
+  },
+  "H1": [
+    {
+      "scenario": "aws_region_outage",
+      "name": "AWS region / service outage",
+      "dri_decision": "RECOVERY_APPROVABLE",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": false,
+      "blockers": []
+    },
+    {
+      "scenario": "primary_service_failure",
+      "name": "Primary application service failure",
+      "dri_decision": "RECOVERY_APPROVABLE",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": false,
+      "blockers": []
+    },
+    {
+      "scenario": "database_failure",
+      "name": "Database failure",
+      "dri_decision": "RECOVERY_APPROVABLE",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": false,
+      "blockers": []
+    },
+    {
+      "scenario": "network_interruption",
+      "name": "Network interruption",
+      "dri_decision": "RECOVERY_BLOCKED",
+      "infra_only_says_recoverable": false,
+      "missed_by_infra_only": false,
+      "blockers": [
+        "network.environment",
+        "network.dependency:frontend->api",
+        "network.dependency:api->database",
+        "network.dependency:api->auth",
+        "application.e2e"
+      ]
+    },
+    {
+      "scenario": "high_latency",
+      "name": "High network latency",
+      "dri_decision": "NO_FEASIBLE_STRATEGY",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": true,
+      "blockers": []
+    },
+    {
+      "scenario": "invalid_credentials",
+      "name": "Invalid or expired credentials",
+      "dri_decision": "RECOVERY_BLOCKED",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": true,
+      "blockers": [
+        "security.service_principal",
+        "application.e2e"
+      ]
+    },
+    {
+      "scenario": "missing_dns",
+      "name": "Missing DNS configuration",
+      "dri_decision": "RECOVERY_BLOCKED",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": true,
+      "blockers": [
+        "network.dns:frontend"
+      ]
+    },
+    {
+      "scenario": "replication_delay",
+      "name": "Replication delay",
+      "dri_decision": "NO_FEASIBLE_STRATEGY",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": true,
+      "blockers": []
+    },
+    {
+      "scenario": "capacity_shortage",
+      "name": "Recovery-cloud capacity shortage",
+      "dri_decision": "NO_FEASIBLE_STRATEGY",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": true,
+      "blockers": []
+    },
+    {
+      "scenario": "auth_outage",
+      "name": "Authentication dependency outage",
+      "dri_decision": "RECOVERY_BLOCKED",
+      "infra_only_says_recoverable": false,
+      "missed_by_infra_only": false,
+      "blockers": [
+        "network.dependency:api->auth",
+        "application.e2e"
+      ]
+    },
+    {
+      "scenario": "backup_corruption",
+      "name": "Backup corruption / untrusted recovery point",
+      "dri_decision": "RECOVERY_APPROVABLE",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": false,
+      "blockers": []
+    },
+    {
+      "scenario": "missing_configuration",
+      "name": "Missing recovery configuration",
+      "dri_decision": "RECOVERY_BLOCKED",
+      "infra_only_says_recoverable": true,
+      "missed_by_infra_only": true,
+      "blockers": [
+        "application.e2e"
+      ]
+    }
+  ],
+  "H2": [
+    {
+      "scenario": "aws_region_outage",
+      "selected": "warm_standby",
+      "selected_cost": 285.7,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": 729.0
+    },
+    {
+      "scenario": "primary_service_failure",
+      "selected": "warm_standby",
+      "selected_cost": 285.7,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": 729.0
+    },
+    {
+      "scenario": "database_failure",
+      "selected": "warm_standby",
+      "selected_cost": 285.7,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": 729.0
+    },
+    {
+      "scenario": "network_interruption",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "high_latency",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "invalid_credentials",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "missing_dns",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "replication_delay",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "capacity_shortage",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "auth_outage",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    },
+    {
+      "scenario": "backup_corruption",
+      "selected": "warm_standby",
+      "selected_cost": 285.7,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": 729.0
+    },
+    {
+      "scenario": "missing_configuration",
+      "selected": null,
+      "selected_cost": null,
+      "full_standby_cost": 1014.7,
+      "full_standby_feasible": false,
+      "saving": null
+    }
+  ],
+  "H3": [
+    {
+      "change": "Recovery service principal revoked",
+      "targeted_checks": 6,
+      "full_checks": 31,
+      "targeted_ms": 1.113,
+      "full_ms": 4.844,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "security.service_principal"
+      ],
+      "categories": [
+        "application",
+        "security"
+      ]
+    },
+    {
+      "change": "Recovery role loses permissions",
+      "targeted_checks": 6,
+      "full_checks": 31,
+      "targeted_ms": 0.772,
+      "full_ms": 3.053,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "security.permissions"
+      ],
+      "categories": [
+        "application",
+        "security"
+      ]
+    },
+    {
+      "change": "Recovery capacity reduced to 2 vCPU",
+      "targeted_checks": 6,
+      "full_checks": 31,
+      "targeted_ms": 0.63,
+      "full_ms": 2.945,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "NO_FEASIBLE_STRATEGY",
+      "blockers": [
+        "infrastructure.capacity"
+      ],
+      "categories": [
+        "application",
+        "infrastructure"
+      ]
+    },
+    {
+      "change": "Backend API: recovery image missing",
+      "targeted_checks": 4,
+      "full_checks": 31,
+      "targeted_ms": 0.673,
+      "full_ms": 3.462,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "infrastructure.startable:api"
+      ],
+      "categories": [
+        "application",
+        "infrastructure"
+      ]
+    },
+    {
+      "change": "Authentication Service: recovery secret rotated",
+      "targeted_checks": 2,
+      "full_checks": 31,
+      "targeted_ms": 1.434,
+      "full_ms": 3.989,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "security.secret:auth"
+      ],
+      "categories": [
+        "application",
+        "security"
+      ]
+    },
+    {
+      "change": "Authentication Service: recovery image missing",
+      "targeted_checks": 5,
+      "full_checks": 31,
+      "targeted_ms": 0.8,
+      "full_ms": 2.921,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "infrastructure.startable:auth"
+      ],
+      "categories": [
+        "application",
+        "infrastructure"
+      ]
+    },
+    {
+      "change": "Accounts Database: recovery secret rotated",
+      "targeted_checks": 2,
+      "full_checks": 31,
+      "targeted_ms": 0.677,
+      "full_ms": 2.841,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "security.secret:database"
+      ],
+      "categories": [
+        "application",
+        "security"
+      ]
+    },
+    {
+      "change": "Accounts Database: schema migrated on primary only",
+      "targeted_checks": 6,
+      "full_checks": 31,
+      "targeted_ms": 6.66,
+      "full_ms": 3.351,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "NO_FEASIBLE_STRATEGY",
+      "blockers": [
+        "backup.restore_test:database",
+        "data.schema:database"
+      ],
+      "categories": [
+        "application",
+        "backup",
+        "data"
+      ]
+    },
+    {
+      "change": "Accounts Database: recovery image missing",
+      "targeted_checks": 5,
+      "full_checks": 31,
+      "targeted_ms": 0.698,
+      "full_ms": 2.939,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "infrastructure.startable:database"
+      ],
+      "categories": [
+        "application",
+        "infrastructure"
+      ]
+    },
+    {
+      "change": "Frontend: recovery image missing",
+      "targeted_checks": 3,
+      "full_checks": 31,
+      "targeted_ms": 0.69,
+      "full_ms": 2.963,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "application.e2e",
+        "infrastructure.startable:frontend"
+      ],
+      "categories": [
+        "application",
+        "infrastructure"
+      ]
+    },
+    {
+      "change": "Frontend: failover DNS record removed",
+      "targeted_checks": 3,
+      "full_checks": 31,
+      "targeted_ms": 1.213,
+      "full_ms": 4.559,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "network.dns:frontend"
+      ],
+      "categories": [
+        "application",
+        "network"
+      ]
+    },
+    {
+      "change": "Payment API (3rd party): recovery secret rotated",
+      "targeted_checks": 2,
+      "full_checks": 31,
+      "targeted_ms": 0.747,
+      "full_ms": 2.964,
+      "same_blockers": true,
+      "same_decision": true,
+      "decision": "RECOVERY_BLOCKED",
+      "blockers": [
+        "security.secret:payment"
+      ],
+      "categories": [
+        "application",
+        "security"
+      ]
+    }
+  ],
+  "H2b": {
+    "policies": [
+      {
+        "max_rto_min": 8,
+        "budget": 300,
+        "parametric": null,
+        "parametric_cost": null,
+        "conservative": null,
+        "conservative_cost": null,
+        "fixed": null,
+        "fixed_cost": null,
+        "saving": null,
+        "saving_conservative": null,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 8,
+        "budget": 500,
+        "parametric": null,
+        "parametric_cost": null,
+        "conservative": null,
+        "conservative_cost": null,
+        "fixed": null,
+        "fixed_cost": null,
+        "saving": null,
+        "saving_conservative": null,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 8,
+        "budget": 800,
+        "parametric": "Replication + warm standby at 58.33% capacity",
+        "parametric_cost": 609.69,
+        "conservative": null,
+        "conservative_cost": null,
+        "fixed": null,
+        "fixed_cost": null,
+        "saving": null,
+        "saving_conservative": null,
+        "only_parametric_feasible": true,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 8,
+        "budget": 1200,
+        "parametric": "Replication + warm standby at 58.33% capacity",
+        "parametric_cost": 609.69,
+        "conservative": "Replication + full standby at 100% capacity",
+        "conservative_cost": 1014.7,
+        "fixed": "Full standby",
+        "fixed_cost": 1014.7,
+        "saving": 405.01,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 10,
+        "budget": 300,
+        "parametric": null,
+        "parametric_cost": null,
+        "conservative": null,
+        "conservative_cost": null,
+        "fixed": null,
+        "fixed_cost": null,
+        "saving": null,
+        "saving_conservative": null,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 10,
+        "budget": 500,
+        "parametric": "Replication + warm standby at 41.66% capacity",
+        "parametric_cost": 447.68,
+        "conservative": null,
+        "conservative_cost": null,
+        "fixed": null,
+        "fixed_cost": null,
+        "saving": null,
+        "saving_conservative": null,
+        "only_parametric_feasible": true,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 10,
+        "budget": 800,
+        "parametric": "Replication + warm standby at 41.66% capacity",
+        "parametric_cost": 447.68,
+        "conservative": null,
+        "conservative_cost": null,
+        "fixed": null,
+        "fixed_cost": null,
+        "saving": null,
+        "saving_conservative": null,
+        "only_parametric_feasible": true,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 10,
+        "budget": 1200,
+        "parametric": "Replication + warm standby at 41.66% capacity",
+        "parametric_cost": 447.68,
+        "conservative": "Replication + full standby at 100% capacity",
+        "conservative_cost": 1014.7,
+        "fixed": "Full standby",
+        "fixed_cost": 1014.7,
+        "saving": 567.02,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 12,
+        "budget": 300,
+        "parametric": "Replication + warm standby at 25% capacity",
+        "parametric_cost": 285.69,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 0.01,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 12,
+        "budget": 500,
+        "parametric": "Replication + warm standby at 25% capacity",
+        "parametric_cost": 285.69,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 0.01,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 12,
+        "budget": 800,
+        "parametric": "Replication + warm standby at 25% capacity",
+        "parametric_cost": 285.69,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 0.01,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 12,
+        "budget": 1200,
+        "parametric": "Replication + warm standby at 25% capacity",
+        "parametric_cost": 285.69,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 0.01,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": false,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 15,
+        "budget": 300,
+        "parametric": "Replication + warm standby at 17.5% capacity",
+        "parametric_cost": 212.79,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 72.91,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 15,
+        "budget": 500,
+        "parametric": "Replication + warm standby at 17.5% capacity",
+        "parametric_cost": 212.79,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 72.91,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 15,
+        "budget": 800,
+        "parametric": "Replication + warm standby at 17.5% capacity",
+        "parametric_cost": 212.79,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 72.91,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 15,
+        "budget": 1200,
+        "parametric": "Replication + warm standby at 17.5% capacity",
+        "parametric_cost": 212.79,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 72.91,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 20,
+        "budget": 300,
+        "parametric": "Replication + warm standby at 5% capacity",
+        "parametric_cost": 91.29,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 194.41,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 20,
+        "budget": 500,
+        "parametric": "Replication + warm standby at 5% capacity",
+        "parametric_cost": 91.29,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 194.41,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 20,
+        "budget": 800,
+        "parametric": "Replication + warm standby at 5% capacity",
+        "parametric_cost": 91.29,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 194.41,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 20,
+        "budget": 1200,
+        "parametric": "Replication + warm standby at 5% capacity",
+        "parametric_cost": 91.29,
+        "conservative": "Replication + warm standby at 25% capacity",
+        "conservative_cost": 285.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 194.41,
+        "saving_conservative": 0.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": false
+      },
+      {
+        "max_rto_min": 30,
+        "budget": 300,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 30,
+        "budget": 500,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 30,
+        "budget": 800,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 30,
+        "budget": 1200,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 45,
+        "budget": 300,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 45,
+        "budget": 500,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 45,
+        "budget": 800,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      },
+      {
+        "max_rto_min": 45,
+        "budget": 1200,
+        "parametric": "Replication + pilot light at 0% capacity",
+        "parametric_cost": 42.7,
+        "conservative": "Replication + pilot light at 0% capacity",
+        "conservative_cost": 42.7,
+        "fixed": "Partial / warm standby",
+        "fixed_cost": 285.7,
+        "saving": 243.0,
+        "saving_conservative": 243.0,
+        "only_parametric_feasible": false,
+        "only_parametric_feasible_conservative": false,
+        "materially_cheaper": true,
+        "materially_cheaper_conservative": true
+      }
+    ],
+    "comparison_basis": "same cost, RPO and risk model for fixed and parametric candidates",
+    "summary": {
+      "h2b_policies": 28,
+      "h2b_parametric_feasible": 25,
+      "h2b_fixed_feasible": 22,
+      "h2b_only_parametric_feasible": 3,
+      "h2b_only_parametric_feasible_conservative": 0,
+      "h2b_avg_saving_when_both_feasible": 181.15,
+      "h2b_avg_saving_conservative": 88.36,
+      "h2b_cheaper_count": 18,
+      "h2b_cheaper_count_conservative": 8,
+      "h2b_both_feasible": 22,
+      "h2b_both_feasible_conservative": 22,
+      "h2b_definition": "baseline = cheapest of the application's 3 fixed strategies that meets every constraint, evaluated with the same cost/RPO/risk model; saving = baseline cost - search cost; 'cheaper' = saving >= 1% of the baseline cost; averages and counts are over policies where BOTH the baseline and the search are feasible (denominator h2b_both_feasible)"
+    }
+  },
+  "H4": {
+    "cases": 29,
+    "folds": 4,
+    "seed_blocks": [
+      1,
+      100001,
+      200001
+    ],
+    "uncalibrated": {
+      "runs": 87,
+      "confusion": {
+        "TP": 43,
+        "FP": 14,
+        "TN": 30,
+        "FN": 0
+      },
+      "brier": 0.1465,
+      "brier_baseline": 0.25,
+      "reliability": [
+        {
+          "bin": "0.0-0.2",
+          "n": 30,
+          "mean_predicted": 0.0,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "0.8-1.0",
+          "n": 57,
+          "mean_predicted": 0.95,
+          "observed_rate": 0.7544
+        }
+      ],
+      "conformal_coverage": null,
+      "conformal_samples": 0,
+      "conformal_width_mean": null,
+      "accuracy": 0.8391,
+      "precision": 0.7544,
+      "recall": 1.0,
+      "rto_samples": 57,
+      "rto_mae_min": 1.908,
+      "rto_mae_ci95": [
+        1.388,
+        2.474
+      ],
+      "rto_bias_min": 1.83,
+      "rto_mape_pct": 12.2,
+      "interval_coverage": 0.3684,
+      "rpo_mae_min": 2.0
+    },
+    "calibrated": {
+      "runs": 87,
+      "confusion": {
+        "TP": 42,
+        "FP": 15,
+        "TN": 30,
+        "FN": 0
+      },
+      "brier": 0.136,
+      "brier_baseline": 0.2497,
+      "reliability": [
+        {
+          "bin": "0.0-0.2",
+          "n": 30,
+          "mean_predicted": 0.0,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": "0.6-0.8",
+          "n": 57,
+          "mean_predicted": 0.6711,
+          "observed_rate": 0.7368
+        }
+      ],
+      "conformal_coverage": 0.9123,
+      "conformal_samples": 57,
+      "conformal_width_mean": 8.119,
+      "accuracy": 0.8276,
+      "precision": 0.7368,
+      "recall": 1.0,
+      "rto_samples": 57,
+      "rto_mae_min": 1.315,
+      "rto_mae_ci95": [
+        0.972,
+        1.772
+      ],
+      "rto_bias_min": 0.034,
+      "rto_mape_pct": 9.05,
+      "interval_coverage": 0.7895,
+      "rpo_mae_min": 2.0
+    },
+    "per_block": {
+      "accuracy": {
+        "uncalibrated": {
+          "mean": 0.8391,
+          "min": 0.8276,
+          "max": 0.8621,
+          "per_block": [
+            0.8621,
+            0.8276,
+            0.8276
+          ]
+        },
+        "calibrated": {
+          "mean": 0.8276,
+          "min": 0.8276,
+          "max": 0.8276,
+          "per_block": [
+            0.8276,
+            0.8276,
+            0.8276
+          ]
+        }
+      },
+      "rto_mae_min": {
+        "uncalibrated": {
+          "mean": 1.9077,
+          "min": 1.701,
+          "max": 2.129,
+          "per_block": [
+            1.701,
+            2.129,
+            1.893
+          ]
+        },
+        "calibrated": {
+          "mean": 1.3147,
+          "min": 1.211,
+          "max": 1.401,
+          "per_block": [
+            1.211,
+            1.401,
+            1.332
+          ]
+        }
+      },
+      "interval_coverage": {
+        "uncalibrated": {
+          "mean": 0.3684,
+          "min": 0.2632,
+          "max": 0.4737,
+          "per_block": [
+            0.4737,
+            0.2632,
+            0.3684
+          ]
+        },
+        "calibrated": {
+          "mean": 0.7895,
+          "min": 0.7368,
+          "max": 0.8421,
+          "per_block": [
+            0.7895,
+            0.7368,
+            0.8421
+          ]
+        }
+      },
+      "conformal_coverage": {
+        "uncalibrated": null,
+        "calibrated": {
+          "mean": 0.9123,
+          "min": 0.8421,
+          "max": 1.0,
+          "per_block": [
+            1.0,
+            0.8421,
+            0.8947
+          ]
+        }
+      },
+      "brier": {
+        "uncalibrated": {
+          "mean": 0.1465,
+          "min": 0.1258,
+          "max": 0.1568,
+          "per_block": [
+            0.1258,
+            0.1568,
+            0.1568
+          ]
+        },
+        "calibrated": {
+          "mean": 0.136,
+          "min": 0.1348,
+          "max": 0.1372,
+          "per_block": [
+            0.1348,
+            0.1372,
+            0.1359
+          ]
+        }
+      }
+    },
+    "paired_improvement": {
+      "n": 57,
+      "mean_abs_error_reduction_min": 0.5934,
+      "ci95": [
+        0.272,
+        0.943
+      ],
+      "share_improved": 0.6842
+    },
+    "unseen_fault_types": {
+      "accuracy": {
+        "runs": 18,
+        "confusion": {
+          "TP": 5,
+          "FP": 13,
+          "TN": 0,
+          "FN": 0
+        },
+        "brier": 0.6794,
+        "brier_baseline": 0.2006,
+        "reliability": [
+          {
+            "bin": "0.8-1.0",
+            "n": 18,
+            "mean_predicted": 0.9697,
+            "observed_rate": 0.2778
+          }
+        ],
+        "conformal_coverage": 0.6111,
+        "conformal_samples": 18,
+        "conformal_width_mean": 2.829,
+        "accuracy": 0.2778,
+        "precision": 0.2778,
+        "recall": 1.0,
+        "rto_samples": 18,
+        "rto_mae_min": 2.238,
+        "rto_mae_ci95": [
+          1.161,
+          3.348
+        ],
+        "rto_bias_min": 1.896,
+        "rto_mape_pct": 12.89,
+        "interval_coverage": 0.5556,
+        "rpo_mae_min": 6.333
+      },
+      "runs": [
+        {
+          "case": "hidden: misreported_replication_lag",
+          "fold": 1,
+          "predicted_decision": "RECOVERY_APPROVABLE",
+          "strategy": "warm_standby",
+          "p_success": 0.9697,
+          "predicted_rto": 13.06,
+          "p10": 11.866,
+          "p90": 14.093,
+          "conformal": {
+            "low": 11.533,
+            "high": 14.232,
+            "n": 13,
+            "level": 0.8
+          },
+          "actual_rto": 12.766,
+          "outcome": "FP",
+          "rto_error_min": -0.294,
+          "in_interval": true,
+          "in_conformal": true,
+          "why_prediction_failed": "recovery completed but missed objectives: actual RPO 20 min > 5 min (predicted 1.0)"
+        },
+        {
+          "case": "hidden: slow_restore_throughput",
+          "fold": 3,
+          "predicted_decision": "RECOVERY_APPROVABLE",
+          "strategy": "warm_standby",
+          "p_success": 0.9697,
+          "predicted_rto": 13.06,
+          "p10": 11.946,
+          "p90": 14.078,
+          "conformal": {
+            "low": 11.533,
+            "high": 14.232,
+            "n": 13,
+            "level": 0.8
+          },
+          "actual_rto": 12.809,
+          "outcome": "TP",
+          "rto_error_min": -0.251,
+          "in_interval": true,
+          "in_conformal": true,
+          "why_prediction_failed": null
+        },
+        {
+          "case": "hidden: slow_cloud_provisioning",
+          "fold": 2,
+          "predicted_decision": "RECOVERY_APPROVABLE",
+          "strategy": "warm_standby",
+          "p_success": 0.9697,
+          "predicted_rto": 13.06,
+          "p10": 11.935,
+          "p90": 14.142,
+          "conformal": {
+            "low": 11.533,
+            "high": 14.232,
+            "n": 13,
+            "level": 0.8
+          },
+          "actual_rto": 20.974,
+          "outcome": "FP",
+          "rto_error_min": 7.914,
+          "in_interval": false,
+          "in_conformal": false,
+          "why_prediction_failed": "recovery completed but missed objectives: actual RTO 20.974 min > 15 min (predicted 13.06)"
+        },
+        {
+          "case": "hidden: dns_propagation_delay",
+          "fold": 0,
+          "predicted_decision": "RECOVERY_APPROVABLE",
+          "strategy": "warm_standby",
+          "p_success": 0.9697,
+          "predicted_rto": 13.06,
+          "p10": 11.959,
+          "p90": 14.12,
+          "conformal": {
+            "low": 11.533,
+            "high": 14.232,
+            "n": 13,
+            "level": 0.8
+          },
+          "actual_rto": 17.278,
+          "outcome": "FP",
+          "rto_error_min": 4.218,
+          "in_interval": false,
+          "in_conformal": false,
+          "why_prediction_failed": "recovery completed but missed objectives: actual RTO 17.278 min > 15 min (predicted 13.06)"
+        },
+        {
+          "case": "aws_region_outage + hidden slow provisioning",
+          "fold": 3,
+          "predicted_decision": "RECOVERY_APPROVABLE",
+          "strategy": "warm_standby",
+          "p_success": 0.9697,
+          "predicted_rto": 13.06,
+          "p10": 11.911,
+          "p90": 14.093,
+          "conformal": {
+            "low": 11.533,
+            "high": 14.232,
+            "n": 13,
+            "level": 0.8
+          },
+          "actual_rto": 16.477,
+          "outcome": "FP",
+          "rto_error_min": 3.417,
+          "in_interval": false,
+          "in_conformal": false,
+          "why_prediction_failed": "recovery completed but missed objectives: actual RTO 16.477 min > 15 min (predicted 13.06)"
+        },
+        {
+          "case": "aws_region_outage + hidden lag",
+          "fold": 2,
+          "predicted_decision": "RECOVERY_APPROVABLE",
+          "strategy": "warm_standby",
+          "p_success": 0.9697,
+          "predicted_rto": 13.06,
+          "p10": 11.923,
+          "p90": 14.118,
+          "conformal": {
+            "low": 11.533,
+            "high": 14.232,
+            "n": 13,
+            "level": 0.8
+          },
+          "actual_rto": 13.724,
+          "outcome": "FP",
+          "rto_error_min": 0.664,
+          "in_interval": true,
+          "in_conformal": true,
+          "why_prediction_failed": "recovery completed but missed objectives: actual RPO 20 min > 5 min (predicted 1.0)"
+        }
+      ],
+      "design": "calibrated only on cases without hidden faults; evaluated on every hidden-fault case"
+    },
+    "calibration_curve": [
+      {
+        "bin": "0.0-0.2",
+        "n": 30,
+        "mean_predicted": 0.0,
+        "observed_rate": 0.0
+      },
+      {
+        "bin": "0.6-0.8",
+        "n": 57,
+        "mean_predicted": 0.6711,
+        "observed_rate": 0.7368
+      }
+    ],
+    "scope": "predicts recovery outcomes in this controlled simulation environment; it is NOT a claim about real AWS/Azure recovery",
+    "calibration": {
+      "cutover": {
+        "n": 19,
+        "mean_ratio": 1.1831,
+        "p10": 0.9133,
+        "p90": 1.1843
+      },
+      "promote": {
+        "n": 19,
+        "mean_ratio": 1.1005,
+        "p10": 0.9256,
+        "p90": 1.1968
+      },
+      "scale": {
+        "n": 19,
+        "mean_ratio": 1.1415,
+        "p10": 0.9645,
+        "p90": 1.2348
+      },
+      "verify": {
+        "n": 19,
+        "mean_ratio": 1.0944,
+        "p10": 0.9435,
+        "p90": 1.2388
+      }
+    },
+    "runs_uncalibrated": [
+      {
+        "case": "no failure #1",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 10.978,
+        "p90": 12.979,
+        "conformal": null,
+        "actual_rto": 12.845,
+        "outcome": "TP",
+        "rto_error_min": 0.845,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #2",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.102,
+        "p90": 12.975,
+        "conformal": null,
+        "actual_rto": 14.045,
+        "outcome": "TP",
+        "rto_error_min": 2.045,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #3",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.058,
+        "p90": 12.975,
+        "conformal": null,
+        "actual_rto": 13.764,
+        "outcome": "TP",
+        "rto_error_min": 1.764,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #4",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.006,
+        "p90": 12.94,
+        "conformal": null,
+        "actual_rto": 13.639,
+        "outcome": "TP",
+        "rto_error_min": 1.639,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #5",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.05,
+        "p90": 12.939,
+        "conformal": null,
+        "actual_rto": 14.232,
+        "outcome": "TP",
+        "rto_error_min": 2.232,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #6",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.035,
+        "p90": 12.975,
+        "conformal": null,
+        "actual_rto": 14.035,
+        "outcome": "TP",
+        "rto_error_min": 2.035,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #7",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.051,
+        "p90": 12.908,
+        "conformal": null,
+        "actual_rto": 13.916,
+        "outcome": "TP",
+        "rto_error_min": 1.916,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #8",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.013,
+        "p90": 12.929,
+        "conformal": null,
+        "actual_rto": 12.183,
+        "outcome": "TP",
+        "rto_error_min": 0.183,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "aws_region_outage",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.053,
+        "p90": 12.924,
+        "conformal": null,
+        "actual_rto": 12.56,
+        "outcome": "TP",
+        "rto_error_min": 0.56,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "primary_service_failure",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.086,
+        "p90": 12.99,
+        "conformal": null,
+        "actual_rto": 11.533,
+        "outcome": "TP",
+        "rto_error_min": -0.467,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "database_failure",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.009,
+        "p90": 13.004,
+        "conformal": null,
+        "actual_rto": 11.967,
+        "outcome": "TP",
+        "rto_error_min": -0.033,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "network_interruption",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "high_latency",
+        "fold": 0,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "invalid_credentials",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "missing_dns",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "replication_delay",
+        "fold": 3,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "capacity_shortage",
+        "fold": 2,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "auth_outage",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "backup_corruption",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 10.992,
+        "p90": 12.935,
+        "conformal": null,
+        "actual_rto": 12.184,
+        "outcome": "TP",
+        "rto_error_min": 0.184,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "missing_configuration",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "silent_backup_corruption",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.069,
+        "p90": 12.886,
+        "conformal": null,
+        "actual_rto": 12.877,
+        "outcome": "TP",
+        "rto_error_min": 0.877,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "hidden: misreported_replication_lag",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 10.964,
+        "p90": 12.977,
+        "conformal": null,
+        "actual_rto": 12.078,
+        "outcome": "FP",
+        "rto_error_min": 0.078,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RPO 20 min > 5 min (predicted 1.0)"
+      },
+      {
+        "case": "hidden: slow_restore_throughput",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.01,
+        "p90": 12.933,
+        "conformal": null,
+        "actual_rto": 14.233,
+        "outcome": "TP",
+        "rto_error_min": 2.233,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "hidden: slow_cloud_provisioning",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.035,
+        "p90": 12.964,
+        "conformal": null,
+        "actual_rto": 18.436,
+        "outcome": "FP",
+        "rto_error_min": 6.436,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RTO 18.436 min > 15 min (predicted 12)"
+      },
+      {
+        "case": "hidden: dns_propagation_delay",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.069,
+        "p90": 12.983,
+        "conformal": null,
+        "actual_rto": 18.514,
+        "outcome": "FP",
+        "rto_error_min": 6.514,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RTO 18.514 min > 15 min (predicted 12)"
+      },
+      {
+        "case": "aws_region_outage + hidden slow provisioning",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.014,
+        "p90": 12.99,
+        "conformal": null,
+        "actual_rto": 13.982,
+        "outcome": "TP",
+        "rto_error_min": 1.982,
+        "in_interval": false,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "aws_region_outage + hidden lag",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.95,
+        "predicted_rto": 12.0,
+        "p10": 11.068,
+        "p90": 12.99,
+        "conformal": null,
+        "actual_rto": 12.301,
+        "outcome": "FP",
+        "rto_error_min": 0.301,
+        "in_interval": true,
+        "in_conformal": null,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RPO 20 min > 5 min (predicted 1.0)"
+      },
+      {
+        "case": "backup_corruption + replication_delay",
+        "fold": 1,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "high_latency(150) + missing_dns",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      }
+    ],
+    "runs_calibrated": [
+      {
+        "case": "auth_outage",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "aws_region_outage",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7298,
+        "predicted_rto": 13.924,
+        "p10": 12.004,
+        "p90": 16.666,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 15,
+          "level": 0.8
+        },
+        "actual_rto": 14.125,
+        "outcome": "TP",
+        "rto_error_min": 0.201,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "aws_region_outage + hidden lag",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7732,
+        "predicted_rto": 13.57,
+        "p10": 12.066,
+        "p90": 14.497,
+        "conformal": {
+          "low": 11.967,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 13.295,
+        "outcome": "FP",
+        "rto_error_min": -0.275,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RPO 20 min > 5 min (predicted 1.0)"
+      },
+      {
+        "case": "aws_region_outage + hidden slow provisioning",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6397,
+        "predicted_rto": 13.647,
+        "p10": 11.919,
+        "p90": 16.505,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 15.658,
+        "outcome": "FP",
+        "rto_error_min": 2.011,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RTO 15.658 min > 15 min (predicted 13.647)"
+      },
+      {
+        "case": "backup_corruption",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7059,
+        "predicted_rto": 13.434,
+        "p10": 11.883,
+        "p90": 14.428,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.436,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 13.819,
+        "outcome": "TP",
+        "rto_error_min": 0.385,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "backup_corruption + replication_delay",
+        "fold": 1,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "capacity_shortage",
+        "fold": 2,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "database_failure",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6397,
+        "predicted_rto": 13.647,
+        "p10": 11.907,
+        "p90": 17.615,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 14.04,
+        "outcome": "TP",
+        "rto_error_min": 0.393,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "hidden: dns_propagation_delay",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7076,
+        "predicted_rto": 13.434,
+        "p10": 11.925,
+        "p90": 14.338,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.436,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 16.638,
+        "outcome": "FP",
+        "rto_error_min": 3.204,
+        "in_interval": false,
+        "in_conformal": true,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RTO 16.638 min > 15 min (predicted 13.434)"
+      },
+      {
+        "case": "hidden: misreported_replication_lag",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7068,
+        "predicted_rto": 13.924,
+        "p10": 12.0,
+        "p90": 17.479,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 15,
+          "level": 0.8
+        },
+        "actual_rto": 13.123,
+        "outcome": "FP",
+        "rto_error_min": -0.801,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RPO 20 min > 5 min (predicted 1.0)"
+      },
+      {
+        "case": "hidden: slow_cloud_provisioning",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7786,
+        "predicted_rto": 13.57,
+        "p10": 12.061,
+        "p90": 14.49,
+        "conformal": {
+          "low": 11.967,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 17.51,
+        "outcome": "FP",
+        "rto_error_min": 3.94,
+        "in_interval": false,
+        "in_conformal": true,
+        "why_prediction_failed": "recovery completed but missed objectives: actual RTO 17.51 min > 15 min (predicted 13.57)"
+      },
+      {
+        "case": "hidden: slow_restore_throughput",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6244,
+        "predicted_rto": 13.647,
+        "p10": 11.881,
+        "p90": 17.475,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 11.997,
+        "outcome": "TP",
+        "rto_error_min": -1.65,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "high_latency",
+        "fold": 0,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "high_latency(150) + missing_dns",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "invalid_credentials",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "missing_configuration",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "missing_dns",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "network_interruption",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_BLOCKED",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #1",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7732,
+        "predicted_rto": 13.57,
+        "p10": 12.044,
+        "p90": 14.603,
+        "conformal": {
+          "low": 11.967,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 14.062,
+        "outcome": "TP",
+        "rto_error_min": 0.492,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #2",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6209,
+        "predicted_rto": 13.647,
+        "p10": 11.895,
+        "p90": 18.071,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 11.683,
+        "outcome": "TP",
+        "rto_error_min": -1.964,
+        "in_interval": false,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #3",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6918,
+        "predicted_rto": 13.434,
+        "p10": 11.955,
+        "p90": 14.411,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.436,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 14.08,
+        "outcome": "TP",
+        "rto_error_min": 0.646,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #4",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7139,
+        "predicted_rto": 13.924,
+        "p10": 12.001,
+        "p90": 17.887,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 15,
+          "level": 0.8
+        },
+        "actual_rto": 12.329,
+        "outcome": "TP",
+        "rto_error_min": -1.595,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #5",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7878,
+        "predicted_rto": 13.57,
+        "p10": 12.102,
+        "p90": 14.667,
+        "conformal": {
+          "low": 11.967,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 14.474,
+        "outcome": "TP",
+        "rto_error_min": 0.904,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #6",
+        "fold": 3,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6414,
+        "predicted_rto": 13.647,
+        "p10": 11.91,
+        "p90": 17.393,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 12.855,
+        "outcome": "TP",
+        "rto_error_min": -0.792,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #7",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7041,
+        "predicted_rto": 13.434,
+        "p10": 11.924,
+        "p90": 14.466,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.436,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 14.115,
+        "outcome": "TP",
+        "rto_error_min": 0.681,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "no failure #8",
+        "fold": 1,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.705,
+        "predicted_rto": 13.924,
+        "p10": 12.05,
+        "p90": 17.736,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.514,
+          "n": 15,
+          "level": 0.8
+        },
+        "actual_rto": 12.049,
+        "outcome": "TP",
+        "rto_error_min": -1.875,
+        "in_interval": false,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "primary_service_failure",
+        "fold": 2,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.7714,
+        "predicted_rto": 13.57,
+        "p10": 12.022,
+        "p90": 14.524,
+        "conformal": {
+          "low": 11.967,
+          "high": 18.514,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 13.073,
+        "outcome": "TP",
+        "rto_error_min": -0.497,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "replication_delay",
+        "fold": 3,
+        "predicted_decision": "NO_FEASIBLE_STRATEGY",
+        "strategy": null,
+        "p_success": 0.0,
+        "predicted_rto": null,
+        "p10": null,
+        "p90": null,
+        "conformal": null,
+        "actual_rto": null,
+        "outcome": "TN",
+        "rto_error_min": null,
+        "in_interval": null,
+        "in_conformal": null,
+        "why_prediction_failed": null
+      },
+      {
+        "case": "silent_backup_corruption",
+        "fold": 0,
+        "predicted_decision": "RECOVERY_APPROVABLE",
+        "strategy": "warm_standby",
+        "p_success": 0.6953,
+        "predicted_rto": 13.434,
+        "p10": 11.882,
+        "p90": 14.392,
+        "conformal": {
+          "low": 11.533,
+          "high": 18.436,
+          "n": 14,
+          "level": 0.8
+        },
+        "actual_rto": 12.732,
+        "outcome": "TP",
+        "rto_error_min": -0.702,
+        "in_interval": true,
+        "in_conformal": true,
+        "why_prediction_failed": null
+      }
+    ],
+    "ground_truth": "synthetic: rehearsal step times = model x deterministic per-seed clock factor in [0.90, 1.25] (the twin's prior is uniform [0.85, 1.15]) plus hidden faults. Measured restore wall-clock time is excluded here so the experiment is bit-for-bit reproducible (it is included in API rehearsals).",
+    "summary": {
+      "h4_cases": 29,
+      "h4_folds": 4,
+      "h4_seed_blocks": 3,
+      "h4_decision_accuracy": 0.8276,
+      "h4_false_positives": 15,
+      "h4_false_negatives": 0,
+      "h4_rto_mae_uncalibrated": 1.908,
+      "h4_rto_mae_calibrated": 1.315,
+      "h4_rto_mae_reduction_ci95": [
+        0.272,
+        0.943
+      ],
+      "h4_coverage_uncalibrated": 0.3684,
+      "h4_coverage_calibrated": 0.7895,
+      "h4_conformal_coverage": 0.9123,
+      "h4_brier_uncalibrated": 0.1465,
+      "h4_brier_calibrated": 0.136,
+      "h4_unseen_accuracy": 0.2778,
+      "h4_unseen_brier": 0.6794,
+      "h4_unseen_false_positives": 13
+    }
+  },
+  "H5": {
+    "rows": [
+      {
+        "dump": "with source manifest",
+        "fault": "no fault",
+        "faulty": false,
+        "checksum_says_valid": true,
+        "restore_test_says_valid": true,
+        "detected_by_checksum": false,
+        "detected_by_restore_test": false,
+        "false_alarm": false,
+        "failed_checks": []
+      },
+      {
+        "dump": "with source manifest",
+        "fault": "byte flipped after backup",
+        "faulty": true,
+        "checksum_says_valid": false,
+        "restore_test_says_valid": false,
+        "detected_by_checksum": true,
+        "detected_by_restore_test": true,
+        "false_alarm": false,
+        "failed_checks": []
+      },
+      {
+        "dump": "with source manifest",
+        "fault": "truncated dump, checksum taken after damage",
+        "faulty": true,
+        "checksum_says_valid": true,
+        "restore_test_says_valid": false,
+        "detected_by_checksum": false,
+        "detected_by_restore_test": true,
+        "false_alarm": false,
+        "failed_checks": [
+          "row_count",
+          "rows_sha256",
+          "control_total"
+        ]
+      },
+      {
+        "dump": "with source manifest",
+        "fault": "altered row, checksum taken after damage",
+        "faulty": true,
+        "checksum_says_valid": true,
+        "restore_test_says_valid": false,
+        "detected_by_checksum": false,
+        "detected_by_restore_test": true,
+        "false_alarm": false,
+        "failed_checks": [
+          "rows_sha256",
+          "control_total"
+        ]
+      },
+      {
+        "dump": "legacy dump (no manifest)",
+        "fault": "no fault",
+        "faulty": false,
+        "checksum_says_valid": true,
+        "restore_test_says_valid": true,
+        "detected_by_checksum": false,
+        "detected_by_restore_test": false,
+        "false_alarm": false,
+        "failed_checks": []
+      },
+      {
+        "dump": "legacy dump (no manifest)",
+        "fault": "byte flipped after backup",
+        "faulty": true,
+        "checksum_says_valid": false,
+        "restore_test_says_valid": false,
+        "detected_by_checksum": true,
+        "detected_by_restore_test": true,
+        "false_alarm": false,
+        "failed_checks": []
+      },
+      {
+        "dump": "legacy dump (no manifest)",
+        "fault": "truncated dump, checksum taken after damage",
+        "faulty": true,
+        "checksum_says_valid": true,
+        "restore_test_says_valid": true,
+        "detected_by_checksum": false,
+        "detected_by_restore_test": false,
+        "false_alarm": false,
+        "failed_checks": []
+      },
+      {
+        "dump": "legacy dump (no manifest)",
+        "fault": "altered row, checksum taken after damage",
+        "faulty": true,
+        "checksum_says_valid": true,
+        "restore_test_says_valid": true,
+        "detected_by_checksum": false,
+        "detected_by_restore_test": false,
+        "false_alarm": false,
+        "failed_checks": []
+      }
+    ],
+    "summary": {
+      "h5_faults": 6,
+      "h5_detected_by_checksum": 2,
+      "h5_detected_by_restore_test": 4,
+      "h5_false_alarms": 0
+    }
+  },
+  "measured": {
+    "available": true,
+    "engine": "PostgreSQL scratch database on postgres:5432",
+    "runs": 20,
+    "valid_runs": 20,
+    "rows": 500,
+    "note": "measured on this machine for the demo dump (500 rows). The twin's restore model is for the modelled 40 GB database; these numbers validate the restore pipeline, not the 40 GB duration.",
+    "total_ms": {
+      "mean": 134.788,
+      "median": 132.887,
+      "p90": 137.889,
+      "ci95_mean": [
+        131.374,
+        139.752
+      ]
+    },
+    "create_ms": {
+      "mean": 54.063,
+      "median": 53.754,
+      "p90": 55.644,
+      "ci95_mean": [
+        52.604,
+        55.662
+      ]
+    },
+    "restore_ms": {
+      "mean": 17.082,
+      "median": 16.962,
+      "p90": 18.198,
+      "ci95_mean": [
+        16.628,
+        17.537
+      ]
+    },
+    "verify_ms": {
+      "mean": 3.554,
+      "median": 3.453,
+      "p90": 4.315,
+      "ci95_mean": [
+        3.304,
+        3.828
+      ]
+    },
+    "transactions_ms": {
+      "mean": 12.027,
+      "median": 12.765,
+      "p90": 14.264,
+      "ci95_mean": [
+        11.055,
+        12.844
+      ]
+    },
+    "drop_ms": {
+      "mean": 26.487,
+      "median": 26.363,
+      "p90": 28.191,
+      "ci95_mean": [
+        25.865,
+        27.156
+      ]
+    },
+    "restore_rows_per_s": 29270.6
+  },
+  "manifest": {
+    "code": {
+      "sha256": "d7cbe9a2f1f831b28a7e31080b52e58b8320d6f65cefe20e9b06ffc7b58cc020",
+      "files": 37,
+      "scope": "backend/dri/**/*.py"
+    },
+    "environment": {
+      "python": "3.12.16",
+      "implementation": "CPython",
+      "platform": "Linux-7.0.14-linuxkit-x86_64-with-glibc2.41",
+      "packages": {
+        "fastapi": "0.170.0",
+        "SQLAlchemy": "2.1.10",
+        "networkx": "3.7",
+        "pydantic": "2.14.4",
+        "psycopg": "3.3.11",
+        "reportlab": "5.2.0",
+        "celery": "5.7.0"
+      },
+      "database": {
+        "dialect": "sqlite",
+        "version": "3.46.1",
+        "restore_engine": "PostgreSQL scratch database on postgres:5432"
+      }
+    },
+    "status": "verified by automated tests (see tests/test_research_repro.py) and `run_experiments.py --check`",
+    "reference_time": "2026-12-30T05:37:24.230219Z",
+    "input_sha256": "60f25e774058cd686b57c954c2ecd5a3169fbcde550c65fc5c7aa7a3bad98a15",
+    "seeds": {
+      "h4_seed_blocks": [
+        1,
+        100001,
+        200001
+      ],
+      "h4_rehearsal_offset_calibrated": 50000,
+      "monte_carlo": "string seeds '<run seed>:<strategy>'",
+      "h4_monte_carlo_samples": 500
+    },
+    "parameters": {
+      "h2b_max_rto_min": [
+        8,
+        10,
+        12,
+        15,
+        20,
+        30,
+        45
+      ],
+      "h2b_budget": [
+        300,
+        500,
+        800,
+        1200
+      ],
+      "h4_folds": 4,
+      "h4_baseline_cases": 8,
+      "conformal_alpha": 0.2,
+      "paramopt_step": 0.01
+    },
+    "results_sha256": "d78abc54a365240aab57cd8b54b6a20e0028dd3d7198dfa6e7b61e7d273ae269",
+    "volatile_fields_excluded": [
+      "full_ms",
+      "manifest",
+      "measured",
+      "ms",
+      "restore_measured",
+      "restore_ms",
+      "restore_rows_per_s",
+      "targeted_ms",
+      "timings",
+      "*_ms",
+      "reference_time"
+    ],
+    "note": "re-running with the same code, inputs, seeds and reference time must reproduce results_sha256"
+  }
+}

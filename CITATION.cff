@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "DR-Intelligence: a dependency-aware, self-validating and cost-optimized multi-cloud disaster recovery framework"
+authors:
+  - family-names: "Sadgir"
+    given-names: "Shruti"
+version: "3.2.0"
+date-released: "2026-12-30"
+license: Apache-2.0
+repository-code: "https://github.com/Shrutisadgir021/DRIT"
+keywords:
+  - disaster recovery
+  - multi-cloud
+  - recovery readiness
+  - digital twin
+  - cost optimization
+  - failover

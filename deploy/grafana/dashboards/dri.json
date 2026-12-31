@@ -1,0 +1,97 @@
+{
+  "uid": "dri-overview",
+  "title": "DR-Intelligence overview",
+  "description": "Recovery readiness and validation activity (SIMULATED providers).",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
+  "tags": ["dr-intelligence"],
+  "panels": [
+    {
+      "id": 1, "type": "gauge", "title": "Readiness score",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_readiness_score", "legendFormat": "{{application}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "max": 100, "unit": "none",
+        "thresholds": {"mode": "absolute", "steps": [
+          {"color": "red", "value": null}, {"color": "orange", "value": 50},
+          {"color": "yellow", "value": 75}, {"color": "green", "value": 90}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showThresholdMarkers": true}
+    },
+    {
+      "id": 2, "type": "stat", "title": "Recovery approved",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_recovery_approved", "legendFormat": "{{application}}"}],
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+        "0": {"text": "BLOCKED", "color": "red"}, "1": {"text": "APPROVED", "color": "green"}}}],
+        "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Mandatory blockers",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_blockers", "legendFormat": "{{application}}"}],
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [
+        {"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []},
+      "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 4, "type": "stat", "title": "Serving from recovery cloud",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_active_site_recovery", "legendFormat": "{{application}}"}],
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+        "0": {"text": "primary", "color": "green"}, "1": {"text": "RECOVERY", "color": "orange"}}}]}, "overrides": []},
+      "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 5, "type": "stat", "title": "Seconds since last validation",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_last_validation_age_seconds", "legendFormat": "{{application}}"}],
+      "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"mode": "absolute", "steps": [
+        {"color": "green", "value": null}, {"color": "orange", "value": 1200}, {"color": "red", "value": 3600}]}}, "overrides": []},
+      "options": {"colorMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 6, "type": "stat", "title": "Evidence records",
+      "gridPos": {"x": 8, "y": 4, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_evidence_records"}],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 7, "type": "stat", "title": "Change events",
+      "gridPos": {"x": 12, "y": 4, "w": 6, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_change_events_stored", "legendFormat": "{{source}}"}],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 8, "type": "stat", "title": "Recovery executions",
+      "gridPos": {"x": 18, "y": 4, "w": 6, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_recovery_executions_stored", "legendFormat": "{{kind}} {{status}}"}],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Readiness score over time",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [{"refId": "A", "expr": "dri_readiness_score", "legendFormat": "{{application}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "max": 100}, "overrides": []}
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Checks executed: full vs targeted (cumulative)",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "dri-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "dri_checks_executed_stored", "legendFormat": "checks {{kind}}"},
+        {"refId": "B", "expr": "dri_validation_runs_stored", "legendFormat": "runs {{kind}}"}
+      ]
+    }
+  ]
+}

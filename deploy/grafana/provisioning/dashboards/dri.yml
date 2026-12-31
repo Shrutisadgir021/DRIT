@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: DR-Intelligence
+    folder: DR-Intelligence
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,13 @@
+scenario,name,dri_decision,infra_only_says_recoverable,missed_by_infra_only,blockers
+aws_region_outage,AWS region / service outage,RECOVERY_APPROVABLE,True,False,[]
+primary_service_failure,Primary application service failure,RECOVERY_APPROVABLE,True,False,[]
+database_failure,Database failure,RECOVERY_APPROVABLE,True,False,[]
+network_interruption,Network interruption,RECOVERY_BLOCKED,False,False,"[""network.environment"", ""network.dependency:frontend->api"", ""network.dependency:api->database"", ""network.dependency:api->auth"", ""application.e2e""]"
+high_latency,High network latency,NO_FEASIBLE_STRATEGY,True,True,[]
+invalid_credentials,Invalid or expired credentials,RECOVERY_BLOCKED,True,True,"[""security.service_principal"", ""application.e2e""]"
+missing_dns,Missing DNS configuration,RECOVERY_BLOCKED,True,True,"[""network.dns:frontend""]"
+replication_delay,Replication delay,NO_FEASIBLE_STRATEGY,True,True,[]
+capacity_shortage,Recovery-cloud capacity shortage,NO_FEASIBLE_STRATEGY,True,True,[]
+auth_outage,Authentication dependency outage,RECOVERY_BLOCKED,False,False,"[""network.dependency:api->auth"", ""application.e2e""]"
+backup_corruption,Backup corruption / untrusted recovery point,RECOVERY_APPROVABLE,True,False,[]
+missing_configuration,Missing recovery configuration,RECOVERY_BLOCKED,True,True,"[""application.e2e""]"

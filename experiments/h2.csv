@@ -1,0 +1,13 @@
+scenario,selected,selected_cost,full_standby_cost,full_standby_feasible,saving
+aws_region_outage,warm_standby,285.7,1014.7,False,729.0
+primary_service_failure,warm_standby,285.7,1014.7,False,729.0
+database_failure,warm_standby,285.7,1014.7,False,729.0
+network_interruption,,,1014.7,False,
+high_latency,,,1014.7,False,
+invalid_credentials,,,1014.7,False,
+missing_dns,,,1014.7,False,
+replication_delay,,,1014.7,False,
+capacity_shortage,,,1014.7,False,
+auth_outage,,,1014.7,False,
+backup_corruption,warm_standby,285.7,1014.7,False,729.0
+missing_configuration,,,1014.7,False,

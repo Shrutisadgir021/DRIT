@@ -1,0 +1,117 @@
+# DR-Intelligence full stack:
+#   PostgreSQL + Redis + API/dashboard + Celery worker + Celery beat + Prometheus + Grafana
+#
+#   docker compose up -d --build
+#   Dashboard  http://127.0.0.1:8000   (admin / admin123 unless DRI_ADMIN_PASSWORD is set)
+#   Grafana    http://127.0.0.1:3000   (admin / admin unless GRAFANA_ADMIN_PASSWORD is set)
+#   Prometheus http://127.0.0.1:9090
+#
+# All published ports bind to 127.0.0.1 only. AWS and Azure remain SIMULATED.
+
+x-dri-env: &dri-env
+  DRI_DATABASE_URL: postgresql+psycopg://dri:${POSTGRES_PASSWORD:-dri-local-only}@postgres:5432/dri
+  DRI_REDIS_URL: redis://redis:6379/0
+  DRI_DATA_DIR: /data
+  DRI_SEED_DEMO: "1"
+  DRI_ADMIN_PASSWORD: ${DRI_ADMIN_PASSWORD:-admin123}
+  DRI_OPERATOR_PASSWORD: ${DRI_OPERATOR_PASSWORD:-operator123}
+  DRI_VIEWER_PASSWORD: ${DRI_VIEWER_PASSWORD:-viewer123}
+  DRI_DRIFT_SCAN_SECONDS: ${DRI_DRIFT_SCAN_SECONDS:-60}
+  DRI_FULL_VALIDATION_MINUTES: ${DRI_FULL_VALIDATION_MINUTES:-15}
+  # backup restore tests: auto = isolated scratch PostgreSQL databases (dri_rt_*), SQLite fallback if unavailable
+  DRI_RESTORE_ENGINE: ${DRI_RESTORE_ENGINE:-auto}
+  DRI_GRAFANA_URL: http://127.0.0.1:3000/d/dri-overview
+  DRI_PROMETHEUS_URL: http://127.0.0.1:9090
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dri
+      POSTGRES_USER: dri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dri-local-only}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dri -d dri"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: dri:latest
+    environment: *dri-env
+    volumes: [dridata:/data]
+    ports: ["127.0.0.1:${DRI_PORT:-8000}:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    restart: unless-stopped
+
+  worker:
+    image: dri:latest
+    command: ["celery", "-A", "dri.tasks", "worker", "--loglevel=info", "--concurrency=2", "-n", "worker@%h"]
+    environment: *dri-env
+    volumes: [dridata:/data]      # shares backup files with the API
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A dri.tasks inspect ping -d worker@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      api: {condition: service_healthy}   # API creates the schema and seed data first
+    restart: unless-stopped
+
+  beat:
+    image: dri:latest
+    command: ["celery", "-A", "dri.tasks", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
+    environment: *dri-env
+    healthcheck: {disable: true}
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/dri.json
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  dridata:
+  promdata:
+  grafanadata:
