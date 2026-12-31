@@ -3,251 +3,309 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/header/works-with.svg" alt="Built with Python 3.12, FastAPI, React 18, PostgreSQL 16, Redis and Celery, Docker, Prometheus and Grafana" width="760">
+  <img src="docs/images/header/works-with.svg" alt="Works with FastAPI, PostgreSQL 16, React 18, Celery and Redis, Docker Compose, Prometheus and Grafana" width="760">
 </p>
 
 <p align="center">
-  Designed and built by <b>Shruti Sadgir</b>
+  <a href="https://github.com/Shrutisadgir021"><b>Shruti Sadgir</b></a> · Multi-cloud disaster recovery research · Designed and built by <b>Shruti Sadgir</b>
 </p>
 
-<h3 align="center">Most DR plans are only tested when the disaster happens. DR-Intelligence proves, before it happens, that an application can recover within its RTO and RPO, and recovers it safely when it does.</h3>
+<h3 align="center">Most disaster recovery plans are tested only when the disaster happens. DR-Intelligence proves, before it happens, that an application can recover within its RTO and RPO, and recovers it safely when it does.</h3>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-0B1F3A" alt="License: Apache 2.0"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.2.0-14B8A6" alt="Version 3.2.0"></a>
-  <img src="https://img.shields.io/badge/python-3.12-0B1F3A?logo=python&logoColor=white" alt="Python 3.12">
-  <img src="https://img.shields.io/badge/FastAPI-0.170-14B8A6?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/React-18-0B1F3A?logo=react&logoColor=61DAFB" alt="React 18">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-14B8A6?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
-  <img src="https://img.shields.io/badge/tests-159%20passed-22C55E" alt="159 tests passed">
-  <img src="https://img.shields.io/badge/runs%20on-Docker%20%C2%B7%20Windows%20%C2%B7%20Linux-0B1F3A?logo=docker&logoColor=white" alt="Runs on Docker, Windows and Linux">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v3.2.0-C9A227" alt="Version 3.2.0"></a>
+  <img src="https://img.shields.io/badge/python-3.12-0B1F3A" alt="Python 3.12">
+  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-159%20passed-2E8B57" alt="159 tests passed"></a>
+  <img src="https://img.shields.io/badge/runs%20on-Docker%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-0B1F3A" alt="Runs on Docker, Windows, Linux and macOS">
+  <a href="experiments/results.md"><img src="https://img.shields.io/badge/research-H1%E2%80%93H5%20reproducible-C9A227" alt="Research H1 to H5, reproducible"></a>
+  <img src="https://img.shields.io/badge/cost-free%20%C2%B7%20no%20cloud%20account-0B1F3A" alt="Free, no cloud account needed">
+</p>
+
+<p align="center">
+  📄 <b>Specification:</b> <a href="DR-Intelligence_PRD_v3.md">DR-Intelligence PRD v3</a> · <a href="DR_Intelligence_Innovation_Proposal.pdf">Innovation proposal (PDF)</a> · <a href="docs/IMPROVEMENT_PLAN.md">v3.2 improvement plan</a> · <a href="experiments/results.md">Experiment results</a>
 </p>
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
   &nbsp;
-  <a href="#verification-record-2026-12-30-docker-stack-on-windows-11"><img src="docs/images/header/card-verified.svg" alt="Verified: 159 of 159 tests pass on PostgreSQL 16, 0 scratch databases left behind" width="300"></a>
+  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 159 of 159 tests pass on PostgreSQL 16" width="300"></a>
 </p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/header/terminal.svg" alt="Terminal: start the stack, 159 tests pass, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
-<td width="50%"><img src="docs/images/header/growth.svg" alt="Growth by release: tests grew from 61 in v3.1 to 135 and 159; research features from 4 to 9 and 14" width="100%"></td>
+<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 159 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
+<td width="50%"><img src="docs/images/header/growth.svg" alt="Growth by release: automated tests grew from 61 in v3.1 to 135 and 159; research features from 4 to 9 and 14" width="100%"></td>
 </tr>
 </table>
 
 <p align="center">
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#how-it-works">How It Works</a> •
-  <a href="#tech-stack">Tech Stack</a> •
-  <a href="#what-you-can-do-in-the-dashboard">Dashboard</a> •
-  <a href="#research-experiments-h1h5">Research</a> •
-  <a href="#verification-record-2026-12-30-docker-stack-on-windows-11">Verification</a> •
-  <a href="CHANGELOG.md">Changelog</a> •
-  <a href="#important-limitations">Limitations</a> •
-  <a href="#author-and-licence">License</a>
+  <a href="#4-get-started">Quick Start</a> •
+  <a href="#3-how-it-works">How It Works</a> •
+  <a href="#6-failure-scenarios">Scenarios</a> •
+  <a href="#call-for-contributors"><b>Call for contributors</b></a> •
+  <a href="#8-digital-twin-and-research">Digital twin</a> •
+  <a href="DR-Intelligence_PRD_v3.md">Documentation</a> •
+  <a href="experiments/results.md">Research results</a> •
+  <a href="#13-roadmap">Roadmap</a> •
+  <a href="#15-author-and-licence">License</a>
 </p>
 
 <p align="center">
-  Backups that cannot be restored, undeclared dependencies, expired recovery credentials and guessed strategies<br>all stay invisible until the day they are needed. DR-Intelligence checks recovery readiness continuously, chooses the cheapest<br>strategy that meets the RTO, RPO and budget, executes failover safely and records evidence for every decision.
+  Every organisation has backups and a DR plan, but nobody can say today whether recovery would work. Backups that cannot be restored,<br>dependencies nobody declared, expired recovery credentials and guessed strategies stay invisible until the day they are needed.<br>DR-Intelligence checks recovery continuously, picks the cheapest plan that meets the RTO and RPO, recovers safely and proves every step.
 </p>
 
 <p align="center">
-  <img src="docs/images/dri-hero.svg" alt="DR-Intelligence: customers use the simulated AWS primary while transactions replicate to Azure; the engine validates, decides, executes, verifies and proves; on a region outage the primary is fenced, Azure is promoted, the ledger is reconciled and traffic moves; every step is written to a hash-chained evidence log" width="100%">
+  <a href="https://github.com/Shrutisadgir021/DRIT"><img src="docs/images/dri-hero.svg" alt="DR-Intelligence: a disaster leads to a fenced primary and a pre-check, a safety gate, then promotion of the Azure recovery side or a rollback; every step is written to a hash-chained evidence log" width="100%"></a>
 </p>
 
-AWS is the primary cloud and Azure is the recovery cloud, and **both are simulated locally**. No cloud account or paid service is needed.
+**Current version: 3.2.0** (transaction-level reconciliation, a recovery state machine with checkpoints, timeouts, retries, compensation and manual intervention, sensitivity analysis, seven runtime fault types and an explainable decision record; v3.2 priorities: PostgreSQL scratch-database restore tests, one cost model for every strategy, conformal intervals for the digital twin, epoch fencing and reproducible experiments; v3.1: restore tests, dependency discovery, parametric strategy search and the digital twin; v3.0: the simulation-first MVP) · [Changelog](CHANGELOG.md) · [Roadmap](#13-roadmap) · [PRD v3](DR-Intelligence_PRD_v3.md) · [Revised PRD v2 (PDF)](DR_Intelligence_Revised_PRD_v2.pdf) · [Innovation proposal (PDF)](DR_Intelligence_Innovation_Proposal.pdf)
 
-**Current version: 3.2.0**: transaction-level reconciliation, a recovery state machine with compensation, sensitivity analysis, runtime fault injection and an explainable decision record. See the [Changelog](CHANGELOG.md).
+DR-Intelligence treats disaster recovery as something to **prove**, not to hope for. The application is modelled as a dependency graph across two clouds (AWS primary, Azure recovery, **both simulated locally**), and every recovery decision goes through the same five steps:
+
+- **validate** readiness with 31 checks, including a real restore test
+- **decide** on the cheapest strategy that meets the RTO, RPO, budget and risk
+- **execute** recovery as a fenced, checkpointed state machine
+- **verify** every transaction on both sides before failback
+- **prove** each step in a tamper-evident hash chain
 
 ## DR-Intelligence at a glance
 
-<p align="center"><img src="docs/images/dri-architecture.svg" alt="Architecture: dashboard, REST API, Celery beat and Prometheus reach the FastAPI service, which calls the pure decision engine and the orchestrator; data in PostgreSQL with isolated scratch databases, Redis for jobs" width="100%"></p>
+<p align="center"><img src="docs/images/dri-architecture.svg" alt="DR-Intelligence at a glance: four ways in (dashboard, REST API, Celery beat, scripts and Prometheus), the pure decision engine from app state through the dependency graph, 31 checks and the readiness gate to a strategy and decision record, the orchestrator that runs every step with timeouts and retries to COMPLETED, ROLLED_BACK or MANUAL_INTERVENTION, and PostgreSQL, scratch databases, the transaction ledger, Redis and monitoring" width="100%"></p>
 
 | | |
 |---|---|
-| **Validate** | Readiness checks over a dependency graph: backups, replication, drift, secrets, capacity, authorization, network and discovered dependencies |
-| **Trust** | Every backup is restored into a throwaway PostgreSQL database and checked with 5 test transactions |
-| **Decide** | Cheapest strategy meeting RTO, RPO, budget and risk, with parametric search, sensitivity analysis and a plain-language decision record |
-| **Predict** | Digital twin with Monte Carlo prediction, rehearsal against hidden faults, calibration and conformal intervals |
-| **Execute** | Checkpointed failover state machine with fencing, timeouts, retries, compensation and manual intervention |
-| **Verify** | Transaction-by-transaction reconciliation between the clouds; failback blocked until both ledgers match |
-| **Prove** | Tamper-evident hash chain, PDF/JSON reports and reproducible experiments H1–H5 |
+| **Validate** recovery readiness with 31 checks over the dependency graph; a blocker stops recovery before anything runs. | **Trust** every backup: it is restored into a throwaway PostgreSQL database and must pass 5 test transactions. |
+| **Decide** with a constrained search over fixed and parametric strategies; a decision record says why the plan won. | **Predict** with a digital twin: Monte Carlo prediction, rehearsal against hidden faults, calibration and conformal intervals. |
+| **Execute** failover as a fenced state machine with timeouts, retries and compensation; irreversible steps stop for a person. | **Verify** data transaction by transaction; failback waits until both ledgers match, and the measured loss is the real RPO. |
+
+## Call for contributors
+
+> **Now open.** DR-Intelligence is an open research project, and it needs people who run real systems to take it further than a simulation.
+
+DR-Intelligence already models one complete reference application (a banking API with frontend, backend, authentication and accounts database) across two simulated clouds, with 13 failure scenarios, 7 runtime fault types, a transaction ledger and five reproducible research hypotheses. The decision logic is pure Python and fully tested, so each new scenario, check or integration can be added without touching the rest.
+
+### Who should contribute
+
+| You are | You bring |
+|---|---|
+| **Python or full-stack developer** | New checks in `backend/dri/engine/`, dashboard pages, tests and fixes |
+| **SRE, DevOps or cloud engineer** | The real failure modes, recovery steps and limits you see in production |
+| **Faculty, Ph.D. scholar or student team** | A hypothesis to test, an experiment, a teaching case or a paper |
+| **Company or startup** | A recovery runbook you already follow, modelled and validated in the open |
+
+### Contributions we want next
+
+None of these is covered yet. You can also propose your own.
+
+| Contribution | Area | What it adds | Difficulty |
+|---|---|---|---|
+| External anchoring of the evidence chain | Accountability | Publish the chain head to an external, append-only store so a database admin cannot rewrite history | medium |
+| AWS adapter (read-only first) | Cloud integration | Read real backups, replicas, IAM roles and DNS records into the application state | high |
+| Azure adapter (read-only first) | Cloud integration | The same for the recovery side | high |
+| OS-level fault injection in a sandbox | Testing | Real latency, packet loss and slow disks in isolated containers, measured against the modelled effects | high |
+| Kubernetes workloads | Modelling | Deployments, persistent volumes and ingress as components with their own checks | medium |
+| Message queues | Modelling | Kafka or RabbitMQ topics with consumer lag as a replication-style RPO check | medium |
+| Active-active topologies | Strategy | A fourth strategy family with conflict handling in the ledger | high |
+| Measured price inputs | Cost | Load prices from free, public price lists instead of the illustrative inputs | low |
+| More reference applications | Scenarios | An e-commerce or healthcare app with its own dependency graph and scenarios | medium |
+
+### What a complete contribution includes
+
+Every contribution follows the layout the project already uses, and CI-style checks run it:
+
+```
+backend/dri/engine/<module>.py   pure decision logic: no database access, deterministic for a given input
+backend/dri/<module>.py          API, persistence or orchestration, if needed
+backend/tests/test_<topic>.py    tests that assert the new behaviour's own values, on SQLite and PostgreSQL
+frontend/src/tabs/<Tab>.jsx      dashboard view, if the feature has one
+docs/ or README.md               what it does, what it measures, and what is simulated
+CHANGELOG.md                     one entry under the next version
+```
+
+**Acceptance checklist.** A pull request is ready to merge when:
+
+- [ ] `python -m pytest -q` passes on SQLite, and on PostgreSQL with `DRI_TEST_PG_ADMIN_URL` set
+- [ ] restore tests leave **0** scratch databases and **0** scratch roles, and the main `dri` database is untouched
+- [ ] `python scripts/run_experiments.py --check` still reports identical results (or the change explains why they moved)
+- [ ] every new number is labelled **simulated** or **measured**, and simulated results never claim to predict real cloud recovery
+- [ ] the change uses no paid service and no API key
+- [ ] irreversible recovery steps are never reversed automatically, and two writers are never active at once
+- [ ] `CHANGELOG.md` has an entry
+
+### How to take part
+
+1. **Propose:** open an [issue](https://github.com/Shrutisadgir021/DRIT/issues/new) describing the failure mode, check or integration, what it measures and how it will be tested.
+2. **Agree the scope:** the maintainer replies on the issue to confirm the scope and the data.
+3. **Build:** fork the repo and follow [CONTRIBUTING.md](CONTRIBUTING.md).
+4. **Submit:** open a pull request with the checklist above and the test summary.
+5. **Ship:** merged contributions are listed in the [Changelog](CHANGELOG.md), with the contributors credited by name.
+
+All contributions are released under the [Apache License 2.0](LICENSE).
 
 ## Contents
 
-1. [Objective](#objective)
-2. [Quick Start](#quick-start)
-3. [How It Works](#how-it-works)
-4. [Tech Stack](#tech-stack)
-5. [Run with Docker (full stack)](#run-with-docker-full-stack)
-6. [Run locally without Docker](#run-locally-without-docker)
-7. [What you can do in the dashboard](#what-you-can-do-in-the-dashboard)
-8. [Demo walkthrough](#demo-walkthrough-about-5-minutes)
-9. [Tests](#tests)
-10. [Research experiments (H1–H5)](#research-experiments-h1h5)
-11. [How the research features work](#how-the-research-features-work)
-12. [Repository layout](#layout)
-13. [v3.2 features](#v32-data-reconciliation-recovery-state-machine-sensitivity-fault-injection-explainability)
-14. [Important limitations](#important-limitations)
-15. [Author and licence](#author-and-licence)
+**Now open:** [Call for contributors](#call-for-contributors)
 
-## Objective
+1. [Objective](#1-objective)
+2. [Design principles](#2-design-principles)
+3. [How it works](#3-how-it-works)
+4. [Get started](#4-get-started)
+5. [Learn by example](#5-learn-by-example)
+6. [Failure scenarios](#6-failure-scenarios)
+7. [Recovery, step by step](#7-recovery-step-by-step)
+8. [Digital twin and research](#8-digital-twin-and-research)
+9. [The validation engine](#9-the-validation-engine)
+10. [Safety and runtime guarantees](#10-safety-and-runtime-guarantees)
+11. [REST API](#11-rest-api)
+12. [For developers](#12-for-developers)
+13. [Roadmap](#13-roadmap)
+14. [Repository layout](#14-repository-layout)
+15. [Author and licence](#15-author-and-licence)
 
-<p align="center"><img src="docs/images/sections/01-objective.svg" alt="Ten objectives of DR-Intelligence: dependency-aware, self-validating, trusted backups, cost-optimal, safe failover, correct data, explainable, honest uncertainty, reproducible, free and local" width="100%"></p>
+## 1. Objective
 
-**Main objective:** answer continuously, with evidence, whether an application can recover within its RTO and RPO, and recover it safely when needed.
+<p align="center"><img src="docs/images/sections/01-objective.svg" alt="Ten objectives of DR-Intelligence" width="100%"></p>
 
-| Objective | What it means in DR-Intelligence |
-|---|---|
-| Dependency awareness | Recovery order and readiness come from the application's dependency graph, including dependencies discovered from configuration |
-| Self-validation | Checks run on every change, on a schedule and before every failover, not only during an annual DR test |
-| Recovery trust | A backup counts only if it restores and passes test transactions |
-| Cost optimization | The cheapest strategy that meets every constraint is selected, and the reason is recorded |
-| Safe execution | No two writers at once; irreversible steps are never blindly reversed |
-| Data correctness | Every transaction is reconciled after failover and before failback |
-| Accountability | Every decision and action is written to a tamper-evident evidence chain |
-| Honest uncertainty | Predictions come with intervals; simulated and measured results are labelled |
-| Reproducibility | Pinned dependencies, seeded experiments and a results hash |
+### Main objective
 
-## Quick Start
+**To answer, continuously and with evidence, whether an application can recover within its RTO and RPO, and to recover it safely when it must.** DR-Intelligence does this by modelling the application as a dependency graph across two clouds, validating it with checks that include a real restore, choosing the cheapest strategy that meets every constraint, and running recovery as a state machine that never leaves two writers active and never blindly undoes an irreversible step.
+
+### Basic objectives
+
+| No. | Objective | What it means in DR-Intelligence |
+|---|---|---|
+| 1 | Dependency-aware | Recovery order, single points of failure and blast radius come from the dependency graph, including edges discovered from configuration keys (`DB_URL` → database, `JWT_*` → identity). |
+| 2 | Self-validating | 31 checks run on every change, every 15 minutes (Celery beat) and before every failover, not only at the annual DR test. |
+| 3 | Trusted backups | A backup counts only if it restores into an isolated database, matches its source manifest and passes 5 test transactions. |
+| 4 | Cost-optimal | The cheapest plan that meets RTO, RPO, budget, risk and capacity, from three fixed strategies and a parametric search. |
+| 5 | Safe failover | Epoch-based fencing on the write path, one recovery at a time, checkpoints, timeouts, retries and compensation. |
+| 6 | Correct data | Every transaction is compared on both clouds; failback is refused until orphaned and split-brain writes are replayed. |
+| 7 | Explainable | A decision record for every validation: what was considered, which limits held or failed, why this plan, and what would change it. |
+| 8 | Honest uncertainty | Conformal prediction intervals and a Brier score for the twin; simulated and measured numbers are always labelled. |
+| 9 | Reproducible | Pinned dependencies, fixed seeds, CSV exports, a manifest and a results hash checked on a fresh database. |
+| 10 | Free and local | Open-source components only; the whole stack runs on one PC with Docker. No cloud account, API key or paid service. |
+
+## 2. Design principles
+
+<p align="center"><img src="docs/images/sections/02-principles.svg" alt="Six design principles" width="100%"></p>
+
+- **Evidence before approval.** A backup, a replica or a credential is trusted only after a check has proved it. A checksum is not a restore.
+- **The stricter constraint wins.** A plan must meet RTO, RPO, budget, risk and capacity at the same time; failing one rejects it, and the record says which.
+- **Never two writers.** Before promotion the old primary is fenced with a new writer epoch, and writes with a stale epoch are rejected (HTTP 409).
+- **Never blindly undo.** Steps before an irreversible one are compensated; after replica promotion or DNS cutover a failure stops in `MANUAL_INTERVENTION` for a person to decide.
+- **Measure, do not assume.** The actual RPO comes from the transaction ledger, and the twin's intervals come from its own measured errors.
+- **Same input, same result.** Decision logic is pure functions; experiments are seeded, hashed and re-run on a fresh database to prove it.
+
+## 3. How it works
+
+<p align="center"><img src="docs/images/sections/03-how-it-works.svg" alt="One loop from trigger to proof: trigger, validate, decide, execute, verify, prove; rehearsals and drills calibrate the digital twin" width="100%"></p>
+
+1. **Trigger.** A configuration change, the 15-minute schedule or a disaster event starts the loop. Out-of-band changes are caught by a drift scan every 60 seconds.
+2. **Validate.** The application state is collected, the dependency graph is built and 31 checks run. Any blocker gives `RECOVERY_BLOCKED`.
+3. **Decide.** Full standby, warm standby and backup restore, plus a parametric search over standby size and backup interval, are filtered by every constraint. The cheapest feasible plan wins.
+4. **Execute.** `PRE_CHECK → FENCE_PRIMARY → PREPARE_CAPACITY → RESTORE_DATA → START_SERVICES → RUN_HEALTH_TESTS → SWITCH_TRAFFIC`.
+5. **Verify.** The ledger is reconciled transaction by transaction; the measured data loss becomes the actual RPO.
+6. **Prove.** Every step is written to the evidence chain; PDF and JSON reports are generated from it.
+
+### What's new in v3.2: verifiable recovery
+
+<p align="center"><img src="docs/images/sections/12-whats-new.svg" alt="What's new in v3.2: reconciliation, state machine, sensitivity, fault injection, decision record" width="100%"></p>
+
+Recovery tools usually stop at "the failover completed". That says nothing about whether every transaction survived, whether the old primary kept accepting writes, or what happens when a step fails half-way. Version 3.2 makes each of those questions something the system answers itself.
+
+| Feature | Where | What it does |
+|---|---|---|
+| Transaction reconciliation | `GET /api/applications/{id}/reconcile` | A 10,000-transaction ledger over 200 accounts on both clouds, each transaction with a `txn_id` and a sequence number. Reports missing, extra, duplicate and altered transactions, per-account balance differences, whether the latest commit is present, and the data-loss window against the RPO. |
+| Failback guard | `POST /api/applications/{id}/failback` | Refuses to run while the primary holds transactions the recovery side lacks: *orphaned* (committed before the fence, never replicated) or *split-brain* (written after it). An admin replays them (`POST /ledger/replay`), then failback requires identical ledgers. |
+| Fencing on the write path | `POST /api/applications/{id}/ledger/write` | A fenced node, or a client with a stale writer epoch, gets HTTP 409. |
+| Recovery state machine | `orchestrator.py` | Every step is checkpointed with a timeout (3× predicted), 3 attempts (back-off 0.5 / 1 / 2 min) and a reversible/irreversible flag. Failures end in `ROLLED_BACK` or `MANUAL_INTERVENTION`. |
+| Manual resolution | `POST /api/executions/{id}/resolve` | `retry` resumes from the failed checkpoint; `abandon` keeps the primary fenced and marks recovery databases `reseed_required`. |
+| Sensitivity analysis | `POST /api/applications/{id}/optimize/sensitivity` | Current against proposed policy, one-at-a-time sweeps of RTO, RPO and budget with their breakpoints, and a full 9 × 7 × 6 grid. |
+| Runtime fault injection | `GET /api/runtime-faults` | Seven modelled faults, deterministic per execution, for drills and the twin. |
+| Decision record | `optimization.decision_record` | Inputs, constraints met and violated, reason, margins, stability conditions and the smallest change that would make each rejected strategy win. |
+
+```text
+$ POST /api/applications/1/failover {"confirm": true, "faults": {"startup_timeout": "api"}}
+  FENCE_PRIMARY ✓  PREPARE_CAPACITY ✓  RESTORE_DATA ✓ (irreversible)  START auth ✓
+  ⚠ Start Backend API: timeout, timeout, timeout → MANUAL_INTERVENTION
+    'Promote recovery replicas to primary' cannot be undone automatically …
+    The primary stays fenced: two writers must never be active at the same time.
+
+$ POST /api/executions/21/resolve {"action": "retry", "confirm": true}
+  ✓ COMPLETED · actual RPO 0.0 min (transaction ledger: last transaction on both copies)
+
+$ POST /api/applications/1/ledger/write {"side": "primary", "count": 1}
+  ✗ 409 write rejected: primary is fenced at epoch 13 (client epoch None)
+```
+
+These outputs come from the live v3.2.0 verification run (see [Verification record](#verification-record)).
+
+### Runtime faults (v3.2)
+
+| Fault | Parameter | Effect in a drill |
+|---|---|---|
+| `network_latency` | milliseconds | Slows every network-bound step |
+| `packet_loss` | percent | Transient step failures that are retried |
+| `partial_db_availability` | fraction available | Below 50% there is no quorum: promotion fails |
+| `slow_disk` | factor | Slows restore and start-up steps; can exceed the 3× timeout |
+| `intermittent_auth` | probability | Random authorization failures, retried |
+| `replication_lag` | minutes | True lag behind the primary; raises the actual RPO |
+| `startup_timeout` | component | That component never becomes healthy within its timeout |
+
+The effects are **modelled by the orchestrator and the twin, not injected at the OS or network level**: that would need privileged containers, which the project deliberately avoids.
+
+### Earlier releases
+
+**v3.2 priorities 1–5.** Restore tests in an isolated PostgreSQL scratch database with a least-privilege role and guaranteed cleanup (SQLite fallback, clearly labelled); one cost, RPO and risk model shared by fixed and parametric strategies; conformal intervals, Brier score and grouped cross-validation for the twin; epoch fencing, recovery locks and split-brain detection; pinned dependencies, a manifest and `run_experiments.py --check`.
+
+**v3.1.** Backup manifests and restore tests; dependency discovery from configuration with single points of failure, blast radius and critical path; the parametric optimizer with a Pareto front; the digital twin (predict, rehearse with hidden faults, calibrate); experiments H2b, H4 and H5; the *silent backup corruption* scenario.
+
+**v3.0.** The simulation-first MVP: readiness validation over a dependency graph, constrained strategy selection, 12 PRD scenarios, approved failover and failback, the tamper-evident evidence chain, PDF/JSON reports, RBAC and the Docker stack with PostgreSQL, Redis, Celery, Prometheus and Grafana.
+
+## 4. Get started
 
 <p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 159 tests, experiments with --check" width="100%"></p>
+
+### Two ways to run it
+
+| Mode | Start it | What you get |
+|---|---|---|
+| **Docker stack** (recommended) | `docker compose up -d --build` | PostgreSQL 16, Redis, API, Celery worker and beat, Prometheus and Grafana: the full product with continuous validation |
+| **Local** | `cd backend && python -m dri` | SQLite and in-process jobs, for quick runs without Docker |
+
+### Quick start
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
 
 ```powershell
 git clone https://github.com/Shrutisadgir021/DRIT.git
 cd DRIT
-docker compose up -d --build
+docker compose up -d --build          # 7 services, about 30 s
+docker compose ps                     # wait until api and worker show "healthy"
 ```
-
-Open **http://127.0.0.1:8000** and sign in as `admin` / `admin123`. Open **Banking API**, then click **Run full validation**.
-
-## How It Works
-
-<p align="center"><img src="docs/images/sections/02-principles.svg" alt="Six design principles: evidence before approval, the stricter constraint wins, never two writers, never blindly undo, measure do not assume, same input same result" width="100%"></p>
-
-<p align="center"><img src="docs/images/sections/03-how-it-works.svg" alt="One loop: trigger, validate, decide, execute, verify, prove; rehearsals and drills calibrate the digital twin" width="100%"></p>
-
-<p align="center"><img src="docs/images/sections/19-validation-pipeline.svg" alt="Validation pipeline: collect, graph, check, score, decide" width="100%"></p>
-
-<p align="center"><img src="docs/images/sections/18-change-path.svg" alt="Every configuration change: impact analysis, targeted checks, blocker gate, blocked or readiness updated" width="100%"></p>
-
-1. **Validate.** The application is a graph of components (frontend → API → database, auth). 31 checks per full run produce a readiness score and a decision such as `RECOVERY_APPROVABLE`.
-
-   <p align="center"><img src="docs/images/sections/08-restore-test.svg" alt="Restore test: create a scratch database, restore, verify against the manifest, run 5 test transactions, drop; mean 127.0 ms over 20 runs" width="100%"></p>
-
-2. **Decide.** Full standby, warm standby and backup restore, plus a parametric search over standby size and backup interval, are filtered by RTO, RPO, budget and risk. The cheapest feasible plan wins, and the decision record says why.
-
-   <p align="center"><img src="docs/images/sections/06-optimizer.svg" alt="Monthly cost against standby capacity: optimum 17.5 percent at 212.79 rupees, RTO binding, fixed warm standby 285.7; sensitivity for RTO 8, RPO 2, budget 800 moves the optimum to 58.33 percent at 609.69" width="100%"></p>
-
-3. **Execute.** A checkpointed state machine with fencing, timeouts, retries and compensation. Irreversible steps are never blindly undone.
-
-   <p align="center"><img src="docs/images/sections/04-state-machine.svg" alt="State machine from PRE_CHECK to COMPLETED, with ROLLED_BACK before irreversible steps and MANUAL_INTERVENTION after them" width="100%"></p>
-
-   <p align="center"><img src="docs/images/sections/16-failover-sequence.svg" alt="Sequence of one failover across admin, API, orchestrator, AWS, Azure and the evidence chain" width="100%"></p>
-
-   <p align="center"><img src="docs/images/sections/20-safety-layers.svg" alt="Defence in depth: roles, recovery lock, readiness gate, fencing, timeouts and compensation, reconciliation and evidence" width="100%"></p>
-
-   <p align="center"><img src="docs/images/sections/21-failover-life.svg" alt="The life of one failover request through each check to completed, rolled back, manual or refused" width="100%"></p>
-
-4. **Verify.** The ledger is reconciled transaction by transaction, and the measured data loss becomes the actual RPO. Failback waits until both ledgers match.
-
-   <p align="center"><img src="docs/images/sections/05-reconciliation.svg" alt="Reconciliation: 3 missing transactions block failback; after replay 10,103 transactions match on both sides" width="100%"></p>
-
-5. **Learn.** Rehearsals and drills calibrate the digital twin's step-time model, and its accuracy is measured out of sample.
-
-   <p align="center"><img src="docs/images/sections/07-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
-
-   <p align="center"><img src="docs/images/sections/17-twin-pipeline.svg" alt="Digital twin pipeline: predict and rehearse, then calibrate and evaluate out of sample" width="100%"></p>
-
-## Tech Stack
-
-<p align="center"><img src="docs/images/sections/22-rest-api.svg" alt="REST API: sign in, validate, optimize, rehearse, recover" width="100%"></p>
-
-| Layer | Technology |
-|---|---|
-| Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy, psycopg |
-| Decision logic | NetworkX (graphs), Monte Carlo simulation, conformal prediction |
-| Background jobs | Celery worker and beat, Redis |
-| Database | PostgreSQL 16 (main and isolated scratch databases); SQLite for tests and fallback |
-| Frontend | React 18, Vite 5, @xyflow/react, lucide-react |
-| Reports | ReportLab (PDF) |
-| Monitoring | Prometheus, Grafana |
-| Testing | pytest (159 tests on PostgreSQL and SQLite) |
-| Deployment | Docker, Docker Compose (7 services) |
-
-All components are free and open source.
-
----
-
-There are two ways to run it: 
-
-| Mode | Uses | When to use it |
-|---|---|---|
-| **Docker stack** (recommended) | PostgreSQL, Redis, Celery worker + scheduler, Prometheus, Grafana | Full product, continuous validation, monitoring |
-| **Local** | SQLite, in-process jobs | Quick runs without Docker |
-
-## Run with Docker (full stack)
-
-Start **Docker Desktop** first and wait until it says the engine is running. Then open a PowerShell window in the folder you cloned:
-
-```powershell
-cd DRIT
-docker compose up -d --build
-docker compose ps
-```
-
-Wait until `api` and `worker` show `healthy` (about 30 seconds), then open:
 
 | What | URL | Login |
 |---|---|---|
-| Dashboard | http://127.0.0.1:8000 | admin / admin123 |
-| API docs | http://127.0.0.1:8000/docs | |
-| Grafana | http://127.0.0.1:3000 | admin / admin (Skip the password-change prompt or set one) |
+| Dashboard | http://127.0.0.1:8000 | admin / admin123 · operator / operator123 · viewer / viewer123 |
+| API docs (OpenAPI) | http://127.0.0.1:8000/docs | |
+| Grafana | http://127.0.0.1:3000 | admin / admin |
 | Prometheus | http://127.0.0.1:9090 | |
 
-What runs in the background:
-- **Celery beat** scans every application for drift every 60 seconds. It catches out-of-band changes made with the dashboard's *Out-of-band change* mode, with no button press needed.
-- **Full validation** runs every 15 minutes.
-- To change these intervals, set `DRI_DRIFT_SCAN_SECONDS` and `DRI_FULL_VALIDATION_MINUTES` in a `.env` file next to `docker-compose.yml`, then run `docker compose up -d`.
-
-Click through every page of the dashboard automatically (Playwright; restores what it changes):
+On first start the app seeds the **Banking API** reference application (Frontend → Backend API → Accounts Database, plus Authentication Service and an optional Payment API), with RTO 15 min, RPO 5 min and a budget of ₹500 per month.
 
 ```powershell
-cd DRIT
-python scripts\ui_smoke.py http://127.0.0.1:8000 .uitest-shots
+python scripts\stack_check.py                       # 14 end-to-end checks of the stack
+python scripts\run_experiments.py --check           # H1–H5 and the reproducibility check
+python scripts\ui_smoke.py http://127.0.0.1:8000 .uitest-shots   # click through every page (Playwright)
+docker compose logs -f worker beat                  # watch the scheduled drift scan and validation
+docker compose stop                                 # stop, keep data
+docker compose down -v                              # remove containers AND all data
 ```
 
-Check the whole stack end to end (14 checks):
+What runs in the background: Celery beat scans every application for drift every 60 seconds and runs a full validation every 15 minutes. Change the intervals with `DRI_DRIFT_SCAN_SECONDS` and `DRI_FULL_VALIDATION_MINUTES` in a `.env` file next to `docker-compose.yml`.
 
-```powershell
-cd DRIT
-python scripts\stack_check.py
-```
-
-Run the test suite against PostgreSQL inside the stack:
-
-```powershell
-cd DRIT
-docker compose exec -T postgres psql -U dri -d dri -c "DROP DATABASE IF EXISTS dri_test;" -c "CREATE DATABASE dri_test;"
-docker compose run --rm --no-deps -T -e DRI_TEST_DATABASE_URL=postgresql+psycopg://dri:dri-local-only@postgres:5432/dri_test -e DRI_REDIS_URL= -e DRI_DATA_DIR=/tmp/dri api python -m pytest -q
-```
-
-Stop, restart, view logs, reset:
-
-```powershell
-cd DRIT
-docker compose stop                 # stop, keep data
-docker compose up -d                # start again
-docker compose logs -f worker beat  # watch background jobs
-docker compose down -v              # remove containers AND all data (fresh start next time)
-```
-
-After changing any code, run `docker compose up -d --build` again.
-
-To use other passwords, create a `.env` file next to `docker-compose.yml` **before the first start**. Users are created only once:
+To use other passwords, create that `.env` file **before the first start** (users are created only once):
 
 ```
 DRI_ADMIN_PASSWORD=your-admin-password
@@ -257,229 +315,274 @@ POSTGRES_PASSWORD=your-db-password
 GRAFANA_ADMIN_PASSWORD=your-grafana-password
 ```
 
-## Run locally without Docker
+### Run locally without Docker
 
-Requirements:
-- Python 3.11+
-- Node.js 18+ (only needed to rebuild the dashboard; a built copy is in `frontend/dist`)
-
-Stop the Docker stack first (`docker compose stop`), because both use port 8000.
-
-Open PowerShell and run:
+Requirements: Python 3.11+, and Node.js 18+ only to rebuild the dashboard (a built copy is in `frontend/dist`). Stop the Docker stack first, because both use port 8000.
 
 ```powershell
 cd DRIT\backend
 python -m pip install -r requirements.txt
-python -m dri
+python -m dri                                       # then open http://127.0.0.1:8000
 ```
 
-Then open **http://127.0.0.1:8000**. The API docs are at http://127.0.0.1:8000/docs.
+Reset all data with `Remove-Item -Recurse -Force .\data` in `backend`. Rebuild the dashboard after changing `frontend/src` with `cd frontend; npm install; npm run build`, or run `npm run dev` for live reload on http://localhost:5173.
 
-| User | Password | Can do |
-|---|---|---|
-| admin | admin123 | everything, including failover/failback approval |
-| operator | operator123 | validate, simulate, change, register |
-| viewer | viewer123 | read only |
+## 5. Learn by example
 
-To use other passwords, set `DRI_ADMIN_PASSWORD`, `DRI_OPERATOR_PASSWORD` and `DRI_VIEWER_PASSWORD` **before the first start**. Users are created only once.
+<p align="center"><img src="docs/images/sections/14-targeted-checks.svg" alt="12 changes, each checked with 2 to 6 of 31 checks, same blockers" width="100%"></p>
 
-On first start the app seeds the **Banking API** reference application: Frontend → Backend API → Database, plus Auth and an optional Payment API. RTO is 15 min, RPO 5 min, and the budget is ₹500.
+### A five-minute walkthrough
 
-### Reset all data
+1. Sign in as **admin**, open **Banking API**, then **Run full validation**. You get a readiness score in the high 90s, `RECOVERY_APPROVABLE`, with warm standby selected.
+2. **Dependencies:** the graph, the recovery stages (database, auth and payment first, then the API, then the frontend), discovered dependencies and the blast radius of each component.
+3. **Strategies:** full standby is rejected for budget, backup restore for RTO, and warm standby wins. The parametric search finds 17.5% standby at ₹212.79, and the sensitivity panel shows what RTO 8, RPO 2 and budget ₹800 would change.
+4. **Failure simulation:** try *capacity_shortage*, *backup_corruption* and *invalid_credentials*. Click **Replay** to prove the result is reproducible.
+5. **Changes:** pick *Authentication Service · recovery*, then **Rotate (invalidate) recovery credential**. A targeted validation runs 2 of 31 checks and the app becomes **Blocked**. Set it back and apply.
+6. **Failover / failback:** **Simulate AWS region outage**, then **Fail over** and watch the step timeline. Create the ledger, write transactions, then **Restore primary** and **Fail back**: reconciliation decides whether failback is allowed.
+7. **Evidence & reports:** **Verify chain integrity**, download the PDF reports and read the audit log.
 
-```powershell
-cd DRIT\backend
-Remove-Item -Recurse -Force .\data
-python -m dri
-```
-
-### Rebuild the dashboard (after changing `frontend/src`)
-
-```powershell
-cd DRIT\frontend
-npm install
-npm run build
-```
-
-For live-reload development, keep `python -m dri` running and run `npm run dev` in `frontend`. Then open http://localhost:5173.
-
-## What you can do in the dashboard
+### Every page of the dashboard
 
 <p align="center"><img src="docs/images/sections/11-dashboard.svg" alt="Fifteen dashboard pages, from Overview to Users" width="100%"></p>
-
-Everything is available from the UI; you never need the API directly.
 
 | Where | What |
 |---|---|
 | **Overview** | Every application's readiness, decision and strategy; recent activity; validate all now |
-| **Applications** / **Register application** | List and filter apps; register a new one from a template |
-| App → **Readiness** | Score breakdown by category (click to filter), blockers, what to do, all checks (including a real restore test of every latest backup), PDF/JSON report |
-| App → **Dependencies** | Live graph (click a node to inspect its simulated resources), recovery stages, availability, add/remove dependencies; **dependency discovery from configuration**, single points of failure, recovery critical path, blast radius of each component, what-if impact of any set of failed components |
-| App → **Strategies** | Constraint table with rejection reasons, cost breakdown and steps; **edit strategy parameters**; **parametric optimization** (searches standby size and backup interval, shows binding constraint, marginal cost of RTO, cost/RTO curve, RTO sensitivity, what-if policy, apply the optimum) |
-| App → **Failure simulation** | 13 scenarios with parameters (the 12 PRD scenarios plus silent backup corruption), outcome, replay to prove reproducibility |
-| App → **Digital twin** | Combine up to 4 failures plus hidden faults; predict (Monte Carlo RTO range, probability of meeting the RTO); rehearse every plan in a sandbox; compare predicted vs actual; accuracy and calibration across runs; compound-failure matrix |
-| App → **Changes & drift** | Managed or out-of-band changes, quick changes, attribute editor, drift scan, change history |
-| App → **Backups** | Take a backup, verify SHA-256 of any recovery point, **restore test** (restore into an isolated database, check against the source manifest, run test transactions) |
-| App → **Failover / failback** | Inject a region or component outage, approved failover/failback with typed confirmation, step timeline |
-| App → **Evidence & reports** | Validation history, PDF/JSON reports, evidence records, chain verification |
-| App → **Research** | Run the H1–H3 evaluation on an isolated copy and download the results |
-| App → **Settings** | Recovery objectives, cost-model inputs, components (add, edit, remove), environments, delete app |
-| **System & jobs** | Database and worker status, schedule, run drift scan or full validation now, evidence check, audit log, links to Grafana/Prometheus |
-| **Users** (admin) / **My account** | Create users, change roles, reset passwords; change your own password |
+| App → **Readiness** | Score by category, blockers, what to do, all checks (including the restore test), PDF/JSON report |
+| App → **Dependencies** | Live graph, recovery stages, dependency discovery, single points of failure, critical path, blast radius, what-if impact |
+| App → **Strategies** | Constraint table with rejection reasons, cost breakdown, parametric search, decision record, sensitivity |
+| App → **Failure simulation** | 13 scenarios with parameters and replay |
+| App → **Digital twin** | Up to 4 failures plus hidden faults; predict, rehearse, compare, calibrate; compound-failure matrix |
+| App → **Changes & drift** | Managed or out-of-band changes, attribute editor, drift scan, history |
+| App → **Backups** | Take a backup, verify its SHA-256, run a restore test |
+| App → **Failover / failback** | Disaster injection, runtime faults, fencing, transaction ledger, manual-intervention panel, step timeline |
+| App → **Evidence & reports** | Validation history, reports, evidence records, chain verification |
+| App → **Research** | H1–H5 on an isolated copy, with the manifest and CSV downloads |
+| **System & jobs** · **Users** · **Settings** | Workers, schedule, audit log; users and roles; objectives, pricing and components |
 
-Pages refresh every 10 seconds (toggle in the top bar), so changes found by the background scheduler appear without reloading.
-
-## Demo walkthrough (about 5 minutes)
-
-1. Sign in as **admin**, open **Banking API**, then **Run full validation**. You should get a score of about 96, `RECOVERY_APPROVABLE`, with warm standby selected.
-2. **Dependencies:** the graph, the recovery stages (database/auth/payment, then api, then frontend), and the critical components.
-3. **Strategies:** full standby is rejected because it's over budget, backup restore is rejected for RTO and RPO, and warm standby is selected. Each card shows its cost assumptions.
-4. **Failure simulation:** try *capacity_shortage*, *backup_corruption* and *invalid_credentials*. Click **Replay** to prove the result is reproducible.
-5. **Changes:** pick *Authentication Service · recovery*, then click **Rotate (invalidate) recovery credential**. A targeted validation runs 2 of 30 checks and the app becomes **Blocked**. Set it back to `true` in the editor and apply.
-   - Out-of-band variant: switch the mode to *Out-of-band change*, make a change, then click **Scan for drift**.
-6. **Failover / failback:**
-   1. Click **Simulate AWS region outage**, then **Fail over**. You'll see the steps, predicted RTO 12 min and the simulated actual RTO.
-   2. Click **Restore primary**, then **Fail back**.
-7. **Evidence & history:** **Verify chain integrity**, download the PDF reports, and read the audit log.
-
-## Tests
-
-<p align="center"><img src="docs/images/sections/23-developers.svg" alt="Three tracks: contributors, researchers, operators" width="100%"></p>
-
-```powershell
-cd DRIT\backend
-python -m pytest
-```
-
-The suite has 159 tests. With `DRI_TEST_PG_ADMIN_URL` set, all 159 run against PostgreSQL. Without it, 151 run on SQLite and the 8 PostgreSQL-only tests (scratch-database isolation and cleanup) are skipped. See *Verification record* below. They cover:
-- configuration management from the UI (policy, pricing, strategies, components, users, passwords, jobs, research)
-- background jobs (scheduled drift scan, scheduled validation, metrics)
-- acceptance criteria AC-01 to AC-15
-- all 12 scenarios
-- failover/failback and the safety gates
-- RBAC
-- evidence tamper detection
-
-**Browser smoke test** (needs Playwright and Chromium, and a fresh server):
-
-```powershell
-cd DRIT\backend
-$env:DRI_DATA_DIR = "$env:TEMP\dri-ui"
-python -m dri --port 8765
-```
-
-Leave that window running. In a second window:
-
-```powershell
-cd DRIT
-python scripts\ui_smoke.py http://127.0.0.1:8765 .uitest-shots
-```
-
-## Research experiments (H1–H5)
-
-<p align="center"><img src="docs/images/sections/09-research.svg" alt="Research results H1 to H5 in simulation" width="100%"></p>
-
-<p align="center"><img src="docs/images/sections/10-scenarios.svg" alt="12 PRD scenarios by decision: 4 approvable, 5 blocked, 3 no feasible strategy; infra-only monitoring would miss 6" width="100%"></p>
+## 6. Failure scenarios
 
 <p align="center"><img src="docs/images/sections/15-scenario-cards.svg" alt="Thirteen failure scenarios with the decision each reaches" width="100%"></p>
 
-<p align="center"><img src="docs/images/sections/14-targeted-checks.svg" alt="H3: 12 changes, each checked with 2 to 6 of 31 checks, same blockers" width="100%"></p>
+`GET /api/scenarios` lists 13 scenarios: the 12 from the PRD and silent backup corruption. Each runs on an isolated copy of the application and can be replayed to prove it is deterministic.
+
+| Scenario | ID | Decision (H1) | Missed by infra-only monitoring |
+|---|---|---|---|
+| AWS region / service outage | `aws_region_outage` | RECOVERY_APPROVABLE | no |
+| Primary application service failure | `primary_service_failure` | RECOVERY_APPROVABLE | no |
+| Database failure | `database_failure` | RECOVERY_APPROVABLE | no |
+| Network interruption | `network_interruption` | RECOVERY_BLOCKED | no |
+| High network latency | `high_latency` | NO_FEASIBLE_STRATEGY | **yes** |
+| Invalid or expired credentials | `invalid_credentials` | RECOVERY_BLOCKED | **yes** |
+| Missing DNS configuration | `missing_dns` | RECOVERY_BLOCKED | **yes** |
+| Replication delay | `replication_delay` | NO_FEASIBLE_STRATEGY | **yes** |
+| Recovery-cloud capacity shortage | `capacity_shortage` | NO_FEASIBLE_STRATEGY | **yes** |
+| Authentication dependency outage | `auth_outage` | RECOVERY_BLOCKED | no |
+| Backup corruption / untrusted recovery point | `backup_corruption` | RECOVERY_APPROVABLE | no |
+| Missing recovery configuration | `missing_configuration` | RECOVERY_BLOCKED | **yes** |
+| Silent backup corruption (checksum still matches) | `silent_backup_corruption` | caught only by the restore test (H5) | — |
+
+<p align="center"><img src="docs/images/sections/10-scenarios.svg" alt="12 PRD scenarios by decision: 4 approvable, 5 blocked, 3 no feasible strategy; infra-only monitoring would miss 6" width="100%"></p>
+
+## 7. Recovery, step by step
+
+<p align="center"><img src="docs/images/sections/16-failover-sequence.svg" alt="Sequence of one failover across admin, API, orchestrator, AWS, Azure and the evidence chain" width="100%"></p>
+
+A failover is one request from an admin, with a typed confirmation and a reason. Everything after that is decided by the orchestrator, and every step is recorded before the next one starts.
+
+```json
+POST /api/applications/1/failover
+{ "confirm": true, "reason": "AWS region outage drill", "faults": { "packet_loss": 10 } }
+```
+
+<p align="center"><img src="docs/images/sections/04-state-machine.svg" alt="State machine from PRE_CHECK to COMPLETED, with ROLLED_BACK before irreversible steps and MANUAL_INTERVENTION after them" width="100%"></p>
+
+| Guarantee | How |
+|---|---|
+| Checked before it runs | `PRE_CHECK` runs the full validation; any blocker refuses the failover before a single step |
+| One recovery at a time | A process lock, a PostgreSQL advisory lock per application and a check for running or `needs_manual` executions |
+| Never two writers | `FENCE_PRIMARY` gives the old primary a new writer epoch; writes with a stale epoch are rejected on the write path |
+| Every step bounded | Timeout of 3× the predicted step time, 3 attempts with back-off 0.5 / 1 / 2 min |
+| Safe on failure | Before an irreversible step: compensate newest first and lift the fence (`ROLLED_BACK`). After one: compensate later reversible steps only, keep the primary fenced, stop in `MANUAL_INTERVENTION` |
+| Data verified | `RUN_HEALTH_TESTS` reconciles the ledger; the measured data-loss window is the execution's actual RPO |
+| Failback guarded | Refused on split-brain writes or orphaned transactions until they are replayed and both ledgers are identical |
+| Recorded | Every step, attempt and outcome is written to the hash-chained evidence log and the execution report |
+
+<p align="center"><img src="docs/images/sections/05-reconciliation.svg" alt="Reconciliation: 3 missing transactions block failback; after replay 10,103 transactions match on both sides" width="100%"></p>
+
+## 8. Digital twin and research
+
+<p align="center"><img src="docs/images/sections/17-twin-pipeline.svg" alt="Digital twin pipeline: predict and rehearse, then calibrate and evaluate out of sample" width="100%"></p>
+
+The digital twin answers one question before a disaster: *will this plan meet the RTO and RPO?* Then it checks itself.
+
+| Stage | Endpoint | What happens |
+|---|---|---|
+| Predict | `POST /api/applications/{id}/twin/predict` | Failures are applied to a copy of the monitored state; the same readiness and optimizer pipeline selects a plan; 2,000 Monte Carlo runs per plan give an RTO range and P(success) |
+| Rehearse | `POST /api/applications/{id}/twin/rehearse` | Each plan is executed step by step against the *true* state on the same simulated clock as failover, including a real restore and test transactions |
+| Compare | `GET /api/applications/{id}/twin/accuracy` | Prediction against rehearsal: TP, FP, TN, FN, RTO error, Brier score, interval coverage |
+| Calibrate | automatic | Actual ÷ predicted step times from rehearsals and drills replace the ±15% prior once a step kind has 5 samples; conformal intervals once 10 residuals exist (α = 0.2) |
+| Stress | `POST /api/applications/{id}/twin/matrix` | Compound-failure matrix across scenario combinations |
+
+**Hidden faults** change only the true state, so the twin can be wrong and the error is measured: `misreported_replication_lag`, `slow_restore_throughput`, `slow_cloud_provisioning`, `dns_propagation_delay` (`GET /api/twin/hidden-faults`).
+
+<p align="center"><img src="docs/images/sections/07-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
+
+### Research hypotheses H1–H5
+
+<p align="center"><img src="docs/images/sections/09-research.svg" alt="Research results H1 to H5 in simulation" width="100%"></p>
+
+`python scripts/run_experiments.py` writes [`experiments/results.md`](experiments/results.md), `results.json`, one CSV per hypothesis and `manifest.json`. These are **simulation results**.
+
+| Hypothesis | Question | Baseline | Result (v3.2.0) |
+|---|---|---|---|
+| H1 | Does dependency-aware validation catch failures that infrastructure-health monitoring misses? | infra-health-only check | infra-only would approve **6 of 12** scenarios that cannot recover |
+| H2 | Does constrained selection lower cost while meeting RTO/RPO? | always full standby | ₹285.7 against ₹1,014.7 per month (full standby is over budget) |
+| H2b | Does a parametric search beat choosing among 3 fixed strategies? | best fixed strategy, 28 policies | feasible in **25** vs **22**; cheaper (≥ 1%) in **18 of 22** (linear) or **8 of 22** (conservative) |
+| H3 | Does change-triggered validation run fewer checks and find the same blockers? | full validation | **50** checks instead of **372** (86.6% fewer), same blockers in **12 of 12** |
+| H4 | How accurate is the twin, and does calibration help out of sample? | uncalibrated twin | RTO error **1.908 → 1.315** min; conformal 80% coverage **0.9123**; Brier **0.1465 → 0.136** |
+| H5 | Does a restore test catch backup faults that checksums miss? | checksum only | restore test **4 of 6**, checksum **2 of 6**, 0 false alarms |
+
+**Reproducibility.** Every run records the code hash, Python and package versions, database and restore engine, seeds and parameters, and a `results_sha256` that excludes wall-clock fields. `--check` runs everything again on a fresh database and compares: the v3.2.0 run gave identical inputs and results (`d78abc54…`). Measured PostgreSQL restore timings (20 runs) are reported separately, because they vary by machine.
+
+**Known limit.** On fault types never seen during calibration the twin's decision accuracy is **0.2778** (Brier 0.6794). Hidden faults are by definition invisible to monitoring, so the twin can only express them as uncertainty, not predict them.
+
+## 9. The validation engine
+
+<p align="center"><img src="docs/images/sections/19-validation-pipeline.svg" alt="Validation pipeline: collect, graph, check, score, decide" width="100%"></p>
+
+### The checks
+
+A full validation runs **31 checks**: the 17 check types below, applied to each component they concern. Each result is `pass`, `warn` or `fail`, with evidence and what to do.
+
+| Check ID | Category | What it verifies |
+|---|---|---|
+| `backup.freshness` | backup | The latest recovery point is recent enough for the RPO |
+| `backup.integrity` | backup | The backup's SHA-256 matches the recorded value |
+| `backup.restore_test` | backup | The backup restores into a scratch database, matches its manifest (rows, content hash, control total) and passes 5 test transactions |
+| `configuration.required` | configuration | Recovery configuration required by the component is present |
+| `configuration.drift` | configuration | Recovery configuration has not drifted from the primary |
+| `configuration.dependency` | configuration | Dependencies discovered from configuration keys are declared in the graph |
+| `data.replication` | data | Replication is healthy and the lag fits the RPO |
+| `data.schema` | data | The recovery schema matches the primary (no primary-only migrations) |
+| `infrastructure.capacity` | infrastructure | The recovery cloud has enough capacity for the selected strategy |
+| `infrastructure.startable` | infrastructure | The component can start in the recovery environment (image and artifacts present) |
+| `network.environment` | network | The recovery environment is reachable |
+| `network.dependency` | network | Each dependency is reachable from the recovery side |
+| `network.dns` | network | The failover DNS record exists |
+| `network.latency` | network | Latency still allows the RTO to be met |
+| `security.secret` | security | Recovery secrets are valid and not rotated away |
+| `security.permissions` | security | The recovery role has the permissions recovery needs |
+| `security.service_principal` | security | The recovery service principal is active |
+
+The readiness score is a weighted average by category; any blocker gives `RECOVERY_BLOCKED`, whatever the score.
+
+### Continuous validation
+
+<p align="center"><img src="docs/images/sections/18-change-path.svg" alt="Every configuration change: impact analysis, targeted checks, blocker gate, blocked or readiness updated" width="100%"></p>
+
+A change only re-runs the checks it can affect (2–6 of 31 in H3), so a new blocker shows up within a minute instead of at the next disaster.
+
+### Recovery trust
+
+<p align="center"><img src="docs/images/sections/08-restore-test.svg" alt="Restore test: create a scratch database, restore, verify against the manifest, run 5 test transactions, drop; mean 127.0 ms over 20 runs" width="100%"></p>
+
+New backups carry a manifest written by the source database: row count, SHA-256 of the rows and the ledger control total. The restore test parses the dump, restores it into an isolated database with constraints, compares it with the manifest and runs five test transactions, each rolled back: read, balanced transfer, write, an overdraft that must be rejected, and an account report.
+
+With `DRI_RESTORE_ENGINE=auto` (the Docker default) the database is a throwaway **PostgreSQL scratch database** plus a least-privilege role named `dri_rt_<epoch>_<random>`, dropped afterwards; the main `dri` database is never touched. If PostgreSQL is unavailable the test falls back to in-memory SQLite and says so. Measured RPO = disaster time − last committed transaction in the restored data.
+
+### Strategy optimization
+
+<p align="center"><img src="docs/images/sections/06-optimizer.svg" alt="Monthly cost against standby capacity: optimum 17.5 percent at 212.79 rupees, RTO binding, fixed warm standby 285.7; sensitivity for RTO 8, RPO 2, budget 800 moves the optimum to 58.33 percent at 609.69" width="100%"></p>
+
+Decision variables: standby fraction `f` ∈ [0, 1] for replication, and backup interval ∈ {5 … 1440 min} for backup restore. Step times and risk are interpolated through three anchors (full standby, the default warm-standby profile, a pilot light); the search enumerates the grid, refines the optimum by bisection, and reports the binding constraint, the marginal cost of one minute of RTO, the Pareto front and the saving as a range from the conservative to the linear interpolation model. **Apply** writes the optimum into the warm-standby strategy.
+
+## 10. Safety and runtime guarantees
+
+<p align="center"><img src="docs/images/sections/20-safety-layers.svg" alt="Defence in depth: roles, recovery lock, readiness gate, fencing, timeouts and compensation, reconciliation and evidence" width="100%"></p>
+
+<p align="center"><img src="docs/images/sections/21-failover-life.svg" alt="The life of one failover request through each check to completed, rolled back, manual or refused" width="100%"></p>
+
+- **Roles:** admin, operator and viewer. Only an admin can fail over or fail back, with a typed confirmation and a reason.
+- **One recovery at a time:** process lock, PostgreSQL advisory lock per application, and a check for running or waiting executions.
+- **Readiness gate:** the full validation runs first; any blocker refuses the recovery.
+- **Fencing:** epoch-based, enforced on the ledger write path. The split-brain simulator deliberately bypasses it so failback detection can be tested.
+- **Bounded steps:** timeouts, retries with back-off, reversible/irreversible flags and compensation.
+- **Data verification:** transaction reconciliation after failover and before failback.
+- **Evidence:** every validation, decision and step is a record in a SHA-256 hash chain; `GET /api/evidence-chain/verify` checks it. The chain is **tamper-evident**, not tamper-proof: someone with database access could rewrite it whole, so it should be anchored externally for stronger guarantees.
+- **Audit log:** every user action, with the user name (`GET /api/audit`).
+- **Scratch-database safety:** names must match `^dri_rt_[0-9]{10}_[0-9a-f]{16}$`; `dri`, `postgres`, `template0`, `template1` and `dri_test` are protected; roles are `NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION` with `CONNECTION LIMIT 3`; drop in `finally`; a sweeper removes leftovers older than 30 minutes.
+- **Local only:** all published ports bind to 127.0.0.1. Change the default passwords before exposing it anywhere.
+
+## 11. REST API
+
+<p align="center"><img src="docs/images/sections/22-rest-api.svg" alt="REST API: sign in, validate, optimize, rehearse, recover" width="100%"></p>
+
+The dashboard is built entirely on the REST API (79 routes under `/api`, documented at http://127.0.0.1:8000/docs), so scripts and CI can do everything a person can.
+
+```python
+import requests
+
+API = "http://127.0.0.1:8000/api"
+token = requests.post(f"{API}/auth/login", json={"username": "admin", "password": "admin123"}).json()["token"]
+h = {"Authorization": f"Bearer {token}"}
+
+run = requests.post(f"{API}/applications/1/validate", headers=h).json()
+print(run["final_decision"], run["readiness"]["score"])            # RECOVERY_APPROVABLE 97.5
+
+plan = requests.post(f"{API}/applications/1/optimize/parametric", headers=h, json={}).json()
+print(plan["optimum"]["label"], plan["optimum"]["cost"])          # Replication + warm standby at 17.5% capacity 212.79
+
+what_if = requests.post(f"{API}/applications/1/optimize/sensitivity", headers=h,
+                        json={"max_rto_min": 8, "max_rpo_min": 2, "budget": 800, "grid": False}).json()
+print(what_if["what_if"]["changes"])
+
+twin = requests.post(f"{API}/applications/1/twin/rehearse", headers=h,
+                     json={"scenarios": [{"scenario": "aws_region_outage"}]}).json()
+print(twin["comparison"]["outcome"], twin["prediction"]["p_success"])
+```
+
+| Group | Main endpoints |
+|---|---|
+| Auth and users | `POST /auth/login` · `GET /auth/me` · `POST /auth/password` · `GET/POST/PATCH/DELETE /users` |
+| Applications | `GET/POST /applications` · `GET/DELETE /applications/{id}` · `PUT …/policy` · components, dependencies, strategies |
+| Validation | `POST …/validate` · `POST …/validate/async` · `GET …/readiness` · `GET /validation-runs/{id}/report` |
+| Analysis | `GET …/graph` · `GET …/dependency-analysis` · `POST …/impact` |
+| Strategy | `POST …/optimize` · `POST …/optimize/parametric` · `POST …/optimize/sensitivity` |
+| Simulation | `GET /scenarios` · `POST …/simulations` · `POST /simulations/{id}/replay` · `POST …/changes/scan` |
+| Digital twin | `POST …/twin/predict` · `POST …/twin/rehearse` · `GET …/twin/accuracy` · `POST …/twin/matrix` |
+| Backups | `POST …/backups` · `POST /backups/{id}/verify` · `POST /backups/{id}/restore-test` |
+| Recovery | `POST …/simulator/disaster` · `POST …/failover` · `POST /executions/{id}/resolve` · `POST …/failback` · `GET /runtime-faults` |
+| Ledger | `POST …/ledger/init` · `POST …/ledger/traffic` · `POST …/ledger/write` · `GET …/reconcile` · `POST …/ledger/replay` |
+| Evidence | `GET …/evidence` · `GET /evidence-chain/verify` · `GET /executions/{id}/report` · `GET /audit` |
+| Research and system | `POST …/research` · `GET /system` · `GET /overview` · `POST /jobs/run/{name}` · `GET /health` |
+
+## 12. For developers
+
+<p align="center"><img src="docs/images/sections/23-developers.svg" alt="Three tracks: contributors, researchers, operators" width="100%"></p>
+
+- **Contributors:** decision logic in `backend/dri/engine/` (pure functions, no database access), API and persistence in `backend/dri/`, tests in `backend/tests/`. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Researchers:** H1–H5 on an isolated copy, with seeds, CSVs and a manifest; `run_experiments.py --check` proves a result is reproducible.
+- **Operators:** the Docker Compose stack, the Grafana dashboard and the scheduled drift scans and validations.
 
 ```powershell
-cd DRIT
-python scripts\run_experiments.py
+git clone https://github.com/Shrutisadgir021/DRIT.git && cd DRIT\backend
+python -m pip install -r requirements.txt
+python -m pytest -q                                   # 159 tests: 151 on SQLite, 8 more on PostgreSQL
 ```
 
-This writes `experiments/results.md` and `experiments/results.json`. These are simulation results only (see PRD v3 §15).
+Run the suite against PostgreSQL inside the stack:
 
-| Hypothesis | Question | Baseline |
-|---|---|---|
-| H1 | Does dependency-aware validation catch recovery failures that infrastructure-health monitoring misses? | infra-health-only check |
-| H2 | Does constrained selection lower cost while meeting RTO/RPO? | always full standby |
-| H2b | Does searching strategy parameters beat choosing among 3 fixed strategies? | best fixed strategy, 28 policies |
-| H3 | Does change-triggered validation run fewer checks and find the same blockers? | full validation |
-| H4 | How accurate is the digital twin, and does calibration from rehearsals improve it (out-of-sample)? | uncalibrated twin |
-| H5 | Does a restore test catch backup faults that checksum verification misses? | checksum only |
-
-## How the research features work
-
-**Recovery trust (restore test).** New backups contain a manifest written by the source database at backup time: row count, SHA-256 of the rows and the ledger control total. The restore test parses the dump, restores it into an isolated database with constraints, compares the restored data with the manifest and runs five application test transactions, each rolled back: read, balanced transfer, write, an overdraft that must be rejected, and an account report. With `DRI_RESTORE_ENGINE=auto` (the Docker default), the database is a throwaway PostgreSQL scratch database plus a least-privilege role, named `dri_rt_<epoch>_<random>`. Both are dropped afterwards, and the main `dri` database is never touched. If PostgreSQL is unavailable, the test falls back to in-memory SQLite, and the result says which engine was used. Bulk simulations and the research runs use SQLite for speed. It runs in every validation (`backup.restore_test:<component>`), in the backup-restore failover step, and on demand from the Backups page. Measured RPO = disaster time − last committed transaction in the restored data. Backups taken before this feature have no manifest: they still restore and pass the transactions, but get a warning because their content cannot be verified. Click **Take backup now** to replace them.
-
-**Dependency analysis.** Configuration keys and secret-reference paths are matched against other components' keys and type aliases (`DB_URL` → database, `AUTH_ISSUER`/`JWT_*` → identity). Each discovered edge lists its evidence. Discovered-but-undeclared edges become a readiness warning. The page also shows single points of failure, the blast radius of each component, the time-weighted recovery critical path and a what-if impact for any set of failed components.
-
-**Parametric optimization.** Decision variables: standby fraction `f` ∈ [0, 1] (step 0.01) for replication, and backup interval ∈ {5 … 1440 min} for backup restore. Step times and base risk are piecewise linear through three anchors: the app's full standby (f = 1), the default warm-standby profile (f = 0.25) and a pilot light (f = 0, needs provisioning plus scale-up). The search enumerates every grid point (exact on the grid), applies the same RTO, RPO, budget, risk, capacity and mandatory-check constraints, and returns the optimum, the binding constraint, the marginal cost of one minute of RTO, the Pareto front and an RTO sensitivity sweep. **Apply** writes the optimum into the warm-standby strategy.
-
-**Digital twin.** *Predict*: failures are applied to a copy of the monitored state, the readiness/optimizer pipeline selects a plan, then 2,000 Monte Carlo runs of each plan give an RTO range and the probability of meeting the RTO. *Rehearse*: every plan is executed step by step against the true state (capacity, authorization, replica promotion, real restore + test transactions, start-up in dependency order, DNS cutover) on the same simulated clock as failover. *Hidden faults* (under-reported replica lag, slow restore, slow provisioning, slow DNS) change only the true state, so the twin can be wrong and the error is measured. *Calibrate*: actual ÷ predicted step durations from rehearsals and failover drills replace the ±15 % prior once a step kind has 5 samples.
-
-## Layout
-
-<p align="center"><img src="docs/images/sections/25-layout.svg" alt="Repository layout: API and orchestrator, decision engine, tests, dashboard, research, deployment" width="100%"></p>
-
-```
-backend/dri/engine/    pure decision logic (graph, checks, readiness, cost, optimizer, simulator, changes)
-backend/dri/           API, persistence, orchestrator (failover/failback), evidence chain, reports, auth
-backend/tests/         pytest suite
-frontend/src/          React dashboard
-scripts/               UI smoke test, Docker stack check, research experiments
-deploy/                Prometheus config, Grafana datasource + dashboard
-Dockerfile             builds the dashboard and the Python image (API, worker, beat)
-docker-compose.yml     full stack
+```powershell
+docker compose exec -T postgres psql -U dri -d dri -c "DROP DATABASE IF EXISTS dri_test;" -c "CREATE DATABASE dri_test;"
+docker compose run --rm --no-deps -T -e DRI_TEST_DATABASE_URL=postgresql+psycopg://dri:dri-local-only@postgres:5432/dri_test -e DRI_REDIS_URL= -e DRI_DATA_DIR=/tmp/dri api python -m pytest -q
 ```
 
-## v3.2: data reconciliation, recovery state machine, sensitivity, fault injection, explainability
+The tests cover configuration from the UI, background jobs, acceptance criteria AC-01 to AC-15, all scenarios, failover and failback safety gates, RBAC, evidence tamper detection, restore engines and scratch-database cleanup, the parametric optimizer, the twin, reconciliation, the state machine, sensitivity and research reproducibility.
 
-<p align="center"><img src="docs/images/sections/12-whats-new.svg" alt="What's new in v3.2: reconciliation, state machine, sensitivity, fault injection, decision record" width="100%"></p>
+### Verification record
 
-**Transaction ledger and reconciliation** (Failover / failback → *Transaction ledger*). A simulated banking ledger (10,000 transactions, 200 accounts) exists on both clouds. Each transaction has a unique `txn_id` and a sequence number, and is replicated to the recovery side after the replica lag. `GET /api/applications/{id}/reconcile` compares the two copies transaction by transaction. It reports:
-- transactions missing on the target, and extra transactions never committed on the source,
-- duplicates and altered transactions,
-- per-account balance differences,
-- whether the latest committed transaction is present,
-- the data-loss window against the RPO.
-
-The ledger also changes recovery behaviour:
-- **Failover:** the health phase reconciles the ledger, and the measured data loss becomes the execution's actual RPO.
-- **Failback:** refuses to run while the primary holds transactions the recovery side lacks. These are *orphaned* (committed before the fence, never replicated) or *split-brain* (written after the fence). An admin reviews and replays them (`POST /ledger/replay`); failback then rebuilds the primary and requires both ledgers to be identical.
-- **Fencing enforcement:** writes go through `POST /ledger/write`, where a storage node rejects writes when it is fenced or when the client presents a stale writer epoch. The split-brain simulator models a node that bypasses this check.
-
-**Recovery state machine with compensation.** Failover runs as a checkpointed plan:
-
-`PRE_CHECK → FENCE_PRIMARY → PREPARE_CAPACITY → RESTORE_DATA → START_SERVICES (per component, dependency order) → RUN_HEALTH_TESTS → SWITCH_TRAFFIC → COMPLETED`
-
-How each step runs:
-- Every step has a timeout (3× its predicted time) and a retry policy (3 attempts; back-off 0.5 / 1 / 2 min).
-- Every step is marked reversible or irreversible. Replica promotion and DNS cutover are irreversible.
-
-What happens when a step fails:
-- **Before any irreversible step:** completed steps are compensated newest first and the fence is lifted. The final state is `ROLLED_BACK`.
-- **After an irreversible step:** reversible steps taken after it are compensated, but the promotion is **not** blindly reversed. The primary stays fenced, and the execution stops in `MANUAL_INTERVENTION` (`needs_manual`) with instructions. An admin then resumes from the failed checkpoint (`POST /api/executions/{id}/resolve` with `action=retry`) or abandons. Abandoning keeps the primary fenced and marks the recovery databases `reseed_required`.
-
-**Runtime fault injection** (`GET /api/runtime-faults`; optional `faults` in the failover body):
-- network latency, packet loss,
-- partial database availability (below 50% = no quorum),
-- slow disk, intermittent authentication failures,
-- true replication lag, a service start-up timeout.
-
-Effects are deterministic per execution, so drills are reproducible. They are **modelled effects applied by the orchestrator and the twin, not OS-level network or disk injection**. That would need privileged containers, and the project deliberately avoids them.
-
-**Sensitivity analysis** (Strategies → *Sensitivity*; `POST /api/applications/{id}/optimize/sensitivity`):
-- the current policy compared with a proposed one (e.g. RTO 8, RPO 2, budget 800),
-- one-at-a-time sweeps of RTO, RPO and budget, with the breakpoints where the selection changes,
-- a full 9 × 7 × 6 grid.
-
-Every point is re-evaluated with the full pipeline.
-
-**Decision record** (Strategies → *Decision record*; `optimization.decision_record` in every validation). For each decision it lists:
-- the inputs considered,
-- the constraints each strategy satisfied and violated,
-- a plain-language reason for the selection,
-- the margin to each limit and the tightest one,
-- the conditions under which the selection stays the same,
-- for every other strategy, the smallest change that would make it selectable.
-
-**Wording.** The evidence chain is **tamper-evident**: a hash chain detects any change to stored records. It is not tamper-proof: someone with database access can still rewrite the whole chain, so it should be anchored externally for stronger guarantees.
-
-### Verification record (2026-12-30, Docker stack on Windows 11)
+Run on 2026-12-30 on the Docker stack on Windows 11.
 
 | Check | Result |
 |---|---|
@@ -489,28 +592,87 @@ Every point is re-evaluated with the full pipeline.
 | Live API run | PostgreSQL restore test 5/5 transactions; failover; split-brain failback refused; failback refused until replay; replay of 3 transactions, then failback with identical ledgers; start-up timeout → 3 timed-out attempts → `MANUAL_INTERVENTION` → resume → completed; write to fenced primary rejected (HTTP 409); sensitivity RTO 15→8, RPO 5→2, budget 500→800; evidence chain valid |
 | `run_experiments.py --check` | second run on a fresh database gives identical inputs and results (`results_sha256` d78abc54…) |
 
-These checks show the software behaves as described. The research numbers are still results of a simulated environment with synthetic ground truth (see *Important limitations*).
+These checks show the software behaves as described. The research numbers remain results of a simulated environment with synthetic ground truth.
 
-## Roadmap
+## 13. Roadmap
 
 <p align="center"><img src="docs/images/sections/24-roadmap.svg" alt="Roadmap: v3.0, v3.1, v3.2 priorities, v3.2.0 current; next external anchoring; planned real cloud adapters and OS-level fault injection" width="100%"></p>
+
+DR-Intelligence 3.2.0 is released: every planned priority has shipped with tests, documentation, figures and a verification run. The next items come from the documented limitations and are proposals, not commitments.
+
+| Version | Theme | Status |
+|---|---|---|
+| v3.0 | Simulation-first MVP: readiness validation, constrained strategy selection, 12 scenarios, approved failover and failback, evidence chain, reports, RBAC, Docker stack | Released |
+| v3.1 | Recovery trust (restore tests), dependency discovery, parametric optimizer, digital twin, H2b/H4/H5, silent backup corruption | Released |
+| v3.2 priorities | PostgreSQL scratch-database restore, one cost model, conformal intervals and Brier score, epoch fencing and split-brain detection, reproducibility manifest and `--check` | Released |
+| v3.2.0 | Transaction reconciliation, recovery state machine with compensation and manual intervention, sensitivity analysis, runtime faults, decision record | **Current** |
+| next | External anchoring of the evidence chain | Proposed |
+| planned | Read-only AWS and Azure adapters | Proposed |
+| planned | OS-level fault injection in isolated sandboxes, measured against the modelled effects | Proposed |
+
+## 14. Repository layout
+
+<p align="center"><img src="docs/images/sections/25-layout.svg" alt="Repository layout: API and orchestrator, decision engine, tests, dashboard, research, deployment" width="100%"></p>
+
+```
+README.md                       this file
+CHANGELOG.md · CONTRIBUTING.md · LICENSE · CITATION.cff
+DR-Intelligence_PRD_v3.md       product specification (supersedes the v1 .md and v2 .pdf)
+DR_Intelligence_Innovation_Proposal.pdf · DR_Intelligence_Revised_PRD_v2.pdf
+Dockerfile · docker-compose.yml the image (dashboard build + Python) and the 7-service stack
+backend/requirements.txt        dependencies; requirements.lock pins exact versions
+backend/dri/api.py              REST API (79 routes under /api)
+backend/dri/orchestrator.py     failover and failback state machine, fencing, locks, compensation
+backend/dri/ledger.py           transaction ledger, traffic, fenced writes, replay
+backend/dri/services.py         validation runs, persistence of results, evidence
+backend/dri/models.py · db.py · schemas.py · security.py · config.py · seed.py
+backend/dri/tasks.py · metrics.py · reports.py   Celery jobs, Prometheus metrics, PDF/JSON reports
+backend/dri/engine/state.py     application state of both clouds
+backend/dri/engine/graph.py     dependency graph, recovery stages, critical path
+backend/dri/engine/checks.py    the 17 check types (31 checks per full run)
+backend/dri/engine/readiness.py weighted readiness score and decision
+backend/dri/engine/optimizer.py constrained strategy selection and the decision record
+backend/dri/engine/paramopt.py  parametric search over standby size and backup interval
+backend/dri/engine/sensitivity.py  what-if, sweeps and breakpoints
+backend/dri/engine/cost.py      cost model (illustrative pricing inputs)
+backend/dri/engine/depanalysis.py  dependency discovery from configuration
+backend/dri/engine/trust.py · restore_engines.py   restore tests, PostgreSQL scratch and SQLite engines
+backend/dri/engine/twin.py      digital twin: predict, rehearse, calibrate, conformal intervals
+backend/dri/engine/faults.py    seven runtime fault types and the retry/timeout model
+backend/dri/engine/reconcile.py transaction-level reconciliation
+backend/dri/engine/simulator.py · changes.py · pipeline.py   scenarios, change handling, validation pipeline
+backend/dri/engine/research.py  experiments H1–H5, manifest and results hash
+backend/tests/                  159 tests
+frontend/src/                   React dashboard (pages/ and tabs/); frontend/dist is the built copy
+scripts/run_experiments.py      research experiments, CSV export, --check
+scripts/stack_check.py          14 end-to-end checks of the Docker stack
+scripts/ui_smoke.py             clicks through every dashboard page (Playwright)
+experiments/                    results.md, results.json, CSVs, manifest.json, reproducibility_check.json
+deploy/                         Prometheus config, Grafana datasource and dashboard
+docs/IMPROVEMENT_PLAN.md        v3.2 plan and decisions
+docs/images/                    the SVG figures in this README
+```
 
 ## Important limitations
 
 - **Everything cloud-related is simulated.** The results show the decision logic working, not real AWS-to-Azure recovery. "Actual" RTO comes from a simulated clock and is labelled that way.
-- **The digital twin predicts this controlled simulation environment, not real AWS/Azure recovery.** Rehearsal step times come from a simulated clock plus the hidden and runtime faults you choose. Restore steps add the restore time **measured** on this machine (PostgreSQL scratch database). H4 runs exclude that measured time so the experiment is bit-for-bit reproducible, and the measured timings are reported separately ("Measured on this machine"). H4 evaluates with grouped cross-validation, held-out seeds and unseen fault types; it reports the Brier score, a calibration curve and conformal coverage.
-- **Model anchors are assumptions.** The parametric optimizer's interpolation anchors and pricing inputs are stated in the UI and in the response; replace them with measured values before drawing cost conclusions.
-- **Costs are illustrative.** They use editable pricing inputs, not provider prices.
-- **Local use only.** All published ports bind to 127.0.0.1. Change the default passwords before exposing it anywhere.
-- **Docker Desktop licence.** It is free for personal use, education and small businesses. Larger companies need a paid subscription.
+- **The digital twin predicts this controlled simulation environment, not real cloud recovery.** Its ground truth is a simulated clock plus the hidden and runtime faults you choose. H4 excludes measured restore time so it is bit-for-bit reproducible; the measured PostgreSQL timings are reported separately.
+- **Faults are modelled,** not injected at the OS or network level.
+- **Model anchors and prices are assumptions.** The optimizer's interpolation anchors and pricing inputs are stated in the UI and the API response; replace them with measured values before drawing cost conclusions.
+- **Measured restore timings** come from a 500-row demo database, not a production-size one.
+- **Docker Desktop licence.** Free for personal use, education and small businesses; larger companies need a paid subscription.
 
-## Author and licence
+## 15. Author and licence
 
 <p align="center"><img src="docs/images/sections/26-author.svg" alt="Author Shruti Sadgir, GitHub repository, Apache License 2.0" width="100%"></p>
 
-**Shruti Sadgir**, [github.com/Shrutisadgir021](https://github.com/Shrutisadgir021)
+DR-Intelligence is designed and built by **Shruti Sadgir**.
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To cite this software, use [CITATION.cff](CITATION.cff).
+🌐 [github.com/Shrutisadgir021](https://github.com/Shrutisadgir021) · Repository: [Shrutisadgir021/DRIT](https://github.com/Shrutisadgir021/DRIT) · Questions and proposals: [GitHub issues](https://github.com/Shrutisadgir021/DRIT/issues)
+
+### Citation
+
+If you use DR-Intelligence in your work, please cite the software ([CITATION.cff](CITATION.cff) gives GitHub's "Cite this repository" button):
 
 ```bibtex
 @software{sadgir_drintelligence_2026,
@@ -522,3 +684,7 @@ Licensed under the Apache License 2.0. See [LICENSE](LICENSE). Contributions are
   license = {Apache-2.0}
 }
 ```
+
+### Licence
+
+Apache License 2.0. See [LICENSE](LICENSE). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Call for contributors](#call-for-contributors).
