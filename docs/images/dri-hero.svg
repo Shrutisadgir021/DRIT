@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 500" width="1280" height="500" role="img" aria-labelledby="t d">
+  <title id="t">DR-Intelligence: validated, fenced and reconciled failover from AWS to Azure</title>
+  <desc id="d">Customers use the banking application on the simulated AWS primary while transactions replicate to the simulated Azure recovery side. DR-Intelligence validates, decides, executes, verifies and proves. When the AWS region fails, the old primary is fenced, the recovery side is promoted, the ledger is reconciled and traffic moves to Azure. Every step is written to a hash-chained evidence log.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#081A33"/><stop offset=".6" stop-color="#0B2443"/><stop offset="1" stop-color="#0E2F52"/></linearGradient>
+    <linearGradient id="eng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12345A"/><stop offset="1" stop-color="#0D2746"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#38BDF8" stroke-opacity="0.06"/></pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38BDF8"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#22C55E"/></marker>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <path id="rep" d="M370 300 C 430 425, 850 425, 910 300"/>
+    <path id="tA" d="M640 92 C 470 92, 250 96, 225 136"/>
+    <path id="tB" d="M640 92 C 810 92, 1030 96, 1055 136"/>
+  </defs>
+  <style>
+    .sans { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    .h { fill: #FFFFFF; font-size: 15px; font-weight: 700; }
+    .sub { fill: #9FB0C8; font-size: 11.5px; }
+    .chip { fill: #FFFFFF; font-size: 12.5px; font-weight: 600; }
+    .region { fill: #0B2443; stroke-width: 2; }
+    .prim { stroke: #38BDF8; animation: primary 12s linear infinite; }
+    .reco { stroke: #475569; animation: recovery 12s linear infinite; }
+    .tA { fill: none; stroke: #38BDF8; stroke-width: 2.2; stroke-dasharray: 7 6; marker-end: url(#arr); animation: dash 1s linear infinite, trafA 12s linear infinite; }
+    .tB { fill: none; stroke: #22C55E; stroke-width: 2.2; stroke-dasharray: 7 6; marker-end: url(#arrg); animation: dash 1s linear infinite, trafB 12s linear infinite; }
+    .repl { fill: none; stroke: #14B8A6; stroke-width: 1.6; stroke-opacity: .55; stroke-dasharray: 4 5; animation: dash 1.4s linear infinite; }
+    .pk { animation: repl 12s linear infinite; }
+    .bolt { opacity: 0; animation: bolt 12s linear infinite; }
+    .down { opacity: 0; animation: down 12s linear infinite; }
+    .lock { opacity: 0; animation: lock 12s linear infinite; }
+    .active { opacity: 0; animation: active 12s linear infinite; }
+    .hl { opacity: 0; animation: hl 12s linear infinite; }
+    .s1 { animation-delay: 0s; } .s2 { animation-delay: 2.4s; } .s3 { animation-delay: 4.8s; } .s4 { animation-delay: 7.2s; } .s5 { animation-delay: 9.6s; }
+    .blk { animation: blk 12s ease-out infinite backwards; }
+    .c1 { animation-delay: .6s; } .c2 { animation-delay: 3s; } .c3 { animation-delay: 5.4s; } .c4 { animation-delay: 7.8s; } .c5 { animation-delay: 10.2s; }
+    .pulse { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes dash { to { stroke-dashoffset: -26; } }
+    @keyframes primary { 0%, 38% { stroke: #38BDF8; } 41%, 100% { stroke: #EF4444; } }
+    @keyframes recovery { 0%, 60% { stroke: #475569; } 64%, 100% { stroke: #22C55E; } }
+    @keyframes trafA { 0%, 38% { opacity: 1; } 42%, 100% { opacity: 0; } }
+    @keyframes trafB { 0%, 64% { opacity: 0; } 68%, 100% { opacity: 1; } }
+    @keyframes repl { 0%, 38% { opacity: 1; } 40%, 100% { opacity: 0; } }
+    @keyframes bolt { 0%, 38% { opacity: 0; } 39% { opacity: 1; } 41% { opacity: .2; } 43% { opacity: 1; } 47% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes down { 0%, 40% { opacity: 0; } 43%, 97% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes lock { 0%, 47% { opacity: 0; } 50%, 97% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes active { 0%, 64% { opacity: 0; } 68%, 97% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes hl { 0% { opacity: 0; } 2%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
+    @keyframes blk { 0% { opacity: 0; } 4%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) {
+      .tA, .tB, .repl, .pk, .bolt, .down, .lock, .active, .hl, .blk, .pulse, .prim, .reco { animation: none; }
+      .blk, .hl.s3 { opacity: 1; }
+    }
+  </style>
+
+  <rect width="1280" height="500" fill="url(#bg)"/>
+  <rect width="1280" height="500" fill="url(#grid)"/>
+
+  <!-- title -->
+  <text class="sans" x="40" y="44" font-size="24" font-weight="800" fill="#FFFFFF">DR-Intelligence</text>
+  <text class="sans" x="40" y="66" font-size="13" fill="#9FB0C8">validate → decide → execute → verify → prove, before and during a disaster</text>
+  <g class="sans" font-size="11" fill="#64748B"><text x="1240" y="44" text-anchor="end">all clouds simulated locally · numbers from the v3.2.0 verification run</text></g>
+
+  <!-- customers -->
+  <g transform="translate(640 82)">
+    <circle r="16" fill="#12345A" stroke="#38BDF8"/>
+    <circle cx="0" cy="-4" r="4.5" fill="#E8ECF4"/><path d="M-8 8 C-8 1 8 1 8 8 Z" fill="#E8ECF4"/>
+  </g>
+  <text class="sans sub" x="664" y="78">customers</text>
+  <path class="tA" d="M624 92 C 470 92, 250 96, 225 136"/>
+  <path class="tB" d="M656 92 C 810 92, 1030 96, 1055 136"/>
+
+  <!-- AWS primary -->
+  <rect class="region prim" x="60" y="140" width="330" height="240" rx="14"/>
+  <text class="sans h" x="80" y="168">AWS · primary</text><text class="sans sub" x="208" y="168">(simulated)</text>
+  <g>
+    <rect x="80" y="186" width="140" height="42" rx="8" fill="#1E3A5F"/><text class="sans chip" x="96" y="212">Frontend</text>
+    <rect x="232" y="186" width="140" height="42" rx="8" fill="#1E3A5F"/><text class="sans chip" x="248" y="212">Backend API</text>
+    <rect x="80" y="240" width="140" height="42" rx="8" fill="#1E3A5F"/><text class="sans chip" x="96" y="266">Auth service</text>
+    <rect x="232" y="240" width="140" height="42" rx="8" fill="#14455A"/><text class="sans chip" x="248" y="266">Accounts DB</text>
+  </g>
+  <text class="sans sub" x="80" y="312">readiness 100 · RECOVERY_APPROVABLE</text>
+  <text class="sans sub" x="80" y="330">ledger: 10,106 transactions · writer epoch 11</text>
+  <g class="down"><rect x="80" y="342" width="292" height="26" rx="6" fill="#EF4444" fill-opacity=".18" stroke="#EF4444"/><text class="sans" x="226" y="360" text-anchor="middle" font-size="12" font-weight="700" fill="#FCA5A5">REGION OUTAGE · writes rejected (HTTP 409)</text></g>
+  <g class="bolt" filter="url(#glow)"><path d="M336 120 L312 170 H330 L316 214 L352 158 H334 L348 120 Z" fill="#FBBF24"/></g>
+  <g class="lock" transform="translate(364 150)">
+    <rect x="-13" y="-2" width="26" height="20" rx="4" fill="#EF4444"/>
+    <path d="M-8 -2 V-8 C-8 -15 8 -15 8 -8 V-2" fill="none" stroke="#EF4444" stroke-width="3"/>
+    <text class="sans" x="0" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">FENCED</text>
+  </g>
+
+  <!-- Azure recovery -->
+  <rect class="region reco" x="890" y="140" width="330" height="240" rx="14"/>
+  <text class="sans h" x="910" y="168">Azure · recovery</text><text class="sans sub" x="1052" y="168">(simulated)</text>
+  <g>
+    <rect x="910" y="186" width="140" height="42" rx="8" fill="#1E3A5F"/><text class="sans chip" x="926" y="212">Frontend</text>
+    <rect x="1062" y="186" width="140" height="42" rx="8" fill="#1E3A5F"/><text class="sans chip" x="1078" y="212">Backend API</text>
+    <rect x="910" y="240" width="140" height="42" rx="8" fill="#1E3A5F"/><text class="sans chip" x="926" y="266">Auth service</text>
+    <rect x="1062" y="240" width="140" height="42" rx="8" fill="#14455A"/><text class="sans chip" x="1078" y="266">Accounts DB</text>
+  </g>
+  <text class="sans sub" x="910" y="312">warm standby at 17.5% capacity · ₹212.79/month</text>
+  <text class="sans sub" x="910" y="330">replica lag ≤ 1 min · RPO limit 5 min</text>
+  <g class="active"><rect x="910" y="342" width="292" height="26" rx="6" fill="#22C55E" fill-opacity=".18" stroke="#22C55E"/><text class="sans" x="1056" y="360" text-anchor="middle" font-size="12" font-weight="700" fill="#86EFAC">ACTIVE · ledgers match · RPO 0.0 min</text></g>
+
+  <!-- replication -->
+  <path class="repl" d="M370 300 C 430 425, 850 425, 910 300"/>
+  <text class="sans sub" x="640" y="412" text-anchor="middle">transaction replication (txn id + sequence number)</text>
+  <g class="pk">
+    <circle r="4.5" fill="#14B8A6"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#rep"/></animateMotion></circle>
+    <circle r="4.5" fill="#14B8A6"><animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite"><mpath href="#rep"/></animateMotion></circle>
+    <circle r="4.5" fill="#14B8A6"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite"><mpath href="#rep"/></animateMotion></circle>
+  </g>
+
+  <!-- engine -->
+  <rect x="460" y="130" width="360" height="252" rx="16" fill="url(#eng)" stroke="#38BDF8" stroke-opacity=".5"/>
+  <text class="sans h" x="640" y="158" text-anchor="middle">DR-Intelligence engine</text>
+  <g class="sans" font-size="12.5">
+    <g transform="translate(480 172)">
+      <rect width="320" height="34" rx="8" fill="#0B2443"/><rect class="hl s1" width="320" height="34" rx="8" fill="#38BDF8" fill-opacity=".22" stroke="#38BDF8"/>
+      <text x="14" y="22" font-weight="800" fill="#38BDF8">VALIDATE</text><text x="108" y="22" fill="#E8ECF4">31 checks · restore test 5/5</text>
+    </g>
+    <g transform="translate(480 212)">
+      <rect width="320" height="34" rx="8" fill="#0B2443"/><rect class="hl s2" width="320" height="34" rx="8" fill="#A78BFA" fill-opacity=".22" stroke="#A78BFA"/>
+      <text x="14" y="22" font-weight="800" fill="#A78BFA">DECIDE</text><text x="108" y="22" fill="#E8ECF4">cheapest plan: RTO 15 · RPO 5</text>
+    </g>
+    <g transform="translate(480 252)">
+      <rect width="320" height="34" rx="8" fill="#0B2443"/><rect class="hl s3" width="320" height="34" rx="8" fill="#F59E0B" fill-opacity=".22" stroke="#F59E0B"/>
+      <text x="14" y="22" font-weight="800" fill="#F59E0B">EXECUTE</text><text x="108" y="22" fill="#E8ECF4">fence → promote → start → cut over</text>
+    </g>
+    <g transform="translate(480 292)">
+      <rect width="320" height="34" rx="8" fill="#0B2443"/><rect class="hl s4" width="320" height="34" rx="8" fill="#22C55E" fill-opacity=".22" stroke="#22C55E"/>
+      <text x="14" y="22" font-weight="800" fill="#22C55E">VERIFY</text><text x="108" y="22" fill="#E8ECF4">reconcile every transaction</text>
+    </g>
+    <g transform="translate(480 332)">
+      <rect width="320" height="34" rx="8" fill="#0B2443"/><rect class="hl s5" width="320" height="34" rx="8" fill="#F472B6" fill-opacity=".22" stroke="#F472B6"/>
+      <text x="14" y="22" font-weight="800" fill="#F472B6">PROVE</text><text x="108" y="22" fill="#E8ECF4">hash-chained evidence record</text>
+    </g>
+  </g>
+
+  <!-- evidence chain -->
+  <text class="sans sub" x="40" y="452">evidence chain</text>
+  <g class="mono" font-size="11">
+    <g class="blk c1"><rect x="140" y="436" width="196" height="28" rx="6" fill="#12345A" stroke="#38BDF8"/><text x="152" y="454" fill="#E8ECF4">validation record</text></g>
+    <path class="blk c2" d="M336 450 H356" stroke="#64748B" stroke-width="2"/>
+    <g class="blk c2"><rect x="356" y="436" width="196" height="28" rx="6" fill="#12345A" stroke="#A78BFA"/><text x="368" y="454" fill="#E8ECF4">decision record</text></g>
+    <path class="blk c3" d="M552 450 H572" stroke="#64748B" stroke-width="2"/>
+    <g class="blk c3"><rect x="572" y="436" width="196" height="28" rx="6" fill="#12345A" stroke="#F59E0B"/><text x="584" y="454" fill="#E8ECF4">failover steps</text></g>
+    <path class="blk c4" d="M768 450 H788" stroke="#64748B" stroke-width="2"/>
+    <g class="blk c4"><rect x="788" y="436" width="196" height="28" rx="6" fill="#12345A" stroke="#22C55E"/><text x="800" y="454" fill="#E8ECF4">reconciliation</text></g>
+    <path class="blk c5" d="M984 450 H1004" stroke="#64748B" stroke-width="2"/>
+    <g class="blk c5"><rect x="1004" y="436" width="196" height="28" rx="6" fill="#12345A" stroke="#F472B6"/><text x="1016" y="454" fill="#E8ECF4">106 records · valid ✓</text></g>
+  </g>
+  <text class="sans pulse" x="1240" y="488" text-anchor="end" font-size="11" fill="#64748B">tamper-evident: changing any record breaks every later hash</text>
+</svg>

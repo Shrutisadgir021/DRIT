@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" viewBox="0 0 560 120" role="img" aria-labelledby="t">
+  <title id="t">DR-Intelligence</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#14B8A6"/></linearGradient>
+    <linearGradient id="txt" x1="0" x2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#14B8A6"/></linearGradient>
+  </defs>
+  <style>
+    .ring { fill: none; stroke: #14B8A6; stroke-width: 2; opacity: .35; transform-origin: 60px 60px; animation: ring 2.8s ease-out infinite backwards; }
+    .r2 { animation-delay: 1.4s; }
+    .check { stroke-dasharray: 60; animation: draw 2.8s ease-in-out infinite backwards; }
+    .word { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    @keyframes ring { 0% { transform: scale(.75); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+    @keyframes draw { 0%, 15% { stroke-dashoffset: 60; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 60; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle class="ring" cx="60" cy="60" r="40"/>
+  <circle class="ring r2" cx="60" cy="60" r="40"/>
+  <path d="M60 18 L94 31 V58 C94 80 79 95 60 102 C41 95 26 80 26 58 V31 Z" fill="url(#g)"/>
+  <path d="M60 26 L87 36 V58 C87 76 75 88 60 94 C45 88 33 76 33 58 V36 Z" fill="#0B1F3A" fill-opacity=".25"/>
+  <path class="check" d="M44 60 L56 72 L78 48" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="word" x="118" y="70" font-size="46" font-weight="800" fill="url(#txt)">DR-Intelligence</text>
+  <text class="word" x="120" y="96" font-size="15" fill="#64748B" letter-spacing="1.2">KNOW BEFORE THE DISASTER</text>
+</svg>

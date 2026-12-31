@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-labelledby="t d">
+  <title id="t">DR-Intelligence architecture at a glance</title>
+  <desc id="d">Four ways in (React dashboard, REST API, Celery beat schedule, Prometheus scrape) reach the FastAPI service. The service calls the pure decision engine (graph, checks, readiness, optimizer, parametric search, sensitivity, digital twin, fault model, reconciliation, restore engines) and the orchestrator with the transaction ledger. Data lives in PostgreSQL with isolated scratch databases for restore tests, Redis carries background jobs, and Prometheus and Grafana show metrics. Every decision goes to the hash-chained evidence log.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1F7FD"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+    <path id="p1" d="M250 120 V168"/><path id="p2" d="M640 236 V268"/><path id="p3" d="M640 446 V478"/><path id="p4" d="M1030 120 V168"/>
+  </defs>
+  <style>
+    .s { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .t { font-size: 14px; font-weight: 700; fill: #0B1F3A; }
+    .n { font-size: 11.5px; fill: #475569; }
+    .w { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+    .wn { font-size: 11px; fill: #E0F2FE; }
+    .ln { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    .mod { fill: #FFFFFF; stroke: #CBD5E1; animation: glow 9s ease-in-out infinite; }
+    .m1 { animation-delay: 0s; } .m2 { animation-delay: .9s; } .m3 { animation-delay: 1.8s; } .m4 { animation-delay: 2.7s; } .m5 { animation-delay: 3.6s; }
+    .m6 { animation-delay: 4.5s; } .m7 { animation-delay: 5.4s; } .m8 { animation-delay: 6.3s; } .m9 { animation-delay: 7.2s; } .m10 { animation-delay: 8.1s; }
+    .dot { fill: #0EA5E9; }
+    @keyframes glow { 0%, 12%, 100% { fill: #FFFFFF; stroke: #CBD5E1; } 4%, 8% { fill: #E0F2FE; stroke: #0EA5E9; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="1280" height="560" rx="14" fill="url(#bg)" stroke="#E2E8F0"/>
+  <text class="s" x="40" y="40" font-size="20" font-weight="800" fill="#0B1F3A">DR-Intelligence at a glance</text>
+  <text class="s n" x="40" y="60">7 Docker Compose services · decision logic is pure Python with no database access, so it is testable and reproducible</text>
+
+  <!-- ways in -->
+  <g class="s">
+    <rect x="40" y="78" width="270" height="42" rx="10" fill="#0EA5E9"/><text class="w" x="58" y="98">React dashboard</text><text class="wn" x="58" y="113">every feature · live refresh · RBAC</text>
+    <rect x="330" y="78" width="290" height="42" rx="10" fill="#6366F1"/><text class="w" x="348" y="98">REST API + OpenAPI docs</text><text class="wn" x="348" y="113">/api/... · token auth</text>
+    <rect x="640" y="78" width="290" height="42" rx="10" fill="#14B8A6"/><text class="w" x="658" y="98">Celery beat schedule</text><text class="wn" x="658" y="113">drift scan 60 s · validation 15 min</text>
+    <rect x="950" y="78" width="290" height="42" rx="10" fill="#F97316"/><text class="w" x="968" y="98">Prometheus scrape</text><text class="wn" x="968" y="113">/metrics · Grafana dashboard</text>
+  </g>
+  <path class="ln" d="M175 120 V168"/><path class="ln" d="M475 120 V168"/><path class="ln" d="M785 120 V168"/><path class="ln" d="M1095 120 V168"/>
+  <circle class="dot" r="4"><animateMotion dur="1.6s" repeatCount="indefinite" path="M175 120 V168"/></circle>
+  <circle class="dot" r="4"><animateMotion dur="1.6s" begin=".4s" repeatCount="indefinite" path="M475 120 V168"/></circle>
+  <circle class="dot" r="4" fill="#14B8A6"><animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite" path="M785 120 V168"/></circle>
+  <circle class="dot" r="4" fill="#F97316"><animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite" path="M1095 168 V120"/></circle>
+
+  <!-- API -->
+  <rect x="40" y="170" width="1200" height="66" rx="12" fill="#0B1F3A"/>
+  <text class="s" x="60" y="198" font-size="16" font-weight="800" fill="#FFFFFF">FastAPI service</text>
+  <text class="s" x="60" y="220" font-size="12" fill="#9FB0C8">auth &amp; roles · validation pipeline · strategy search · twin · failover / failback · ledger · reports (PDF/JSON) · research runs</text>
+  <g class="s" font-size="11" fill="#E8ECF4">
+    <rect x="900" y="186" width="96" height="34" rx="8" fill="#16305A"/><text x="948" y="207" text-anchor="middle">Celery worker</text>
+    <rect x="1006" y="186" width="106" height="34" rx="8" fill="#16305A"/><text x="1059" y="207" text-anchor="middle">audit log</text>
+    <rect x="1122" y="186" width="104" height="34" rx="8" fill="#16305A"/><text x="1174" y="207" text-anchor="middle">evidence chain</text>
+  </g>
+  <path class="ln" d="M640 236 V266"/>
+  <circle class="dot" r="4"><animateMotion dur="1.2s" repeatCount="indefinite" path="M640 236 V266"/></circle>
+
+  <!-- engine + orchestrator -->
+  <rect x="40" y="268" width="820" height="178" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text class="s t" x="60" y="292">Decision engine · backend/dri/engine (pure functions)</text>
+  <g class="s">
+    <rect class="mod m1" x="60" y="304" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="74" y="327" font-size="12.5">graph</text><text class="n" x="74" y="345">dependencies, order</text>
+    <rect class="mod m2" x="220" y="304" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="234" y="327" font-size="12.5">checks · readiness</text><text class="n" x="234" y="345">score + decision</text>
+    <rect class="mod m3" x="380" y="304" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="394" y="327" font-size="12.5">depanalysis</text><text class="n" x="394" y="345">config → hidden edges</text>
+    <rect class="mod m4" x="540" y="304" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="554" y="327" font-size="12.5">optimizer · paramopt</text><text class="n" x="554" y="345">cheapest feasible plan</text>
+    <rect class="mod m5" x="700" y="304" width="144" height="56" rx="8" stroke-width="1.5"/><text class="t" x="714" y="327" font-size="12.5">sensitivity</text><text class="n" x="714" y="345">what-if, breakpoints</text>
+    <rect class="mod m6" x="60" y="372" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="74" y="395" font-size="12.5">twin</text><text class="n" x="74" y="413">Monte Carlo, conformal</text>
+    <rect class="mod m7" x="220" y="372" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="234" y="395" font-size="12.5">faults</text><text class="n" x="234" y="413">7 runtime fault types</text>
+    <rect class="mod m8" x="380" y="372" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="394" y="395" font-size="12.5">reconcile</text><text class="n" x="394" y="413">txn-level comparison</text>
+    <rect class="mod m9" x="540" y="372" width="150" height="56" rx="8" stroke-width="1.5"/><text class="t" x="554" y="395" font-size="12.5">trust · restore</text><text class="n" x="554" y="413">manifest + 5 txns</text>
+    <rect class="mod m10" x="700" y="372" width="144" height="56" rx="8" stroke-width="1.5"/><text class="t" x="714" y="395" font-size="12.5">research</text><text class="n" x="714" y="413">H1–H5, manifest</text>
+  </g>
+
+  <rect x="880" y="268" width="360" height="178" rx="12" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text class="s t" x="900" y="292">Orchestrator · state machine</text>
+  <g class="s" font-size="11" fill="#7C2D12">
+    <text x="900" y="316">PRE_CHECK → FENCE_PRIMARY → PREPARE_CAPACITY</text>
+    <text x="900" y="334">→ RESTORE_DATA → START_SERVICES</text>
+    <text x="900" y="352">→ RUN_HEALTH_TESTS → SWITCH_TRAFFIC</text>
+  </g>
+  <g class="s" font-size="11">
+    <rect x="900" y="366" width="102" height="26" rx="6" fill="#DCFCE7"/><text x="951" y="383" text-anchor="middle" fill="#166534">COMPLETED</text>
+    <rect x="1010" y="366" width="106" height="26" rx="6" fill="#FEF3C7"/><text x="1063" y="383" text-anchor="middle" fill="#92400E">ROLLED_BACK</text>
+    <rect x="1124" y="366" width="100" height="26" rx="6" fill="#FEE2E2"/><text x="1174" y="383" text-anchor="middle" fill="#991B1B">MANUAL</text>
+  </g>
+  <text class="s n" x="900" y="414">epoch fencing · locks · timeouts · retries</text>
+  <text class="s n" x="900" y="432">ledger: 10,000 txns · replay before failback</text>
+
+  <path class="ln" d="M640 446 V476"/><path class="ln" d="M1060 446 V476"/>
+  <circle class="dot" r="4"><animateMotion dur="1.2s" repeatCount="indefinite" path="M640 446 V476"/></circle>
+  <circle class="dot" r="4" fill="#F97316"><animateMotion dur="1.2s" begin=".6s" repeatCount="indefinite" path="M1060 446 V476"/></circle>
+
+  <!-- storage -->
+  <g class="s">
+    <rect x="40" y="478" width="560" height="62" rx="12" fill="#1E3A8A"/>
+    <text class="w" x="60" y="502">PostgreSQL 16 · main database dri</text>
+    <text class="wn" x="60" y="522">applications, checks, executions, evidence, ledger · never modified by restore tests</text>
+    <rect x="620" y="478" width="300" height="62" rx="12" fill="#0F766E"/>
+    <text class="w" x="640" y="502">scratch databases dri_rt_…</text>
+    <text class="wn" x="640" y="522">one per restore test · least-privilege role · dropped</text>
+    <rect x="940" y="478" width="300" height="62" rx="12" fill="#B91C1C"/>
+    <text class="w" x="960" y="502">Redis</text>
+    <text class="wn" x="960" y="522">Celery broker and results</text>
+  </g>
+  <rect x="620" y="478" width="300" height="62" rx="12" fill="none" stroke="#5EEAD4" stroke-width="2" stroke-dasharray="6 5">
+    <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="1s" repeatCount="indefinite"/>
+  </rect>
+</svg>

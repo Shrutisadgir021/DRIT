@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" width="1280" height="330" role="img" aria-labelledby="t">
+  <title id="t">Nine objectives of DR-Intelligence: dependency awareness, self-validation, recovery trust, cost optimization, safe execution, data correctness, accountability, honest uncertainty, reproducibility</title>
+  <style>
+    .s { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .k { font-size: 15px; font-weight: 800; fill: #0B1F3A; }
+    .d { font-size: 12px; fill: #475569; }
+    .num { font-size: 12px; font-weight: 800; fill: #FFFFFF; }
+    .tile { animation: in 12s ease-out infinite backwards; }
+    .t1 { animation-delay: 0s; } .t2 { animation-delay: .25s; } .t3 { animation-delay: .5s; } .t4 { animation-delay: .75s; } .t5 { animation-delay: 1s; }
+    .t6 { animation-delay: 1.25s; } .t7 { animation-delay: 1.5s; } .t8 { animation-delay: 1.75s; } .t9 { animation-delay: 2s; }
+    .ic { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes in { 0% { opacity: 0; transform: translateY(10px); } 4%, 94% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+    @keyframes bob { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    @media (prefers-reduced-motion: reduce) { .tile { animation: none; opacity: 1; } .ic { animation: none; } }
+  </style>
+  <rect width="1280" height="330" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text class="s" x="40" y="40" font-size="19" font-weight="800" fill="#0B1F3A">Main objective: prove, before a disaster, that an application can recover within its RTO and RPO</text>
+
+  <g class="s">
+    <g class="tile t1"><rect x="40" y="62" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#BAE6FD"/><circle cx="72" cy="100" r="18" fill="#0EA5E9"/><g class="ic"><circle cx="66" cy="94" r="3.5" fill="#fff"/><circle cx="78" cy="94" r="3.5" fill="#fff"/><circle cx="72" cy="107" r="3.5" fill="#fff"/><path d="M66 94 L78 94 L72 107 Z" fill="none" stroke="#fff" stroke-width="1.5"/></g><text class="k" x="102" y="94">1 · Dependency awareness</text><text class="d" x="102" y="114">recovery order from the dependency graph,</text><text class="d" x="102" y="129">including edges discovered from configuration</text></g>
+    <g class="tile t2"><rect x="445" y="62" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#C7D2FE"/><circle cx="477" cy="100" r="18" fill="#6366F1"/><g class="ic"><path d="M468 100 A9 9 0 1 1 477 109" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M473 106 L477 110 L473 114" fill="none" stroke="#fff" stroke-width="2"/></g><text class="k" x="507" y="94">2 · Self-validation</text><text class="d" x="507" y="114">checks on every change, every 15 minutes</text><text class="d" x="507" y="129">and before every failover</text></g>
+    <g class="tile t3"><rect x="850" y="62" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#99F6E4"/><circle cx="882" cy="100" r="18" fill="#14B8A6"/><g class="ic"><ellipse cx="882" cy="93" rx="8" ry="3" fill="#fff"/><path d="M874 93 V106 C874 109 890 109 890 106 V93" fill="none" stroke="#fff" stroke-width="2"/></g><text class="k" x="912" y="94">3 · Recovery trust</text><text class="d" x="912" y="114">a backup counts only if it restores and</text><text class="d" x="912" y="129">passes 5 test transactions</text></g>
+
+    <g class="tile t4"><rect x="40" y="150" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#DDD6FE"/><circle cx="72" cy="188" r="18" fill="#8B5CF6"/><g class="ic"><text x="72" y="194" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">₹</text></g><text class="k" x="102" y="182">4 · Cost optimization</text><text class="d" x="102" y="202">cheapest plan that meets RTO, RPO, budget</text><text class="d" x="102" y="217">and risk, with the reason recorded</text></g>
+    <g class="tile t5"><rect x="445" y="150" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#FED7AA"/><circle cx="477" cy="188" r="18" fill="#F97316"/><g class="ic"><rect x="470" y="186" width="14" height="10" rx="2" fill="#fff"/><path d="M472 186 V182 C472 177 482 177 482 182 V186" fill="none" stroke="#fff" stroke-width="2"/></g><text class="k" x="507" y="182">5 · Safe execution</text><text class="d" x="507" y="202">never two writers; irreversible steps are</text><text class="d" x="507" y="217">never blindly reversed</text></g>
+    <g class="tile t6"><rect x="850" y="150" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#BBF7D0"/><circle cx="882" cy="188" r="18" fill="#22C55E"/><g class="ic"><path d="M874 188 L880 194 L891 182" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><text class="k" x="912" y="182">6 · Data correctness</text><text class="d" x="912" y="202">every transaction reconciled after failover</text><text class="d" x="912" y="217">and before failback</text></g>
+
+    <g class="tile t7"><rect x="40" y="238" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#FBCFE8"/><circle cx="72" cy="276" r="18" fill="#EC4899"/><g class="ic"><rect x="62" y="271" width="8" height="10" rx="2" fill="none" stroke="#fff" stroke-width="2"/><rect x="74" y="271" width="8" height="10" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M70 276 H74" stroke="#fff" stroke-width="2"/></g><text class="k" x="102" y="270">7 · Accountability</text><text class="d" x="102" y="290">every decision and action in a tamper-evident</text><text class="d" x="102" y="305">hash chain, plus PDF/JSON reports</text></g>
+    <g class="tile t8"><rect x="445" y="238" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#FDE68A"/><circle cx="477" cy="276" r="18" fill="#EAB308"/><g class="ic"><text x="477" y="283" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">±</text></g><text class="k" x="507" y="270">8 · Honest uncertainty</text><text class="d" x="507" y="290">predictions with intervals; simulated and</text><text class="d" x="507" y="305">measured results labelled separately</text></g>
+    <g class="tile t9"><rect x="850" y="238" width="390" height="76" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/><circle cx="882" cy="276" r="18" fill="#475569"/><g class="ic"><text x="882" y="282" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">#</text></g><text class="k" x="912" y="270">9 · Reproducibility</text><text class="d" x="912" y="290">pinned dependencies, fixed seeds and a</text><text class="d" x="912" y="305">results hash checked by --check</text></g>
+  </g>
+</svg>

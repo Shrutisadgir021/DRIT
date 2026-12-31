@@ -1,24 +1,40 @@
-﻿<h1 align="center">DR-Intelligence</h1>
+﻿<p align="center">
+  <a href="https://github.com/Shrutisadgir021/DRIT"><img src="docs/images/header/wordmark.svg" alt="DR-Intelligence" width="460"></a>
+</p>
 
 <p align="center">
-  <b>Know before the disaster: can this application recover within its RTO and RPO, and how?</b><br>
-  A dependency-aware, self-validating and cost-optimized multi-cloud disaster recovery framework.
+  <img src="docs/images/header/works-with.svg" alt="Built with Python 3.12, FastAPI, React 18, PostgreSQL 16, Redis and Celery, Docker, Prometheus and Grafana" width="760">
 </p>
 
 <p align="center">
   Designed and built by <b>Shruti Sadgir</b>
 </p>
 
+<h3 align="center">Most DR plans are only tested when the disaster happens. DR-Intelligence proves, before it happens, that an application can recover within its RTO and RPO, and recovers it safely when it does.</h3>
+
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.2.0-blue">
-  <img alt="Python" src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.170-009688?logo=fastapi&logoColor=white">
-  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white">
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-159%20passed-brightgreen">
-  <img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-green">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-0B1F3A" alt="License: Apache 2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.2.0-14B8A6" alt="Version 3.2.0"></a>
+  <img src="https://img.shields.io/badge/python-3.12-0B1F3A?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-0.170-14B8A6?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React-18-0B1F3A?logo=react&logoColor=61DAFB" alt="React 18">
+  <img src="https://img.shields.io/badge/PostgreSQL-16-14B8A6?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
+  <img src="https://img.shields.io/badge/tests-159%20passed-22C55E" alt="159 tests passed">
+  <img src="https://img.shields.io/badge/runs%20on-Docker%20%C2%B7%20Windows%20%C2%B7%20Linux-0B1F3A?logo=docker&logoColor=white" alt="Runs on Docker, Windows and Linux">
 </p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
+  &nbsp;
+  <a href="#verification-record-2026-12-30-docker-stack-on-windows-11"><img src="docs/images/header/card-verified.svg" alt="Verified: 159 of 159 tests pass on PostgreSQL 16, 0 scratch databases left behind" width="300"></a>
+</p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/header/terminal.svg" alt="Terminal: start the stack, 159 tests pass, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
+<td width="50%"><img src="docs/images/header/growth.svg" alt="Growth by release: tests grew from 61 in v3.1 to 135 and 159; research features from 4 to 9 and 14" width="100%"></td>
+</tr>
+</table>
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> •
@@ -32,15 +48,21 @@
   <a href="#author-and-licence">License</a>
 </p>
 
----
+<p align="center">
+  Backups that cannot be restored, undeclared dependencies, expired recovery credentials and guessed strategies<br>all stay invisible until the day they are needed. DR-Intelligence checks recovery readiness continuously, chooses the cheapest<br>strategy that meets the RTO, RPO and budget, executes failover safely and records evidence for every decision.
+</p>
 
-Most organizations have backups and a DR plan, but they only find out whether recovery works when a disaster happens. Backups that cannot be restored, undeclared dependencies, expired recovery credentials and guessed strategies all stay invisible until then. **DR-Intelligence checks recovery readiness continuously, chooses the cheapest strategy that meets the RTO, RPO and budget, executes failover safely and records evidence for every decision.**
+<p align="center">
+  <img src="docs/images/dri-hero.svg" alt="DR-Intelligence: customers use the simulated AWS primary while transactions replicate to Azure; the engine validates, decides, executes, verifies and proves; on a region outage the primary is fenced, Azure is promoted, the ledger is reconciled and traffic moves; every step is written to a hash-chained evidence log" width="100%">
+</p>
 
 AWS is the primary cloud and Azure is the recovery cloud, and **both are simulated locally**. No cloud account or paid service is needed.
 
 **Current version: 3.2.0**: transaction-level reconciliation, a recovery state machine with compensation, sensitivity analysis, runtime fault injection and an explainable decision record. See the [Changelog](CHANGELOG.md).
 
 ## DR-Intelligence at a glance
+
+<p align="center"><img src="docs/images/dri-architecture.svg" alt="Architecture: dashboard, REST API, Celery beat and Prometheus reach the FastAPI service, which calls the pure decision engine and the orchestrator; data in PostgreSQL with isolated scratch databases, Redis for jobs" width="100%"></p>
 
 | | |
 |---|---|
@@ -72,6 +94,8 @@ AWS is the primary cloud and Azure is the recovery cloud, and **both are simulat
 
 ## Objective
 
+<p align="center"><img src="docs/images/sections/01-objective.svg" alt="Nine objectives of DR-Intelligence" width="100%"></p>
+
 **Main objective:** answer continuously, with evidence, whether an application can recover within its RTO and RPO, and recover it safely when needed.
 
 | Objective | What it means in DR-Intelligence |
@@ -100,29 +124,27 @@ Open **http://127.0.0.1:8000** and sign in as `admin` / `admin123`. Open **Banki
 
 ## How It Works
 
-```
-  Change / schedule / disaster
-              │
-              ▼
-  ┌──────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐
-  │ 1. VALIDATE          │──▶│ 2. DECIDE            │──▶│ 3. EXECUTE           │
-  │ dependency graph,    │   │ constrained strategy │   │ fenced, checkpointed │
-  │ checks, restore test │   │ search, decision     │   │ state machine        │
-  │ → readiness score    │   │ record, digital twin │   │ (retry / compensate) │
-  └──────────────────────┘   └──────────────────────┘   └──────────┬───────────┘
-              ▲                                                    │
-              │              ┌──────────────────────┐              ▼
-              └──────────────│ 5. LEARN             │◀── 4. VERIFY: ledger
-                             │ calibrate twin from  │    reconciliation, RPO,
-                             │ rehearsals & drills  │    evidence chain
-                             └──────────────────────┘
-```
+<p align="center"><img src="docs/images/sections/02-how-it-works.svg" alt="The loop: validate, decide, execute, verify, learn; triggered by a configuration change, the schedule or a disaster event" width="100%"></p>
 
-1. **Validate.** The application is a graph of components (frontend → API → database, auth). About 30 checks per run produce a readiness score and a decision such as `RECOVERY_APPROVABLE`.
-2. **Decide.** Full standby, warm standby and backup restore, plus a parametric search over standby size and backup interval, are filtered by RTO, RPO, budget and risk. The cheapest feasible plan wins.
-3. **Execute.** `PRE_CHECK → FENCE_PRIMARY → PREPARE_CAPACITY → RESTORE_DATA → START_SERVICES → RUN_HEALTH_TESTS → SWITCH_TRAFFIC`.
-4. **Verify.** The ledger is reconciled transaction by transaction, and the measured data loss becomes the actual RPO.
-5. **Learn.** Rehearsals and drills calibrate the digital twin's step-time model.
+1. **Validate.** The application is a graph of components (frontend → API → database, auth). 31 checks per full run produce a readiness score and a decision such as `RECOVERY_APPROVABLE`.
+
+   <p align="center"><img src="docs/images/sections/07-restore-test.svg" alt="Restore test: create a scratch database, restore, verify against the manifest, run 5 test transactions, drop; mean 127.0 ms over 20 runs" width="100%"></p>
+
+2. **Decide.** Full standby, warm standby and backup restore, plus a parametric search over standby size and backup interval, are filtered by RTO, RPO, budget and risk. The cheapest feasible plan wins, and the decision record says why.
+
+   <p align="center"><img src="docs/images/sections/05-optimizer.svg" alt="Monthly cost against standby capacity: optimum 17.5 percent at 212.79 rupees, RTO binding, fixed warm standby 285.7; sensitivity for RTO 8, RPO 2, budget 800 moves the optimum to 58.33 percent at 609.69" width="100%"></p>
+
+3. **Execute.** A checkpointed state machine with fencing, timeouts, retries and compensation. Irreversible steps are never blindly undone.
+
+   <p align="center"><img src="docs/images/sections/03-state-machine.svg" alt="State machine from PRE_CHECK to COMPLETED, with ROLLED_BACK before irreversible steps and MANUAL_INTERVENTION after them" width="100%"></p>
+
+4. **Verify.** The ledger is reconciled transaction by transaction, and the measured data loss becomes the actual RPO. Failback waits until both ledgers match.
+
+   <p align="center"><img src="docs/images/sections/04-reconciliation.svg" alt="Reconciliation: 3 missing transactions block failback; after replay 10,103 transactions match on both sides" width="100%"></p>
+
+5. **Learn.** Rehearsals and drills calibrate the digital twin's step-time model, and its accuracy is measured out of sample.
+
+   <p align="center"><img src="docs/images/sections/06-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
 
 ## Tech Stack
 
@@ -332,6 +354,8 @@ python scripts\ui_smoke.py http://127.0.0.1:8765 .uitest-shots
 ```
 
 ## Research experiments (H1–H5)
+
+<p align="center"><img src="docs/images/sections/08-research.svg" alt="Research results H1 to H5 in simulation" width="100%"></p>
 
 ```powershell
 cd DRIT
