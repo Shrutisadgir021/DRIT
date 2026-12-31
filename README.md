@@ -94,7 +94,7 @@ AWS is the primary cloud and Azure is the recovery cloud, and **both are simulat
 
 ## Objective
 
-<p align="center"><img src="docs/images/sections/01-objective.svg" alt="Nine objectives of DR-Intelligence" width="100%"></p>
+<p align="center"><img src="docs/images/sections/01-objective.svg" alt="Ten objectives of DR-Intelligence: dependency-aware, self-validating, trusted backups, cost-optimal, safe failover, correct data, explainable, honest uncertainty, reproducible, free and local" width="100%"></p>
 
 **Main objective:** answer continuously, with evidence, whether an application can recover within its RTO and RPO, and recover it safely when needed.
 
@@ -124,27 +124,29 @@ Open **http://127.0.0.1:8000** and sign in as `admin` / `admin123`. Open **Banki
 
 ## How It Works
 
-<p align="center"><img src="docs/images/sections/02-how-it-works.svg" alt="The loop: validate, decide, execute, verify, learn; triggered by a configuration change, the schedule or a disaster event" width="100%"></p>
+<p align="center"><img src="docs/images/sections/02-principles.svg" alt="Six design principles: evidence before approval, the stricter constraint wins, never two writers, never blindly undo, measure do not assume, same input same result" width="100%"></p>
+
+<p align="center"><img src="docs/images/sections/03-how-it-works.svg" alt="One loop: trigger, validate, decide, execute, verify, prove; rehearsals and drills calibrate the digital twin" width="100%"></p>
 
 1. **Validate.** The application is a graph of components (frontend → API → database, auth). 31 checks per full run produce a readiness score and a decision such as `RECOVERY_APPROVABLE`.
 
-   <p align="center"><img src="docs/images/sections/07-restore-test.svg" alt="Restore test: create a scratch database, restore, verify against the manifest, run 5 test transactions, drop; mean 127.0 ms over 20 runs" width="100%"></p>
+   <p align="center"><img src="docs/images/sections/08-restore-test.svg" alt="Restore test: create a scratch database, restore, verify against the manifest, run 5 test transactions, drop; mean 127.0 ms over 20 runs" width="100%"></p>
 
 2. **Decide.** Full standby, warm standby and backup restore, plus a parametric search over standby size and backup interval, are filtered by RTO, RPO, budget and risk. The cheapest feasible plan wins, and the decision record says why.
 
-   <p align="center"><img src="docs/images/sections/05-optimizer.svg" alt="Monthly cost against standby capacity: optimum 17.5 percent at 212.79 rupees, RTO binding, fixed warm standby 285.7; sensitivity for RTO 8, RPO 2, budget 800 moves the optimum to 58.33 percent at 609.69" width="100%"></p>
+   <p align="center"><img src="docs/images/sections/06-optimizer.svg" alt="Monthly cost against standby capacity: optimum 17.5 percent at 212.79 rupees, RTO binding, fixed warm standby 285.7; sensitivity for RTO 8, RPO 2, budget 800 moves the optimum to 58.33 percent at 609.69" width="100%"></p>
 
 3. **Execute.** A checkpointed state machine with fencing, timeouts, retries and compensation. Irreversible steps are never blindly undone.
 
-   <p align="center"><img src="docs/images/sections/03-state-machine.svg" alt="State machine from PRE_CHECK to COMPLETED, with ROLLED_BACK before irreversible steps and MANUAL_INTERVENTION after them" width="100%"></p>
+   <p align="center"><img src="docs/images/sections/04-state-machine.svg" alt="State machine from PRE_CHECK to COMPLETED, with ROLLED_BACK before irreversible steps and MANUAL_INTERVENTION after them" width="100%"></p>
 
 4. **Verify.** The ledger is reconciled transaction by transaction, and the measured data loss becomes the actual RPO. Failback waits until both ledgers match.
 
-   <p align="center"><img src="docs/images/sections/04-reconciliation.svg" alt="Reconciliation: 3 missing transactions block failback; after replay 10,103 transactions match on both sides" width="100%"></p>
+   <p align="center"><img src="docs/images/sections/05-reconciliation.svg" alt="Reconciliation: 3 missing transactions block failback; after replay 10,103 transactions match on both sides" width="100%"></p>
 
 5. **Learn.** Rehearsals and drills calibrate the digital twin's step-time model, and its accuracy is measured out of sample.
 
-   <p align="center"><img src="docs/images/sections/06-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
+   <p align="center"><img src="docs/images/sections/07-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
 
 ## Tech Stack
 
@@ -287,6 +289,8 @@ For live-reload development, keep `python -m dri` running and run `npm run dev` 
 
 ## What you can do in the dashboard
 
+<p align="center"><img src="docs/images/sections/11-dashboard.svg" alt="Fifteen dashboard pages, from Overview to Users" width="100%"></p>
+
 Everything is available from the UI; you never need the API directly.
 
 | Where | What |
@@ -355,7 +359,9 @@ python scripts\ui_smoke.py http://127.0.0.1:8765 .uitest-shots
 
 ## Research experiments (H1–H5)
 
-<p align="center"><img src="docs/images/sections/08-research.svg" alt="Research results H1 to H5 in simulation" width="100%"></p>
+<p align="center"><img src="docs/images/sections/09-research.svg" alt="Research results H1 to H5 in simulation" width="100%"></p>
+
+<p align="center"><img src="docs/images/sections/10-scenarios.svg" alt="12 PRD scenarios by decision: 4 approvable, 5 blocked, 3 no feasible strategy; infra-only monitoring would miss 6" width="100%"></p>
 
 ```powershell
 cd DRIT
@@ -397,6 +403,8 @@ docker-compose.yml     full stack
 ```
 
 ## v3.2: data reconciliation, recovery state machine, sensitivity, fault injection, explainability
+
+<p align="center"><img src="docs/images/sections/12-whats-new.svg" alt="What's new in v3.2: reconciliation, state machine, sensitivity, fault injection, decision record" width="100%"></p>
 
 **Transaction ledger and reconciliation** (Failover / failback → *Transaction ledger*). A simulated banking ledger (10,000 transactions, 200 accounts) exists on both clouds. Each transaction has a unique `txn_id` and a sequence number, and is replicated to the recovery side after the replica lag. `GET /api/applications/{id}/reconcile` compares the two copies transaction by transaction. It reports:
 - transactions missing on the target, and extra transactions never committed on the source,
