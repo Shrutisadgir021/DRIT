@@ -17,7 +17,7 @@
   <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="https://img.shields.io/github/v/release/Shrutisadgir021/DRIT?label=version&color=C9A227" alt="Version"></a>
   <img src="https://img.shields.io/badge/python-3.12-0B1F3A" alt="Python 3.12">
   <a href="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-192%20passed-2E8B57" alt="192 tests passed"></a>
+  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-196%20passed-2E8B57" alt="196 tests passed"></a>
   <a href="#12-for-developers"><img src="https://img.shields.io/badge/coverage-91%25-2E8B57" alt="Test coverage 91 percent"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/"><img src="https://img.shields.io/badge/website-project%20page-C9A227" alt="Website"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/demo/"><img src="https://img.shields.io/badge/live%20demo-recorded%2C%20read--only-2E8B57" alt="Live demo (recorded, read-only)"></a>
@@ -35,12 +35,12 @@
 <p align="center">
   <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
   &nbsp;
-  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 192 of 192 tests pass on PostgreSQL 16" width="300"></a>
+  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 196 of 196 tests pass on PostgreSQL 16" width="300"></a>
 </p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 192 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
+<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 196 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
 <td width="50%"><img src="docs/images/header/growth.svg" alt="Growth by release: automated tests grew from 61 in v3.1 to 135 and 159; research features from 4 to 9 and 14" width="100%"></td>
 </tr>
 </table>
@@ -276,7 +276,7 @@ The effects are **modelled by the orchestrator and the twin, not injected at the
 
 ## 4. Get started
 
-<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 192 tests, experiments with --check" width="100%"></p>
+<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 196 tests, experiments with --check" width="100%"></p>
 
 ### Try it without installing
 
@@ -543,6 +543,18 @@ The digital twin answers one question before a disaster: *will this plan meet th
 
 The comparison with the model is the useful part: replica promotion is modelled as **60 s** but took **0.163 s**, failure detection is not modelled but was **88%** of the measured RTO, and restore throughput is modelled at 34.1 MiB/s against **90.5 MiB/s** measured. What these numbers can and cannot show is in [docs/THREATS_TO_VALIDITY.md](docs/THREATS_TO_VALIDITY.md).
 
+### Real-world case studies: GitLab 2017, Facebook 2021, Atlassian 2022
+
+Three real outages are modelled from the companies' own published postmortems and registered as separate applications next to Banking API (ids 2–4 on a fresh stack; [tools/register_case_studies.py](tools/register_case_studies.py)). Every value in [experiments/case_studies/](experiments/case_studies/README.md) cites its source or is labelled as an assumption. DRIT cannot prevent human error; the question is whether it would have shown the recovery gaps in advance. These are **models built from public postmortems, not the companies' real infrastructure, and the project is not affiliated with any of them.** Run: `python scripts/run_case_studies.py --check`.
+
+| Case ([postmortem](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), [postmortem](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/), [postmortem](https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage)) | What DRIT would have reported | What it would have missed |
+|---|---|---|
+| **GitLab.com database, Jan 2017**: empty pg_dump backups, broken replication, primary data deleted; ~6 h of data lost, ~18 h to restore | **Before:** `backup.integrity` fails (no recovery point), so backup restoration is blocked and the single standby is the only recovery path. **23:00 UTC:** replication fails, so **no feasible strategy**. With the 6-hour-old snapshot registered, DRIT's predicted data loss is **370 min** (about the 6 h actually lost). | Why backups failed (pg_dump 9.2 against 9.6) and that failure e-mails were dropped; WAL retention; re-sync runbooks. Restore time is underestimated: 11.4 h predicted against about 18 h. The first finding assumes DRIT catalogues the pg_dump backups. |
+| **Facebook backbone and DNS, Oct 2021**: a maintenance command took down the backbone; DNS withdrew itself; internal tools depended on DNS | **Before:** everything passes. **During:** recovery **blocked**; the dependency model shows DNS and internal tools lost, if those dependencies are declared. The existing `network_interruption` scenario applied to both sites is the backbone-loss drill that had not been run. | Shared fate (both "sites" on one backbone), out-of-band access, the restart load surge, and whether a scenario was ever drilled. |
+| **Atlassian site deletion, Apr 2022**: a script deleted 883 sites; restore took up to 14 days; no more than 5 min of data lost | **Before and during:** everything passes and backup restoration is **approved**, with a predicted RTO of **70 min**. | The missing ability to restore many sites with their inter-connected products together. Deletion through a normal API is invisible to DRIT's inputs. DRIT would have approved a restore with a badly wrong time estimate. |
+
+**Result in one line:** DRIT would have exposed GitLab's recovery gap in advance, but not Facebook's or Atlassian's, and the gaps point to missing check types (backup job health, shared fate, group restore tests, drill coverage, logical integrity), listed with the full comparison in [experiments/case_studies/results.md](experiments/case_studies/results.md).
+
 **Known limit.** On fault types never seen during calibration the twin's decision accuracy is **0.2778** (Brier 0.6794). Hidden faults are by definition invisible to monitoring, so the twin can only express them as uncertainty, not predict them.
 
 ## 9. The validation engine
@@ -671,7 +683,7 @@ print(twin["comparison"]["outcome"], twin["prediction"]["p_success"])
 ```powershell
 git clone https://github.com/Shrutisadgir021/DRIT.git && cd DRIT\backend
 python -m pip install -r requirements.txt
-python -m pytest -q                                   # 192 tests: 184 on SQLite, 8 more on PostgreSQL
+python -m pytest -q                                   # 196 tests: 188 on SQLite, 8 more on PostgreSQL
 cd .. && make check                                   # tests + experiments --check + figures --check
 ```
 
@@ -695,8 +707,8 @@ Run on 2026-12-30 on the Docker stack on Windows 11.
 
 | Check | Result |
 |---|---|
-| pytest against PostgreSQL 16 | 192 passed, 0 failed, 0 skipped |
-| pytest on SQLite | 184 passed, 0 failed, 8 skipped (PostgreSQL-only) |
+| pytest against PostgreSQL 16 | 196 passed, 0 failed, 0 skipped |
+| pytest on SQLite | 188 passed, 0 failed, 8 skipped (PostgreSQL-only) |
 | Test coverage (SQLite run, `coverage run --source=dri`) | 91% of 5,853 statements |
 | Scratch databases and roles left after the tests and the live run | 0 and 0; main `dri` database unchanged (same oid, default ACL) |
 | Live API run | PostgreSQL restore test 5/5 transactions; failover; split-brain failback refused; failback refused until replay; replay of 3 transactions, then failback with identical ledgers; start-up timeout → 3 timed-out attempts → `MANUAL_INTERVENTION` → resume → completed; write to fenced primary rejected (HTTP 409); sensitivity RTO 15→8, RPO 5→2, budget 500→800; evidence chain valid |
@@ -765,7 +777,7 @@ backend/dri/engine/simulator.py · changes.py · pipeline.py   scenarios, change
 backend/dri/engine/research.py  experiments H1–H5, manifest and results hash
 backend/dri/engine/research_ext.py · experiment_apps.py   H6 baselines, H7 extra applications
 backend/dri/alerts.py           webhook alerts (generic, Slack, Discord) when readiness gets worse
-backend/tests/                  192 tests
+backend/tests/                  196 tests
 frontend/src/                   React dashboard (pages/ and tabs/); frontend/dist is the built copy
 scripts/run_experiments.py      research experiments, CSV export, --check
 scripts/stack_check.py          14 end-to-end checks of the Docker stack

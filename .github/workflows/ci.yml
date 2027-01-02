@@ -94,6 +94,11 @@ jobs:
           DRI_DATA_DIR: ${{ runner.temp }}/dri
           DRI_REDIS_URL: ""
         run: python scripts/run_experiments.py --check
+      - name: Real-world case studies are reproducible
+        env:
+          DRI_DATA_DIR: ${{ runner.temp }}/dri-cases
+          DRI_REDIS_URL: ""
+        run: python scripts/run_case_studies.py --check
       - name: README figures match the generator
         run: python tools/make_figures.py --check
 

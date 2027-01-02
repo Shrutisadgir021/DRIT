@@ -64,6 +64,7 @@
         <li><a href="#what">What it does</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#measured">Measured</a></li>
+        <li><a href="#cases">Case studies</a></li>
         <li><a href="#scenarios">Scenarios</a></li>
         <li><a href="#screens">Screenshots</a></li>
         <li><a href="#start">Get started</a></li>
@@ -95,7 +96,7 @@
       <div class="stat"><b>18</b><span>readiness check types</span></div>
       <div class="stat"><b>13</b><span>failure scenarios</span></div>
       <div class="stat"><b>7</b><span>injectable runtime faults</span></div>
-      <div class="stat"><b>192</b><span>tests passing on PostgreSQL 16</span></div>
+      <div class="stat"><b>196</b><span>tests passing on PostgreSQL 16</span></div>
       <div class="stat"><b>91%</b><span>test coverage</span></div>
       <div class="stat"><b>3.94 s</b><span>measured PostgreSQL failover (median)</span></div>
     </div>
@@ -128,6 +129,19 @@
     <h2>Real measurements</h2>
     <p class="lead">The clouds in the product are simulated, so a separate harness measures a real PostgreSQL 16 primary and streaming replica in throwaway containers: crash or hang the primary, promote the replica, count what was lost. Measured on one Windows 11 PC with Docker Desktop, not in a cloud.</p>
     <figure style="margin-top:16px"><img src="images/sections/27-real-failover.svg" alt="Measured failover: median 3.94 s, of which detection 3.47 s; failover under injected faults; model versus measured values"><figcaption>10 crash trials, 25 trials under injected faults, restores of 112 MiB and 995 MiB. Details: <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/experiments/real/results.md">results.md</a> · <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/docs/THREATS_TO_VALIDITY.md">threats to validity</a>.</figcaption></figure>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="wrap">
+    <h2>Real-world case studies</h2>
+    <p class="lead">Three real outages, modelled from the companies' own postmortems: would DR-Intelligence have shown the recovery gap in advance? These are models built from public reports, not the companies' infrastructure, and the project is not affiliated with them.</p>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h3>GitLab.com, Jan 2017</h3><p>Empty backups and broken replication. <b>Yes:</b> no recovery point before the incident, no feasible strategy once replication broke; predicted data loss 370 min against about 6 h lost. <a href="https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/">Postmortem</a></p></div>
+      <div class="card"><h3>Facebook, Oct 2021</h3><p>Backbone loss took DNS and internal tools with it. <b>No</b> warning in advance; blocked during the outage. Missing: shared fate, out-of-band access, drill coverage. <a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">Postmortem</a></p></div>
+      <div class="card"><h3>Atlassian, Apr 2022</h3><p>883 sites deleted, up to 14 days to restore. <b>No:</b> DRIT would have approved a restore predicted at 70 min. Missing: group restore tests, logical data integrity. <a href="https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage">Postmortem</a></p></div>
+    </div>
+    <p class="note" style="margin-top:10px">Full comparison, assumptions and gaps: <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/experiments/case_studies/results.md">case study results</a>.</p>
   </div>
 </section>
 

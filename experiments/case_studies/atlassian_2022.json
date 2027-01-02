@@ -1,0 +1,193 @@
+{
+  "experiment_only": true,
+  "case_study": "atlassian_2022",
+  "title": "Atlassian site deletion outage, 5 April 2022",
+  "company": "Atlassian",
+  "sources": ["https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage"],
+  "notes": [
+    "Model built from the public post-incident review only. Not affiliated with Atlassian. It is not Atlassian's real infrastructure.",
+    "Scope mapping: DRIT has no notion of tenants. The modelled application is the set of deleted customer sites (883 sites, 775 customers): everything in it was deleted, which is how DRIT can represent a partial, per-tenant loss.",
+    "Site mapping: DRIT models one primary and one recovery site. Primary = the availability zone serving the sites; recovery = the replica in another availability zone (used by 'Fail over to the replica in another availability zone') plus the backups (used by 'Restore each data store from backup'). The provider and region strings are labels that DRIT's schema requires; the excerpt does not name the cloud provider.",
+    "A customer site spans many services and data stores (metadata, identity, product databases, apps); they are modelled as five components. Their sizes are assumptions; the predicted restore time scales with them, so results.md also reports the data size at which the predicted RTO would reach the target and the documented outage length.",
+    "Attributes that are not listed in 'application' take DRIT's registration defaults (see results.md, 'DRIT defaults in effect')."
+  ],
+  "application": {
+    "name": "Case study: Atlassian site deletion (Apr 2022)",
+    "owner": "Case study (public postmortem)",
+    "description": "Modelled from the public postmortem https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage. Not affiliated with Atlassian; values marked as assumptions are not from the source. Registered in the pre-incident (T0) configuration: the set of customer sites later deleted, with cross-zone replicas and point-in-time backups of each data store. Model only, not Atlassian's real infrastructure.",
+    "primary": {"provider": "aws", "region": "availability-zone-serving", "account_reference": "case-study-atlassian-2022"},
+    "recovery": {"provider": "aws", "region": "availability-zone-replica", "account_reference": "case-study-atlassian-2022"},
+    "policy": {"max_rto_min": 240, "max_rpo_min": 60, "budget": 1000000, "max_risk": 60, "currency": "INR"},
+    "components": [
+      {"key": "product", "name": "Product application of the deleted sites", "type": "compute", "recovery_vcpu": 4},
+      {"key": "apps", "name": "Apps (incl. the legacy 'Insight - Asset Management' app)", "type": "compute", "recovery_vcpu": 2},
+      {"key": "identity", "name": "Identity", "type": "identity", "recovery_vcpu": 2},
+      {"key": "metadata", "name": "Site metadata store", "type": "database", "recovery_vcpu": 2, "data_size_gb": 10},
+      {"key": "product_db", "name": "Product databases", "type": "database", "recovery_vcpu": 4, "data_size_gb": 100}
+    ],
+    "dependencies": [
+      {"source": "product", "target": "metadata", "criticality": "critical"},
+      {"source": "product", "target": "identity", "criticality": "critical"},
+      {"source": "product", "target": "product_db", "criticality": "critical"},
+      {"source": "product", "target": "apps", "criticality": "optional"}
+    ],
+    "strategies": [
+      {"type": "full_standby", "name": "Fail over to the replica in another availability zone", "params": {}},
+      {"type": "backup_restore", "name": "Restore each data store from backup (point in time)", "params": {"backup_interval_min": 5}}
+    ],
+    "create_initial_backups": true,
+    "initial_backup_age_min": 5
+  },
+  "provenance": {
+    "primary.provider": {"assumption": "DRIT's schema only accepts aws or azure; the excerpt does not name the provider. Placeholder with no effect on any check."},
+    "primary.region": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "DR program: replication across availability zones with regular failover testing", "assumption": "label for the serving availability zone."},
+    "primary.account_reference": {"assumption": "placeholder label."},
+    "recovery.provider": {"assumption": "placeholder, as primary.provider."},
+    "recovery.region": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "replication across availability zones with regular failover testing", "assumption": "label for the replica's availability zone."},
+    "recovery.account_reference": {"assumption": "placeholder label."},
+    "policy.max_rto_min": {"assumption": "the excerpt says the RTO was missed but does not give its value. 240 min is the generic target used for all three case studies; any target below the documented outage (up to 14 days) was missed."},
+    "policy.max_rpo_min": {"assumption": "the excerpt says the RPO was met but does not give its value. 60 min is the generic target used for all three case studies; it is consistent with 'no customer lost more than five minutes of data'."},
+    "policy.budget": {"assumption": "set very high so that DRIT's illustrative cost model never decides feasibility."},
+    "policy.max_risk": {"assumption": "DRIT's default risk limit (60)."},
+    "policy.currency": {"assumption": "DRIT default; the cost model is illustrative."},
+    "components.product": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "A customer site spans many services and data stores (metadata, identity, product databases, apps); 883 sites (775 customers) were deleted", "assumption": "the product services of a site are modelled as one compute component."},
+    "components.product.type": {"assumption": "compute."},
+    "components.product.recovery_vcpu": {"assumption": "placeholder size; keeps the total within the default 16 vCPU recovery quota."},
+    "components.apps": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "A script meant to delete a legacy app (\"Insight - Asset Management\"); a customer site spans ... apps"},
+    "components.apps.type": {"assumption": "compute."},
+    "components.apps.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.identity": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "A customer site spans many services and data stores (metadata, identity, product databases, apps)"},
+    "components.identity.type": {"assumption": "DRIT's identity type; whether identity data was deleted is not stated, so it stays healthy in every time point."},
+    "components.identity.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.metadata": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "A customer site spans many services and data stores (metadata, identity, product databases, apps)"},
+    "components.metadata.type": {"assumption": "database."},
+    "components.metadata.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.metadata.data_size_gb": {"assumption": "not in the source; 10 GB chosen before running. The predicted RTO scales with it (see the break-even analysis)."},
+    "components.product_db": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "A customer site spans many services and data stores (metadata, identity, product databases, apps)", "assumption": "the product databases are modelled as one data store."},
+    "components.product_db.type": {"assumption": "database."},
+    "components.product_db.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.product_db.data_size_gb": {"assumption": "not in the source; 100 GB chosen before running. The predicted RTO scales with it (see the break-even analysis)."},
+    "dependencies.product->metadata": {"assumption": "a site cannot work without its metadata; the source lists the data stores a site spans but not their criticality."},
+    "dependencies.product->identity": {"assumption": "users cannot sign in without identity; criticality not stated in the source."},
+    "dependencies.product->product_db": {"assumption": "the products cannot work without their databases; criticality not stated in the source."},
+    "dependencies.product->apps": {"assumption": "apps extend the products; modelled as optional. Criticality not stated in the source."},
+    "strategies.full_standby": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "replication across availability zones with regular failover testing", "assumption": "step durations are DRIT defaults."},
+    "strategies.backup_restore": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "immutable backups and restore testing; any individual data store can be restored to a point in time", "assumption": "step durations and the 2 GB/min restore rate are DRIT defaults."},
+    "strategies.backup_restore.params.backup_interval_min": {"assumption": "point-in-time restore is modelled as a recovery point every 5 min, consistent with 'no customer lost more than five minutes of data'; used by DRIT's cost model only."},
+    "create_initial_backups": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "immutable backups and restore testing; any individual data store can be restored to a point in time"},
+    "initial_backup_age_min": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "\"we missed our RTO but met our RPO\"; no customer lost more than five minutes of data", "derivation": "the newest usable recovery point of each data store is at most 5 min old."}
+  },
+  "time_points": [
+    {
+      "id": "T0", "role": "timeline", "based_on": null,
+      "at": "5 Apr 2022, before 07:38 UTC",
+      "label": "Normal operation; DR programme as documented (cross-zone replicas, restore-tested point-in-time backups)",
+      "provenance": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "DR program: replication across availability zones with regular failover testing; immutable backups and restore testing; any individual data store can be restored to a point in time", "assumption": "all components healthy with DRIT's default replica lag (1 min)."},
+      "state_changes": [],
+      "analyses": []
+    },
+    {
+      "id": "T1", "role": "timeline", "based_on": "T0",
+      "at": "5 Apr 2022, 08:01 UTC",
+      "label": "883 sites deleted between 07:38 and 08:01 UTC through a standard workflow; internal monitoring sees nothing",
+      "provenance": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "883 sites (775 customers) were deleted between 07:38 and 08:01 UTC; \"internal monitoring did not detect an issue because the sites were deleted via a standard workflow\"", "assumption": "DRIT's inputs are infrastructure attributes of the same kind as that monitoring (status, reachability, replication, backups); a deletion through the standard workflow leaves them unchanged, so the state DRIT sees is the T0 state."},
+      "state_changes": [],
+      "analyses": []
+    },
+    {
+      "id": "T2", "role": "timeline", "based_on": "T1",
+      "at": "5 Apr 2022, 08:17 UTC",
+      "label": "Major incident declared; operators record the deleted sites' data as lost on the primary and in the replicas",
+      "provenance": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "major incident process 08:17 UTC"},
+      "state_changes": [
+        {"op": "scenario", "scenario": "database_failure", "parameters": {"component": "metadata", "side": "primary"},
+         "provenance": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "883 sites (775 customers) were deleted", "assumption": "DRIT's existing 'database_failure' scenario on the primary side encodes that the modelled sites' data is gone."}},
+        {"op": "scenario", "scenario": "database_failure", "parameters": {"component": "product_db", "side": "primary"},
+         "provenance": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "883 sites (775 customers) were deleted", "assumption": "as above."}},
+        {"op": "set_attributes", "component": "metadata", "side": "recovery", "attributes": {"replication_status": "deleted_data_replicated"},
+         "provenance": {"assumption": "the excerpt does not say what happened to the cross-zone replicas. A deletion through a standard workflow is assumed to be replicated, so failing over would not bring the sites back; recovery in the source was from backups."}},
+        {"op": "set_attributes", "component": "product_db", "side": "recovery", "attributes": {"replication_status": "deleted_data_replicated"},
+         "provenance": {"assumption": "as above."}}
+      ],
+      "analyses": [
+        {"type": "rto_break_even", "strategy": "backup_restore", "targets_min": [240, 20160],
+         "provenance": {"source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage", "quote_or_section": "outage up to 14 days for a subset", "derivation": "14 days = 20160 min; 240 min is the assumed RTO target."}}
+      ]
+    }
+  ],
+  "comparison": [
+    {
+      "question": "Would DRIT have flagged the recovery gap before the deletion?",
+      "postmortem": "The DR program had replication across availability zones with regular failover testing, immutable backups with restore testing, and point-in-time restore of any individual data store. But \"we did not have the ability to select a large set of customer sites and restore all of their inter-connected products from backups\"; the capabilities covered infrastructure, data corruption, single-service events or single-site deletions, with no runbooks that could be quickly automated at this scale.",
+      "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+      "drit": [{"tp": "T0", "decision": "RECOVERY_APPROVABLE"},
+               {"tp": "T0", "check": "data.replication:product_db", "expect": "pass"},
+               {"tp": "T0", "check": "backup.restore_test:product_db", "expect": "pass"},
+               {"tp": "T0", "check": "backup.restore_test:metadata", "expect": "pass"}],
+      "verdict": "No. DRIT shows the same green picture as the DR programme: replicas healthy, each data store's backup restore-tested, recovery approvable. DRIT's restore test is per data store, like the capability that existed; it has no check for restoring many tenants across inter-connected stores together.",
+      "assumption_note": "Healthy replicas and 5-minute recovery points follow the documented DR programme; sizes are assumptions but do not affect this verdict."
+    },
+    {
+      "question": "Would DRIT have detected the deletion while it happened?",
+      "postmortem": "883 sites were deleted between 07:38 and 08:01 UTC; \"internal monitoring did not detect an issue because the sites were deleted via a standard workflow\"; the first customer ticket arrived at 07:46 UTC and the major incident process started at 08:17 UTC.",
+      "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+      "drit": [{"tp": "T1", "same_as": "T0"}],
+      "verdict": "No. The attributes DRIT reads do not change when data is deleted through a normal API, so DRIT reports exactly what it reported at T0.",
+      "assumption_note": "Depends on the assumption that DRIT's inputs are the same kind of infrastructure signals as the monitoring that missed it."
+    },
+    {
+      "question": "What would DRIT have decided once the loss was declared?",
+      "postmortem": "Restoring took up to 14 days for a subset of customers; the first sites were restored on 8 Apr and all by 18 Apr.",
+      "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+      "drit": [{"tp": "T2", "decision": "RECOVERY_APPROVABLE"},
+               {"tp": "T2", "check": "data.replication:product_db", "expect": "fail"},
+               {"tp": "T2", "strategy": "full_standby", "expect": {"feasible": false}},
+               {"tp": "T2", "strategy": "backup_restore", "expect": {"feasible": true}}],
+      "verdict": "DRIT would have approved a backup restoration (the standby is blocked because the replicas hold the deletion). That approval would have been wrong in practice: the capability to restore this set of sites together did not exist, and DRIT has no input that tells it so.",
+      "assumption_note": "The blocked standby comes from the assumption that the deletion was replicated. The approval depends on the assumed sizes and RTO target."
+    },
+    {
+      "question": "What recovery time (RTO) would DRIT have predicted, against up to 14 days?",
+      "postmortem": "\"we missed our RTO but met our RPO\"; outage up to 14 days for a subset; the RTO value is not given in the source.",
+      "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+      "drit": [{"tp": "T2", "strategy": "backup_restore", "expect": {"predicted_rto_min": 70}},
+               {"tp": "T2", "analysis": "rto_break_even"}],
+      "verdict": "70 min, against up to 14 days. DRIT models restore time as data size / throughput plus fixed steps. Its prediction would reach 14 days only with about 366 times the modelled data; the documented cause (no way to select and restore many sites with their inter-connected products, no automatable runbooks) is not a term in DRIT's model.",
+      "assumption_note": "The 70 min depends on the assumed sizes (110 GB in total) and DRIT's default 2 GB/min restore rate and step times; the break-even analysis shows how far they would have to move."
+    },
+    {
+      "question": "What data loss (RPO) would DRIT have predicted, against the documented outcome?",
+      "postmortem": "No customer lost more than five minutes of data; \"we missed our RTO but met our RPO\".",
+      "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+      "drit": [{"tp": "T2", "strategy": "backup_restore", "expect": {"predicted_rpo_min": 5}}],
+      "verdict": "5 min, matching the documented outcome; this agrees by construction, because the recovery points are modelled 5 min old from that same statement.",
+      "assumption_note": "The 5 min recovery-point age is derived from the outcome, so this row is a consistency check, not a prediction."
+    }
+  ],
+  "gaps": [
+    {"theme": "change_safety", "factor": "The deletion script was given site IDs instead of app IDs, and the deletion API accepted both without a warning.",
+     "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+     "coverage": "none", "coverage_detail": "Out of DRIT's scope: DRIT does not validate operational scripts or API calls.",
+     "needed_check": "change.preflight: destructive bulk operations show their blast radius (which tenants and stores) and need confirmation."},
+    {"theme": "change_safety", "factor": "The script was tested in staging, where those IDs did not exist.",
+     "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+     "coverage": "none", "coverage_detail": "Not modelled.",
+     "needed_check": "None proposed inside DRIT; test-data representativeness belongs to the change process."},
+    {"theme": "logical_data_loss", "factor": "Internal monitoring did not detect an issue because the sites were deleted via a standard workflow; the first signal was a customer ticket.",
+     "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+     "coverage": "none", "coverage_detail": "DRIT reads infrastructure state. Its backup manifests carry row counts and content hashes, but only for backups, not for the live data.",
+     "needed_check": "data.logical_integrity: tenant / row counts of the live data against the last backup manifest; alert on large unexpected drops."},
+    {"theme": "restore_at_scale", "factor": "No ability to select a large set of customer sites and restore all of their inter-connected products from backups; capabilities covered single-service events or single-site deletions.",
+     "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+     "coverage": "partial", "coverage_detail": "DRIT restores all data components of one application in one plan, in dependency order, and restore-tests each backup on its own; it has no tenant granularity and no test that restores several stores together and checks them against each other.",
+     "needed_check": "backup.group_restore_test: restore a selected set of tenants across every store they span, then run the end-to-end transaction; time it against the RTO."},
+    {"theme": "runbooks", "factor": "No runbooks that could be quickly automated at this scale.",
+     "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+     "coverage": "none", "coverage_detail": "DRIT's own recovery plan is automated, but it only covers whole-application failover / restore.",
+     "needed_check": "runbook.coverage: each recovery scenario in the DR scope (including bulk tenant restore) has a tested, automated runbook."},
+    {"theme": "communication", "factor": "Some customer contact information was deleted too.",
+     "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+     "coverage": "none", "coverage_detail": "Not modelled.",
+     "needed_check": "incident.communication_path: the data needed to contact affected customers is not stored with (and lost with) the data being recovered."}
+  ]
+}

@@ -12,6 +12,7 @@ and measured numbers labelled, and no paid service.
 | v3.2 priorities | PostgreSQL scratch-database restore tests with a least-privilege role and guaranteed cleanup, one cost/RPO/risk model for all strategies, conformal intervals and Brier score, epoch fencing and split-brain detection, pinned dependencies, reproducibility manifest and `--check` | Released |
 | **v3.2.0** | Transaction-level reconciliation, recovery state machine with checkpoints, timeouts, retries, compensation and manual intervention, sensitivity analysis, seven runtime fault types, decision record | **Current** |
 | unreleased | Real failover, fault and restore measurements (R1–R3), baseline comparison (H6), two more reference applications (H7), webhook alerts, drift since last approval, login rate limiting, default-password warning, optional HTTPS, recorded online demo, Codespaces | Done, not yet tagged |
+| next | Check types suggested by the real-world case studies: backup job health and coverage, shared fate between sites, group (multi-tenant) restore tests, drill coverage, logical data integrity ([details](experiments/case_studies/results.md)) | Proposed |
 | next | External anchoring of the evidence chain | Proposed |
 | planned | Read-only AWS and Azure adapters | Proposed (needs a cloud account) |
 | planned | Fault injection inside the product's drills (R2 already measures real faults in a separate harness) | Proposed |

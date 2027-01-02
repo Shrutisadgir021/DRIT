@@ -1,0 +1,180 @@
+{
+  "experiment_only": true,
+  "case_study": "facebook_2021",
+  "title": "Facebook backbone and DNS outage, 4 October 2021",
+  "company": "Facebook (Meta)",
+  "sources": ["https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/"],
+  "notes": [
+    "Model built from the public engineering post only. Not affiliated with Facebook or Meta. It is not Facebook's real infrastructure.",
+    "Site mapping: DRIT models one primary and one recovery site. Primary = the data centers serving traffic; recovery = the rest of the data-center fleet. The post does not describe a cross-data-center failover design; the mapping is used because both 'sites' are connected by the same global backbone, which is the documented fact that matters. The provider and region strings are labels that DRIT's schema requires; Facebook runs its own data centers.",
+    "DRIT has no 'network' component type, so the backbone, the authoritative DNS servers, the internal tools and the out-of-band access path are modelled as compute components. Internal tools and out-of-band access are operational prerequisites of recovery, not part of the user-facing service; DRIT can only represent them as components of the application.",
+    "There is no data store in the model: the post describes no data loss. DRIT's 'Backup restoration' strategy therefore means re-provisioning the services in the recovery site.",
+    "The post gives no timestamps and no outage duration; the time points are described relative to the maintenance command.",
+    "Attributes that are not listed in 'application' take DRIT's registration defaults (see results.md, 'DRIT defaults in effect')."
+  ],
+  "application": {
+    "name": "Case study: Facebook backbone and DNS (Oct 2021)",
+    "owner": "Case study (public postmortem)",
+    "description": "Modelled from the public postmortem https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/. Not affiliated with Facebook or Meta; values marked as assumptions are not from the source. Registered in the pre-incident (T0) configuration: services, authoritative DNS and internal tools all depend on one global backbone. Model only, not Facebook's real infrastructure.",
+    "primary": {"provider": "aws", "region": "own-data-centers-serving", "account_reference": "case-study-facebook-2021"},
+    "recovery": {"provider": "aws", "region": "own-data-centers-rest-of-fleet", "account_reference": "case-study-facebook-2021"},
+    "policy": {"max_rto_min": 240, "max_rpo_min": 60, "budget": 1000000, "max_risk": 60, "currency": "INR"},
+    "components": [
+      {"key": "services", "name": "Facebook apps and services (in the data centers)", "type": "compute", "recovery_vcpu": 4},
+      {"key": "backbone", "name": "Global backbone network", "type": "compute", "recovery_vcpu": 2},
+      {"key": "authdns", "name": "Authoritative DNS servers (edge facilities)", "type": "compute", "recovery_vcpu": 2},
+      {"key": "tools", "name": "Internal tools used to investigate and resolve outages", "type": "compute", "recovery_vcpu": 2},
+      {"key": "oob", "name": "Out-of-band network access", "type": "compute", "recovery_vcpu": 2}
+    ],
+    "dependencies": [
+      {"source": "services", "target": "backbone", "criticality": "critical"},
+      {"source": "services", "target": "authdns", "criticality": "critical"},
+      {"source": "authdns", "target": "backbone", "criticality": "critical"},
+      {"source": "tools", "target": "authdns", "criticality": "critical"}
+    ]
+  },
+  "provenance": {
+    "primary.provider": {"assumption": "DRIT's schema only accepts aws or azure; Facebook runs its own data centers. The value is a placeholder and has no effect on any check."},
+    "primary.region": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "disconnecting Facebook data centers globally", "assumption": "label for the data centers serving traffic."},
+    "primary.account_reference": {"assumption": "placeholder label."},
+    "recovery.provider": {"assumption": "placeholder, as primary.provider."},
+    "recovery.region": {"assumption": "the recovery site is mapped to the rest of the data-center fleet; the post does not describe a failover design (see notes)."},
+    "recovery.account_reference": {"assumption": "placeholder label."},
+    "policy.max_rto_min": {"assumption": "the post states no RTO. 240 min is the generic target used for all three case studies."},
+    "policy.max_rpo_min": {"assumption": "the post states no RPO. 60 min is the generic target used for all three case studies; there is no data store in this model, so it has no effect."},
+    "policy.budget": {"assumption": "set very high so that DRIT's illustrative cost model never decides feasibility."},
+    "policy.max_risk": {"assumption": "DRIT's default risk limit (60)."},
+    "policy.currency": {"assumption": "DRIT default; the cost model is illustrative."},
+    "components.services": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "the rest of the internet could not find Facebook's servers; data centers disconnected globally"},
+    "components.services.type": {"assumption": "compute (no finer DRIT type applies)."},
+    "components.services.recovery_vcpu": {"assumption": "placeholder size; DRIT's capacity model is not meaningful at Facebook scale. Sizes keep the total within the default 16 vCPU recovery quota."},
+    "components.backbone": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "a command issued to assess global backbone capacity unintentionally took down all connections in the backbone network"},
+    "components.backbone.type": {"assumption": "DRIT has no network component type; modelled as compute (see notes)."},
+    "components.backbone.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.authdns": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "authoritative name servers (in the smaller edge facilities)"},
+    "components.authdns.type": {"assumption": "modelled as compute (see notes)."},
+    "components.authdns.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.tools": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "\"the total loss of DNS broke many of the internal tools we'd normally use to investigate and resolve outages\""},
+    "components.tools.type": {"assumption": "modelled as compute (see notes)."},
+    "components.tools.recovery_vcpu": {"assumption": "placeholder size."},
+    "components.oob": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "\"primary and out-of-band network access was down\""},
+    "components.oob.type": {"assumption": "modelled as compute (see notes)."},
+    "components.oob.recovery_vcpu": {"assumption": "placeholder size."},
+    "dependencies.services->backbone": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "took down all connections in the backbone network, disconnecting Facebook data centers globally"},
+    "dependencies.services->authdns": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "the DNS servers became unreachable although still operational; the rest of the internet could not find Facebook's servers", "assumption": "encoded as the services depending on DNS (clients must resolve the names to reach them)."},
+    "dependencies.authdns->backbone": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "authoritative name servers withdraw their BGP advertisements when they cannot reach the data centers (a health rule)"},
+    "dependencies.tools->authdns": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "\"the total loss of DNS broke many of the internal tools we'd normally use to investigate and resolve outages\""},
+    "strategies": {"assumption": "DRIT's default strategy set (full standby, warm standby, backup restoration) with default step times; the post describes no failover strategy."}
+  },
+  "time_points": [
+    {
+      "id": "T0", "role": "timeline", "based_on": null,
+      "at": "4 Oct 2021, before the routine-maintenance command",
+      "label": "Normal operation; the audit tool that should stop a harmful command has a latent bug",
+      "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "An audit tool meant to stop such commands had a bug.", "assumption": "all components healthy before the command; the bug is latent and not visible in any attribute DRIT reads."},
+      "state_changes": [],
+      "analyses": [
+        {"type": "impact", "failed": ["backbone"], "side": "recovery",
+         "provenance": {"assumption": "what-if analysis DRIT offers before an incident (POST /api/applications/{id}/impact): which components lose service if the backbone fails."}}
+      ]
+    },
+    {
+      "id": "T1", "role": "timeline", "based_on": "T0",
+      "at": "4 Oct 2021, after the command",
+      "label": "Backbone down, data centers disconnected globally, DNS withdrawn, out-of-band access down",
+      "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "a command issued to assess global backbone capacity unintentionally took down all connections in the backbone network, disconnecting Facebook data centers globally"},
+      "state_changes": [
+        {"op": "scenario", "scenario": "network_interruption", "parameters": {"side": "primary"},
+         "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "disconnecting Facebook data centers globally"}},
+        {"op": "scenario", "scenario": "network_interruption", "parameters": {"side": "recovery"},
+         "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "disconnecting Facebook data centers globally", "assumption": "under the site mapping, the rest of the fleet is on the same backbone, so the recovery site is disconnected too."}},
+        {"op": "set_attributes", "component": "backbone", "side": "both", "attributes": {"status": "down"},
+         "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "took down all connections in the backbone network"}},
+        {"op": "set_attributes", "component": "authdns", "side": "both", "attributes": {"reachable": false},
+         "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "With the backbone gone they all withdrew, so the DNS servers became unreachable although still operational", "assumption": "encoded as reachable=false with status left healthy ('still operational')."}},
+        {"op": "set_attributes", "component": "oob", "side": "both", "attributes": {"status": "down"},
+         "provenance": {"source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "quote_or_section": "\"primary and out-of-band network access was down\""}}
+      ],
+      "analyses": []
+    }
+  ],
+  "comparison": [
+    {
+      "question": "Would DRIT have flagged anything before the maintenance command?",
+      "postmortem": "During routine maintenance, a command issued to assess global backbone capacity unintentionally took down all connections in the backbone network. An audit tool meant to stop such commands had a bug.",
+      "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+      "drit": [{"tp": "T0", "decision": "RECOVERY_APPROVABLE"}],
+      "verdict": "No. With the documented configuration every DRIT check passes and recovery is approvable. DRIT validates recovery readiness; it does not see the maintenance command or the audit tool.",
+      "assumption_note": "All components are assumed healthy at T0 (nothing in the post says otherwise)."
+    },
+    {
+      "question": "Would DRIT's dependency model have shown the blast radius of a backbone failure in advance?",
+      "postmortem": "Authoritative name servers withdraw their BGP advertisements when they cannot reach the data centers (a health rule); with the backbone gone they all withdrew and the rest of the internet could not find Facebook's servers. The total loss of DNS broke many of the internal tools.",
+      "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+      "drit": [{"tp": "T0", "analysis": "impact", "expect_unavailable": ["authdns", "backbone", "services", "tools"], "expect_not_unavailable": ["oob"]}],
+      "verdict": "Yes for DNS and the internal tools, but only because the model declares the documented dependencies (DNS health rule -> backbone, tools -> DNS). DRIT's what-if impact analysis then lists services, DNS and tools as lost. It does not list out-of-band access, because the post does not say what that path depended on, so no dependency is declared.",
+      "assumption_note": "Depends on the dependencies being declared in DRIT; DRIT discovers undeclared dependencies only from configuration references (none here)."
+    },
+    {
+      "question": "What would DRIT have reported during the outage?",
+      "postmortem": "Data centers were not reachable by normal means; primary and out-of-band network access was down; engineers were sent on site and physical/system security slowed access.",
+      "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+      "drit": [{"tp": "T1", "decision": "RECOVERY_BLOCKED"},
+               {"tp": "T1", "check": "network.environment", "expect": "fail"},
+               {"tp": "T1", "check": "network.dependency:tools->authdns", "expect": "fail"},
+               {"tp": "T1", "check": "application.e2e", "expect": "fail"}],
+      "verdict": "Recovery blocked: the recovery network is unreachable, every critical dependency (including tools -> DNS) fails and the synthetic transaction fails. This is correct (there was no reachable site to fail over to) but gives no guidance for the actual recovery (restoring the backbone on site).",
+      "assumption_note": "The recovery site being on the same backbone is the site-mapping assumption."
+    },
+    {
+      "question": "Would DRIT have covered the recovery drill the company had not run?",
+      "postmortem": "Services were brought back gradually to avoid a load surge; 'storm' drills had prepared for that, but they had \"never previously run a storm that simulated our global backbone being taken offline\".",
+      "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+      "drit": [{"tp": "T1", "decision": "RECOVERY_BLOCKED"}],
+      "verdict": "Partly. DRIT's existing network_interruption scenario, applied to both sites, is a backbone-loss drill on the model (that is how T1 is built) and could have been run in advance; it reports the blocked recovery. DRIT does not track which scenarios have been drilled, and it has no model of the restart load surge.",
+      "assumption_note": "None beyond the site mapping."
+    },
+    {
+      "question": "Outage duration and predicted RTO",
+      "postmortem": "The post gives no outage duration.",
+      "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+      "drit": [{"tp": "T1", "decision": "RECOVERY_BLOCKED"}],
+      "verdict": "No comparison possible: the source gives no duration, and DRIT predicts no RTO while recovery is blocked.",
+      "assumption_note": "None."
+    }
+  ],
+  "gaps": [
+    {"theme": "change_safety", "factor": "A capacity-assessment command took down the whole backbone; the audit tool meant to stop such commands had a bug.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "none", "coverage_detail": "Out of DRIT's scope: DRIT validates recovery readiness, not changes before they are applied.",
+     "needed_check": "change.preflight: evaluate a planned network change against the dependency graph (what-if impact) before it runs."},
+    {"theme": "shared_fate", "factor": "All data centers share one global backbone; losing it disconnected them all, so no site could take over.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "partial", "coverage_detail": "DRIT models each component once per site and cannot express that the primary and the recovery site share one component. The what-if impact analysis shows the loss only within one side.",
+     "needed_check": "network.independence: the recovery site must not share a critical component (network, DNS, identity) with the primary."},
+    {"theme": "shared_fate", "factor": "The DNS health rule withdrew every BGP advertisement when the data centers were unreachable, making operational DNS servers unreachable.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "partial", "coverage_detail": "If the dependency DNS -> backbone is declared, the impact analysis shows DNS lost with the backbone; DRIT has no notion of a health rule that fails closed everywhere at once.",
+     "needed_check": "network.fail_closed_scope: health-based withdrawals must not be able to remove all entry points at once."},
+    {"theme": "recovery_access_path", "factor": "Primary and out-of-band network access was down.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "none", "coverage_detail": "DRIT does not model the operators' access path to the infrastructure; as a component, out-of-band access has no declared dependency, so DRIT cannot see that it shares fate with the backbone.",
+     "needed_check": "access.out_of_band: the recovery access path is independent of the production network and DNS, and is tested."},
+    {"theme": "recovery_access_path", "factor": "The total loss of DNS broke many of the internal tools normally used to investigate and resolve outages.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "partial", "coverage_detail": "With tools -> DNS declared, the impact analysis and network.dependency show the tools lost; DRIT does not treat recovery tooling as a prerequisite of recovery.",
+     "needed_check": "recovery.tooling_dependencies: tools needed to recover must not depend on the components they are used to repair."},
+    {"theme": "recovery_access_path", "factor": "Engineers were sent on site; physical and system security slowed access.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "none", "coverage_detail": "Not modelled.",
+     "needed_check": "access.break_glass: an emergency physical / system access procedure exists and is drilled."},
+    {"theme": "restart_load", "factor": "Services were brought back gradually to avoid a load surge.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "none", "coverage_detail": "DRIT's recovery plan starts components in dependency order but has no load model.",
+     "needed_check": "capacity.restart_surge: a staged restart plan keeps load within capacity."},
+    {"theme": "drill_coverage", "factor": "They had never previously run a storm drill that simulated the global backbone being taken offline.",
+     "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+     "coverage": "partial", "coverage_detail": "DRIT can simulate the scenario (network_interruption on both sides) and keeps simulation records, but no check warns when a critical scenario has never been drilled.",
+     "needed_check": "drill.coverage: every scenario that removes a critical shared component was drilled within a set period."}
+  ]
+}

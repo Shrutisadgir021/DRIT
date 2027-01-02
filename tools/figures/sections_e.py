@@ -150,7 +150,7 @@ def developers():
              ("Researchers", "H1–H7 on an isolated copy with seeds, CSVs and a reproducibility manifest.", "run_experiments.py --check"),
              ("Operators", "Docker Compose stack, Grafana dashboard, scheduled drift scans and validation.", "docker compose up -d")]
     save("sections/23-developers.svg", frame(1280, 300, "For developers", "Three tracks, one test suite",
-                                             "192 tests run on PostgreSQL 16 and SQLite; scratch databases are cleaned up after every run.",
+                                             "196 tests run on PostgreSQL 16 and SQLite; scratch databases are cleaned up after every run.",
                                              cards_grid(items, 3, 40, 134, 386, 116, 21, 0, 52)))
 
 
@@ -181,7 +181,7 @@ def roadmap():
 def layout():
     items = [("API and orchestrator", "backend/dri: api.py, orchestrator.py, ledger.py, services.py, models.py", "backend/dri"),
              ("Decision engine", "graph, checks, readiness, optimizer, paramopt, twin, reconcile, faults", "engine"),
-             ("Tests", "192 tests: acceptance, recovery flow, restore engines, twin, reconciliation", "backend/tests"),
+             ("Tests", "196 tests: acceptance, recovery flow, restore engines, twin, reconciliation", "backend/tests"),
              ("Dashboard", "React + Vite pages and tabs; a built copy is served from frontend/dist", "frontend"),
              ("Research", "run_experiments.py, stack_check.py, ui_smoke.py; results in experiments/", "scripts"),
              ("Deployment", "Dockerfile, docker-compose.yml, Prometheus and Grafana provisioning", "deploy")]

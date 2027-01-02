@@ -73,10 +73,10 @@ python scripts/run_experiments.py --seeds 1 100001 200001 --restore-engine postg
 
 ```powershell
 cd backend
-python -m pytest -q                                            # SQLite: 184 run, 8 PostgreSQL-only skipped
+python -m pytest -q                                            # SQLite: 188 run, 8 PostgreSQL-only skipped
 $env:DRI_TEST_PG_ADMIN_URL = "postgresql://dri:...@localhost:5432/dri"
 $env:DRI_RESTORE_PG_URL    = $env:DRI_TEST_PG_ADMIN_URL
-python -m pytest -q                                            # all 192
+python -m pytest -q                                            # all 196
 pip install coverage; python -m coverage run --source=dri -m pytest -q; python -m coverage report   # 91% on SQLite
 ```
 

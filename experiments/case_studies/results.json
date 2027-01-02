@@ -1,0 +1,4007 @@
+{
+  "notice": "SIMULATION on models built from public postmortems. They are not the companies' real infrastructure and this work is not affiliated with GitLab, Facebook/Meta or Atlassian. Values marked as assumptions are not from the sources. DRIT's numbers are predictions of its own model, not measurements.",
+  "cases": [
+    {
+      "id": "gitlab_2017",
+      "title": "GitLab.com database outage, 31 January 2017",
+      "company": "GitLab",
+      "sources": [
+        "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/"
+      ],
+      "file": "gitlab_2017.json",
+      "definition_sha256": "5c437f48847dedc5faa64d57998f0f98542ad5f94809d580cd1ae250552a81a1",
+      "application_name": "Case study: GitLab.com database (Jan 2017)",
+      "notes": [
+        "Model built from the public postmortem only. Not affiliated with GitLab. It is not GitLab's real infrastructure.",
+        "Site mapping: DRIT models one primary and one recovery site. Primary = the production PostgreSQL primary host (db1.cluster.gitlab.com). Recovery = the single hot-standby secondary (used by the 'Promote the hot-standby secondary' strategy) plus the backups (used by the 'Restore the database from backup' strategy). Both hosts are in the same GitLab.com environment, not in two clouds; the provider and region strings are labels that DRIT's schema requires.",
+        "Recovery-point catalogue: the postmortem lists pg_dump uploads to S3 as the first backup procedure and says the daily LVM snapshot is 'not really meant to be used for disaster recovery'. The registered application (T0, T1, T2) therefore assumes that DRIT's catalogue for the database contains the pg_dump backups only; the S3 bucket was empty, so no recovery point is registered. Variant rows (-B) register the LVM snapshots instead, because they were the recovery points that actually existed and were used.",
+        "Git repositories and wikis were stored separately and were not affected; they are outside this model.",
+        "Attributes that are not listed in 'application' take DRIT's registration defaults (see results.md, 'DRIT defaults in effect'); they are assumptions of the tool, not facts from the postmortem."
+      ],
+      "time_points": [
+        {
+          "id": "T0",
+          "role": "timeline",
+          "based_on": null,
+          "at": "30 Jan 2017 23:00 UTC (the day before; normal operation, configuration as documented)",
+          "label": "Day before: hot standby replicating, pg_dump backups silently failing (S3 bucket empty)",
+          "mutations": [],
+          "outcome": {
+            "readiness": {
+              "score": 83.3,
+              "status": "Moderate readiness",
+              "band": "Moderate readiness",
+              "approved": true,
+              "counts": {
+                "total": 14,
+                "passed": 13,
+                "warnings": 0,
+                "failed": 1
+              }
+            },
+            "decision": "RECOVERY_APPROVABLE",
+            "selected_strategy": "full_standby",
+            "explanation": [
+              "Selected Promote the hot-standby secondary: lowest-cost feasible strategy (1599.6 INR, RTO 3 min, RPO 1 min, risk 10).",
+              "Restore the database from backup rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+            ],
+            "selected_summary": "Promote the hot-standby secondary was selected because its estimated recovery time is 3 min (limit 240), estimated data loss is 1 min (limit 60) and monthly cost is 1599.6 INR (budget 1e+06), the lowest cost among strategies that meet every constraint. Restore the database from backup violates RPO, Mandatory checks.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica lag 1 min is within the 60 min RPO."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": 1.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 165.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 35.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+                ],
+                "blocker_check_ids": [
+                  "backup.integrity:db"
+                ]
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "06bc97edd85cb26c4498fc33c117ff5167503eb198d44fd0fd80cd81892bf62f",
+          "analyses": []
+        },
+        {
+          "id": "T0-B",
+          "role": "variant",
+          "based_on": "T0",
+          "at": "30 Jan 2017 23:00 UTC",
+          "label": "T0 with the daily LVM snapshot registered in DRIT as the recovery point",
+          "mutations": [
+            "Recovery points of PostgreSQL 9.6 database (db1.cluster.gitlab.com): daily LVM snapshot of 30 Jan 01:00 UTC (staging) (1320 min old).",
+            "Strategy Restore the database from backup: restore_gb_per_min=0.45."
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 97.2,
+              "status": "High readiness",
+              "band": "High readiness",
+              "approved": true,
+              "counts": {
+                "total": 16,
+                "passed": 15,
+                "warnings": 1,
+                "failed": 0
+              }
+            },
+            "decision": "RECOVERY_APPROVABLE",
+            "selected_strategy": "full_standby",
+            "explanation": [
+              "Selected Promote the hot-standby secondary: lowest-cost feasible strategy (1599.6 INR, RTO 3 min, RPO 1 min, risk 10).",
+              "Restore the database from backup rejected - RTO: predicted RTO 681.67 min > max 240 min | RPO: predicted RPO 1320 min > max 60 min"
+            ],
+            "selected_summary": "Promote the hot-standby secondary was selected because its estimated recovery time is 3 min (limit 240), estimated data loss is 1 min (limit 60) and monthly cost is 1599.6 INR (budget 1e+06), the lowest cost among strategies that meet every constraint. Restore the database from backup violates RTO, RPO.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:db",
+                "status": "warn",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 1320.0 min old; restoring it would exceed the 60 min RPO."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1001 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1001 of PostgreSQL 9.6 database (db1.cluster.gitlab.com): 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica lag 1 min is within the 60 min RPO."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": 1.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 681.67,
+                "predicted_rpo_min": 1320.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 40.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RTO: predicted RTO 681.67 min > max 240 min",
+                  "RPO: predicted RPO 1320 min > max 60 min"
+                ],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "18465d8ff3cd5b833d733b9819172e12d93ad39ce2d5934f987b0aa133f498fb",
+          "analyses": []
+        },
+        {
+          "id": "T1",
+          "role": "timeline",
+          "based_on": "T0",
+          "at": "31 Jan 2017 ~23:00 UTC",
+          "label": "Replication to the secondary broken (WAL segments already removed from the primary)",
+          "mutations": [
+            "PostgreSQL 9.6 database (db1.cluster.gitlab.com) (recovery): replication_status=\"broken\""
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 72.2,
+              "status": "At risk",
+              "band": "At risk",
+              "approved": true,
+              "counts": {
+                "total": 14,
+                "passed": 12,
+                "warnings": 0,
+                "failed": 2
+              }
+            },
+            "decision": "NO_FEASIBLE_STRATEGY",
+            "selected_strategy": null,
+            "explanation": [
+              "No feasible strategy: recovery requirements cannot currently be met. No unsafe option was selected.",
+              "Promote the hot-standby secondary rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken.",
+              "Restore the database from backup rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+            ],
+            "selected_summary": "No strategy meets every constraint, so none was selected and recovery is not approved. The smallest changes that would make one feasible are listed per strategy.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+                ],
+                "blocker_check_ids": [
+                  "data.replication:db"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 165.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 35.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+                ],
+                "blocker_check_ids": [
+                  "backup.integrity:db"
+                ]
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "5d9e3e12e516be537ab32e9004ec89e7cd4f74898aa9c9d4836cd01dabfa7f2e",
+          "analyses": []
+        },
+        {
+          "id": "T1-B",
+          "role": "variant",
+          "based_on": "T1",
+          "at": "31 Jan 2017 ~23:00 UTC",
+          "label": "T1 with the LVM snapshots registered (daily 01:00 UTC and manual ~17:20 UTC)",
+          "mutations": [
+            "Recovery points of PostgreSQL 9.6 database (db1.cluster.gitlab.com): manual LVM snapshot of 31 Jan ~17:20 UTC (340 min old); daily LVM snapshot of 31 Jan 01:00 UTC (staging) (1320 min old).",
+            "Strategy Restore the database from backup: restore_gb_per_min=0.45."
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 86.1,
+              "status": "Moderate readiness",
+              "band": "Moderate readiness",
+              "approved": true,
+              "counts": {
+                "total": 16,
+                "passed": 14,
+                "warnings": 1,
+                "failed": 1
+              }
+            },
+            "decision": "NO_FEASIBLE_STRATEGY",
+            "selected_strategy": null,
+            "explanation": [
+              "No feasible strategy: recovery requirements cannot currently be met. No unsafe option was selected.",
+              "Promote the hot-standby secondary rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken.",
+              "Restore the database from backup rejected - RTO: predicted RTO 681.67 min > max 240 min | RPO: predicted RPO 340 min > max 60 min"
+            ],
+            "selected_summary": "No strategy meets every constraint, so none was selected and recovery is not approved. The smallest changes that would make one feasible are listed per strategy.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:db",
+                "status": "warn",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 340.0 min old; restoring it would exceed the 60 min RPO."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1001 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1001 of PostgreSQL 9.6 database (db1.cluster.gitlab.com): 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+                ],
+                "blocker_check_ids": [
+                  "data.replication:db"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 681.67,
+                "predicted_rpo_min": 340.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 40.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RTO: predicted RTO 681.67 min > max 240 min",
+                  "RPO: predicted RPO 340 min > max 60 min"
+                ],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "7c3edcc75b8fd4119d68a16d034d2dfe2e14b89d548ece58d43fe4926289247b",
+          "analyses": []
+        },
+        {
+          "id": "T2",
+          "role": "timeline",
+          "based_on": "T1",
+          "at": "31 Jan 2017 ~23:30 UTC",
+          "label": "Primary data directory wiped by mistake; secondary already wiped, replication broken",
+          "mutations": [
+            "[scenario database_failure] Primary PostgreSQL 9.6 database (db1.cluster.gitlab.com) down."
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 72.2,
+              "status": "At risk",
+              "band": "At risk",
+              "approved": true,
+              "counts": {
+                "total": 14,
+                "passed": 12,
+                "warnings": 0,
+                "failed": 2
+              }
+            },
+            "decision": "NO_FEASIBLE_STRATEGY",
+            "selected_strategy": null,
+            "explanation": [
+              "No feasible strategy: recovery requirements cannot currently be met. No unsafe option was selected.",
+              "Promote the hot-standby secondary rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken.",
+              "Restore the database from backup rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+            ],
+            "selected_summary": "No strategy meets every constraint, so none was selected and recovery is not approved. The smallest changes that would make one feasible are listed per strategy.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+                ],
+                "blocker_check_ids": [
+                  "data.replication:db"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 165.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 35.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+                ],
+                "blocker_check_ids": [
+                  "backup.integrity:db"
+                ]
+              }
+            ],
+            "primary_impact": {
+              "failed": [
+                "db"
+              ],
+              "unavailable": [
+                "app",
+                "db"
+              ],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "unavailable"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "b6837eeb30dd91a71bb1359493a2d1b8ee5f090be1ad8ba25cafa459ad52f05f",
+          "analyses": []
+        },
+        {
+          "id": "T2-B",
+          "role": "variant",
+          "based_on": "T2",
+          "at": "31 Jan 2017 ~23:30 UTC",
+          "label": "T2 with the LVM snapshots registered (the recovery path GitLab actually used)",
+          "mutations": [
+            "Recovery points of PostgreSQL 9.6 database (db1.cluster.gitlab.com): manual LVM snapshot of 31 Jan ~17:20 UTC (370 min old); daily LVM snapshot of 31 Jan 01:00 UTC (staging) (1350 min old).",
+            "Strategy Restore the database from backup: restore_gb_per_min=0.45."
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 86.1,
+              "status": "Moderate readiness",
+              "band": "Moderate readiness",
+              "approved": true,
+              "counts": {
+                "total": 16,
+                "passed": 14,
+                "warnings": 1,
+                "failed": 1
+              }
+            },
+            "decision": "NO_FEASIBLE_STRATEGY",
+            "selected_strategy": null,
+            "explanation": [
+              "No feasible strategy: recovery requirements cannot currently be met. No unsafe option was selected.",
+              "Promote the hot-standby secondary rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken.",
+              "Restore the database from backup rejected - RTO: predicted RTO 681.67 min > max 240 min | RPO: predicted RPO 370 min > max 60 min"
+            ],
+            "selected_summary": "No strategy meets every constraint, so none was selected and recovery is not approved. The smallest changes that would make one feasible are listed per strategy.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:db",
+                "status": "warn",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 370.0 min old; restoring it would exceed the 60 min RPO."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1001 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1001 of PostgreSQL 9.6 database (db1.cluster.gitlab.com): 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+                ],
+                "blocker_check_ids": [
+                  "data.replication:db"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 681.67,
+                "predicted_rpo_min": 370.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 40.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RTO: predicted RTO 681.67 min > max 240 min",
+                  "RPO: predicted RPO 370 min > max 60 min"
+                ],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [
+                "db"
+              ],
+              "unavailable": [
+                "app",
+                "db"
+              ],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "unavailable"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "a98bf5353c44d4414dee790ebb7a1f6c927694fa49a5ebd278d3f491b44290b9",
+          "analyses": [
+            {
+              "type": "rto_break_even",
+              "input": {
+                "strategy": "backup_restore",
+                "targets_min": [
+                  240,
+                  1080
+                ]
+              },
+              "result": {
+                "restore_gb_per_min": 0.45,
+                "fixed_steps_min": 15.0,
+                "latency_factor": 1.0,
+                "modelled_total_data_gb": 300.0,
+                "rows": [
+                  {
+                    "target_min": 240,
+                    "required_total_data_gb": 101.2,
+                    "times_modelled_size": 0.34
+                  },
+                  {
+                    "target_min": 1080,
+                    "required_total_data_gb": 479.2,
+                    "times_modelled_size": 1.6
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "T2-B-default-rate",
+          "role": "sensitivity",
+          "based_on": "T2",
+          "at": "31 Jan 2017 ~23:30 UTC",
+          "label": "T2-B but with DRIT's default restore rate (2 GB/min), i.e. if the 60 Mbps throttle were not known",
+          "mutations": [
+            "Recovery points of PostgreSQL 9.6 database (db1.cluster.gitlab.com): manual LVM snapshot of 31 Jan ~17:20 UTC (370 min old); daily LVM snapshot of 31 Jan 01:00 UTC (staging) (1350 min old)."
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 86.1,
+              "status": "Moderate readiness",
+              "band": "Moderate readiness",
+              "approved": true,
+              "counts": {
+                "total": 16,
+                "passed": 14,
+                "warnings": 1,
+                "failed": 1
+              }
+            },
+            "decision": "NO_FEASIBLE_STRATEGY",
+            "selected_strategy": null,
+            "explanation": [
+              "No feasible strategy: recovery requirements cannot currently be met. No unsafe option was selected.",
+              "Promote the hot-standby secondary rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken.",
+              "Restore the database from backup rejected - RPO: predicted RPO 370 min > max 60 min"
+            ],
+            "selected_summary": "No strategy meets every constraint, so none was selected and recovery is not approved. The smallest changes that would make one feasible are listed per strategy.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:db",
+                "status": "warn",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 370.0 min old; restoring it would exceed the 60 min RPO."
+              },
+              {
+                "check_id": "backup.integrity:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1001 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1001 of PostgreSQL 9.6 database (db1.cluster.gitlab.com): 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+              },
+              {
+                "check_id": "data.schema:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for GitLab.com application is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for PostgreSQL 9.6 database (db1.cluster.gitlab.com) is present and startable."
+              },
+              {
+                "check_id": "network.dependency:app->db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "GitLab.com application -> PostgreSQL 9.6 database (db1.cluster.gitlab.com) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:app",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for GitLab.com application is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "PostgreSQL 9.6 database (db1.cluster.gitlab.com) recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Promote the hot-standby secondary",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1599.6,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken."
+                ],
+                "blocker_check_ids": [
+                  "data.replication:db"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore the database from backup",
+                "predicted_rto_min": 165.0,
+                "predicted_rpo_min": 370.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 40.0,
+                "cost": 904.2,
+                "rejection_reasons": [
+                  "RPO: predicted RPO 370 min > max 60 min"
+                ],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [
+                "db"
+              ],
+              "unavailable": [
+                "app",
+                "db"
+              ],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "unavailable"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "app"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "76690f04ed0b4f765fd25220c45d63ef5bf3102ecba80579e37a05b6eb6cd029",
+          "analyses": []
+        }
+      ],
+      "comparison": [
+        {
+          "question": "Would DRIT have shown before the incident that the designated backups did not exist?",
+          "postmortem": "The pg_dump backups were not there: the S3 bucket was empty. pg_dump 9.2 ran against a 9.6 database, which errors and terminates. Failure notifications were sent by e-mail but rejected (DMARC not enabled for cron e-mails), so nobody knew backups were failing.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T0: `backup.integrity:db` **FAIL**: No recovery point exists for PostgreSQL 9.6 database (db1.cluster.gitlab.com)."
+          ],
+          "verdict": "Yes, if the pg_dump/S3 backups are what DRIT catalogues: DRIT reads the recovery-point catalogue itself, so the silent job failure and the rejected e-mails do not hide the missing recovery point. DRIT reports the effect (no recovery point) and blocks backup restoration; it does not know the cause (tool version mismatch).",
+          "assumption_note": "Depends on the assumption that the pg_dump/S3 backups are DRIT's catalogue for the database. If only the LVM snapshot were catalogued (T0-B), this check passes."
+        },
+        {
+          "question": "Would DRIT have flagged that the recovery points that did exist were far older than the target?",
+          "postmortem": "The staging LVM snapshot is taken every 24 h (01:00 UTC) and is \"not really meant to be used for disaster recovery\". Azure disk snapshots were not enabled for any database server.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T0-B: `backup.integrity:db` **PASS**: Latest backup #1001 is readable and its SHA-256 checksum matches.",
+            "T0-B: `backup.restore_test:db` **PASS**: Backup #1001 of PostgreSQL 9.6 database (db1.cluster.gitlab.com): 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest.",
+            "T0-B: `backup.freshness:db` **WARN**: Latest backup is 1320.0 min old; restoring it would exceed the 60 min RPO.",
+            "T0-B: Restore the database from backup: predicted RTO 681.67 min, RPO 1320 min; rejected: RTO: predicted RTO 681.67 min > max 240 min; RPO: predicted RPO 1320 min > max 60 min"
+          ],
+          "verdict": "Yes: the snapshot passes the integrity and restore test but DRIT warns that it is 22 h old and rejects backup restoration on RPO. The restore test runs on DRIT's simulated dump, not on GitLab's real snapshot.",
+          "assumption_note": "The freshness warning and the RPO rejection fire only because the assumed RPO (60 min) is below 1320 min."
+        },
+        {
+          "question": "Would DRIT have shown that the only other recovery path was a single hot standby?",
+          "postmortem": "A single PostgreSQL primary and a single secondary in hot-standby mode, used only for failover. No WAL archiving.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T0: decision **RECOVERY_APPROVABLE** (selected: full_standby), readiness 83.3 (Moderate readiness)",
+            "T0: Promote the hot-standby secondary: predicted RTO 3 min, RPO 1 min; feasible",
+            "T0: Restore the database from backup: predicted RTO 165 min, RPO unbounded; rejected: RPO: no usable recovery point (RPO unbounded); blocked by `backup.integrity:db`"
+          ],
+          "verdict": "Partly. DRIT approves recovery at T0 and shows that only one strategy (promote the standby) is feasible, with backup restoration rejected. It has no check that warns when a single replica is the only usable recovery path, and no check for WAL archiving.",
+          "assumption_note": "The standby's health at T0 uses DRIT defaults (healthy, 1 min lag); the postmortem reports no problem before ~23:00 UTC on 31 Jan."
+        },
+        {
+          "question": "Would DRIT have flagged the replication failure at ~23:00 UTC?",
+          "postmortem": "Under load, the secondary's replication lagged and then failed because WAL segments it needed had already been removed from the primary; the secondary needed a manual re-sync, which was not automated nor properly documented in the runbooks.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T1: `data.replication:db` **FAIL**: Replication to the recovery replica of PostgreSQL 9.6 database (db1.cluster.gitlab.com) is broken.",
+            "T1: decision **NO_FEASIBLE_STRATEGY**, readiness 72.2 (At risk)"
+          ],
+          "verdict": "Yes, once the replication status is reported as broken: the check is a mandatory failure for standby strategies, and with no backup recovery point DRIT reports that no strategy is feasible, i.e. the application has no recovery path at all from 23:00 UTC. DRIT does not see the lag building up unless the monitored lag exceeds the RPO, and it does not check WAL retention or the re-sync runbook.",
+          "assumption_note": "The decision relies on the pg_dump catalogue assumption (no recovery point). With the snapshots registered (T1-B) backup restoration is still rejected, on the assumed RPO and RTO."
+        },
+        {
+          "question": "What data loss (RPO) would DRIT predict from the available recovery points, against the ~6 h actually lost?",
+          "postmortem": "Recovery used the manual LVM snapshot taken ~17:20 UTC (about 6 h before). Database changes between 17:20 and 23:30 UTC were lost (the post's introduction says 17:20 to 00:00): an estimated at least 5,000 projects, 5,000 comments and roughly 700 users.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T2-B: Restore the database from backup: predicted RTO 681.67 min, RPO 370 min; rejected: RTO: predicted RTO 681.67 min > max 240 min; RPO: predicted RPO 370 min > max 60 min",
+            "T2: Restore the database from backup: predicted RTO 165 min, RPO unbounded; rejected: RPO: no usable recovery point (RPO unbounded); blocked by `backup.integrity:db`"
+          ],
+          "verdict": "370 min (6.2 h) with the snapshots registered, which matches the documented loss window; this agrees by construction, because DRIT's RPO is the age of the newest valid recovery point. Without the snapshots DRIT reports that no usable recovery point exists (RPO unbounded).",
+          "assumption_note": "None for the value; whether the snapshot is catalogued is the variant assumption."
+        },
+        {
+          "question": "What recovery time (RTO) would DRIT predict for the restore, against the ~18 h it took?",
+          "postmortem": "Copying staging to production over network disks throttled to around 60 Mbps took around 18 hours; the database was restored (without webhooks) on 1 Feb at 17:00 UTC, final steps ~18:00 UTC; GitLab.com was down for about 18 hours.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T2-B: Restore the database from backup: predicted RTO 681.67 min, RPO 370 min; rejected: RTO: predicted RTO 681.67 min > max 240 min; RPO: predicted RPO 370 min > max 60 min",
+            "T2-B-default-rate: Restore the database from backup: predicted RTO 165 min, RPO 370 min; rejected: RPO: predicted RPO 370 min > max 60 min",
+            "T2-B: break-even at 0.45 GB/min restore and 15 min fixed steps: RTO 240 min needs >= 101.2 GB (0.34 x the modelled 300 GB); RTO 1080 min needs >= 479.2 GB (1.6 x the modelled 300 GB)"
+          ],
+          "verdict": "DRIT underestimates: about 11.4 h with the documented 60 Mbps throughput and 2.75 h with its default 2 GB/min, against about 18 h. DRIT models restore time as size / throughput plus fixed steps; the postmortem does not break the 18 h down further, so the rest of the difference is not explained here.",
+          "assumption_note": "The predicted RTO depends on the 300 GB size (derived from '~300 GB removed'), the 60 Mbps throughput (documented) and DRIT's default fixed step times (assumption)."
+        },
+        {
+          "question": "What would DRIT have decided at ~23:30 UTC?",
+          "postmortem": "Replication was already broken and the secondary had been wiped, so neither host could be restored from. Snapshots available: the 24-hourly staging LVM snapshot (almost 24 h old) and a manual LVM snapshot taken ~17:20 UTC.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "drit": [
+            "T2: decision **NO_FEASIBLE_STRATEGY**, readiness 72.2 (At risk)",
+            "T2-B: decision **NO_FEASIBLE_STRATEGY**, readiness 86.1 (Moderate readiness)",
+            "T2-B: Promote the hot-standby secondary: predicted RTO 3 min, RPO unbounded; rejected: RPO: no usable recovery point (RPO unbounded); blocked by `data.replication:db`"
+          ],
+          "verdict": "No recovery approved. The standby is blocked (replication broken). Backup restoration has no recovery point (T2) or, with the snapshots, exceeds the target RPO and RTO (T2-B); DRIT's decision record lists the smallest policy changes that would make it acceptable. DRIT cannot prevent the mistaken deletion; it shows that no safe recovery path was left.",
+          "assumption_note": "The T2-B rejection of backup restoration comes from the assumed 60 min RPO and 240 min RTO."
+        }
+      ],
+      "gaps": [
+        {
+          "theme": "alert_delivery",
+          "factor": "Backup failure notifications were sent by e-mail and rejected (DMARC not enabled for cron e-mails), so nobody knew backups were failing.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "partial",
+          "coverage_detail": "DRIT reads the recovery-point catalogue directly, so a missing recovery point is reported regardless of the backup job's e-mails (backup.integrity). DRIT's own alert webhook records sent/failed in the audit log, but no readiness check fails when alerts cannot be delivered.",
+          "needed_check": "alerting.delivery: the last alert or test alert was delivered (heartbeat), otherwise warn."
+        },
+        {
+          "theme": "backup_job_health",
+          "factor": "The backup job used pg_dump 9.2 against a PostgreSQL 9.6 database, which errors and terminates.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "partial",
+          "coverage_detail": "The effect (no new recovery point) is caught by backup.integrity / backup.freshness; the cause is invisible to DRIT.",
+          "needed_check": "backup.job_health: last backup-job exit status and backup-tool / database version compatibility."
+        },
+        {
+          "theme": "backup_job_health",
+          "factor": "No WAL archiving, and Azure disk snapshots were not enabled for any database server.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "partial",
+          "coverage_detail": "backup.freshness warns when the newest recovery point is older than the RPO; DRIT does not know which backup mechanisms exist per data store.",
+          "needed_check": "backup.coverage: each data component has at least N independent recovery mechanisms, including point-in-time recovery (WAL archiving) where the RPO needs it."
+        },
+        {
+          "theme": "replication_internals",
+          "factor": "WAL segments the secondary needed had already been removed from the primary; max_wal_senders (default 3) had to be raised to 32; max_connections was 8000 ('way too high').",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "partial",
+          "coverage_detail": "data.replication warns when the reported lag exceeds the RPO and fails when replication is not healthy; it does not read database settings.",
+          "needed_check": "data.wal_retention and configuration.db_limits: retained WAL covers the replica's lag; replication and connection settings within reviewed limits."
+        },
+        {
+          "theme": "runbooks",
+          "factor": "Re-syncing the secondary was not automated nor properly documented in the runbooks.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "none",
+          "coverage_detail": "DRIT's recovery plan covers promote/restore/cutover; replica re-seeding is not a planned or checked step.",
+          "needed_check": "runbook.coverage: every recovery and repair step (including replica re-seed) has a tested, automated runbook."
+        },
+        {
+          "theme": "restore_at_scale",
+          "factor": "Restoring from staging took about 18 hours: staging was on slower Azure VMs in a different region, network disks throttled to around 60 Mbps.",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "partial",
+          "coverage_detail": "DRIT's RTO uses a configured restore throughput, and the twin's hidden fault slow_restore_throughput can rehearse a slower rate; DRIT does not measure the throughput of the real copy path from where the recovery point is stored.",
+          "needed_check": "backup.restore_throughput: measured restore time from the recovery point's actual location, compared with the RTO."
+        },
+        {
+          "theme": "change_safety",
+          "factor": "An engineer wiped the data directory on the primary by mistake (meant the secondary).",
+          "source": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/",
+          "coverage": "none",
+          "coverage_detail": "Out of DRIT's scope: DRIT does not prevent human error. It shows (T1/T2) that no recovery path was left.",
+          "needed_check": "None proposed inside DRIT; a destructive-command guard belongs to the operations tooling."
+        }
+      ],
+      "assumptions": [
+        {
+          "what": "primary.provider",
+          "assumption": "DRIT's schema only accepts aws or azure. 'azure' is used because the postmortem describes Azure disk snapshots for GitLab.com servers and staging on Azure classic; the value has no effect on any check."
+        },
+        {
+          "what": "primary.region",
+          "assumption": "the region string is a label for the primary host; DRIT requires a region."
+        },
+        {
+          "what": "primary.account_reference",
+          "assumption": "placeholder label; no account is referenced."
+        },
+        {
+          "what": "recovery.provider",
+          "assumption": "same reasoning as primary.provider; the secondary is in the same environment as the primary."
+        },
+        {
+          "what": "recovery.region",
+          "assumption": "the region string is a label for the secondary host."
+        },
+        {
+          "what": "recovery.account_reference",
+          "assumption": "placeholder label."
+        },
+        {
+          "what": "policy.max_rto_min",
+          "assumption": "the postmortem states no RTO. 240 min (4 h) is a generic target chosen for all three case studies before running them; every predicted RTO is reported so readers can apply their own target."
+        },
+        {
+          "what": "policy.max_rpo_min",
+          "assumption": "the postmortem states no RPO. 60 min is a generic target chosen for all three case studies before running them; checks that fire only because of it are marked in the comparison."
+        },
+        {
+          "what": "policy.budget",
+          "assumption": "set very high so that DRIT's illustrative cost model never decides feasibility; these case studies test recovery gaps, not cost."
+        },
+        {
+          "what": "policy.max_risk",
+          "assumption": "DRIT's default risk limit (60)."
+        },
+        {
+          "what": "policy.currency",
+          "assumption": "DRIT default; the cost model is illustrative and not a real price."
+        },
+        {
+          "what": "components.app",
+          "assumption": "the postmortem is about the database; an application tier serving GitLab.com is implied ('GitLab.com down') but not described. Modelled as one compute component."
+        },
+        {
+          "what": "components.app.type",
+          "assumption": "compute (DRIT type for a stateless service)."
+        },
+        {
+          "what": "components.app.recovery_vcpu",
+          "assumption": "placeholder size; DRIT's capacity check is not meaningful at GitLab.com scale. Chosen so the default 16 vCPU recovery quota is not the deciding factor."
+        },
+        {
+          "what": "components.db.recovery_vcpu",
+          "assumption": "placeholder size (see components.app.recovery_vcpu)."
+        },
+        {
+          "what": "dependencies.app->db",
+          "assumption": "the application cannot serve GitLab.com without its database; implied by GitLab.com being down until the database was restored, not stated as a dependency."
+        },
+        {
+          "what": "strategies.full_standby",
+          "assumption": "step durations (promote, verify, cutover: 1 min each) are DRIT defaults, not from the source."
+        },
+        {
+          "what": "strategies.backup_restore",
+          "assumption": "provision (10 min), verify (3 min) and cutover (2 min) durations and the 2 GB/min restore rate are DRIT defaults unless a time point changes them."
+        },
+        {
+          "what": "create_initial_backups",
+          "assumption": "DRIT's recovery-point catalogue for the database is the pg_dump/S3 backups (see notes), so no recovery point is registered."
+        },
+        {
+          "what": "time point T0",
+          "assumption": "a representative pre-incident moment chosen 24 h before T1. The postmortem does not describe 30 Jan; replication is taken as healthy with DRIT's default 1 min lag because no problem is reported before ~23:00 UTC on 31 Jan."
+        },
+        {
+          "what": "time point T0-B",
+          "assumption": "the snapshot is registered in DRIT although GitLab did not treat it as a DR backup."
+        },
+        {
+          "what": "time point T1, change 1 (set_attributes)",
+          "assumption": "'broken' is DRIT's encoding of a replica that no longer replicates; the lag value before the failure is not given, so it is not modelled."
+        },
+        {
+          "what": "time point T1-B",
+          "assumption": "both snapshots are registered in DRIT."
+        },
+        {
+          "what": "time point T2, change 1 (scenario)",
+          "assumption": "DRIT's existing 'database_failure' scenario on the primary side encodes the lost primary data. The wiped secondary stays encoded as 'replication broken' (from T1): its host is up but holds no usable copy."
+        },
+        {
+          "what": "time point T2-B",
+          "assumption": "both snapshots are registered in DRIT."
+        },
+        {
+          "what": "time point T2-B-default-rate",
+          "assumption": "sensitivity row: shows what DRIT would predict without the documented throughput."
+        }
+      ]
+    },
+    {
+      "id": "facebook_2021",
+      "title": "Facebook backbone and DNS outage, 4 October 2021",
+      "company": "Facebook (Meta)",
+      "sources": [
+        "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/"
+      ],
+      "file": "facebook_2021.json",
+      "definition_sha256": "3a8b49402dd1d1079e768e10deafcb9a539ce0f375fe201f8d47c5fe97eba5b9",
+      "application_name": "Case study: Facebook backbone and DNS (Oct 2021)",
+      "notes": [
+        "Model built from the public engineering post only. Not affiliated with Facebook or Meta. It is not Facebook's real infrastructure.",
+        "Site mapping: DRIT models one primary and one recovery site. Primary = the data centers serving traffic; recovery = the rest of the data-center fleet. The post does not describe a cross-data-center failover design; the mapping is used because both 'sites' are connected by the same global backbone, which is the documented fact that matters. The provider and region strings are labels that DRIT's schema requires; Facebook runs its own data centers.",
+        "DRIT has no 'network' component type, so the backbone, the authoritative DNS servers, the internal tools and the out-of-band access path are modelled as compute components. Internal tools and out-of-band access are operational prerequisites of recovery, not part of the user-facing service; DRIT can only represent them as components of the application.",
+        "There is no data store in the model: the post describes no data loss. DRIT's 'Backup restoration' strategy therefore means re-provisioning the services in the recovery site.",
+        "The post gives no timestamps and no outage duration; the time points are described relative to the maintenance command.",
+        "Attributes that are not listed in 'application' take DRIT's registration defaults (see results.md, 'DRIT defaults in effect')."
+      ],
+      "time_points": [
+        {
+          "id": "T0",
+          "role": "timeline",
+          "based_on": null,
+          "at": "4 Oct 2021, before the routine-maintenance command",
+          "label": "Normal operation; the audit tool that should stop a harmful command has a latent bug",
+          "mutations": [],
+          "outcome": {
+            "readiness": {
+              "score": 100.0,
+              "status": "High readiness",
+              "band": "High readiness",
+              "approved": true,
+              "counts": {
+                "total": 18,
+                "passed": 18,
+                "warnings": 0,
+                "failed": 0
+              }
+            },
+            "decision": "RECOVERY_APPROVABLE",
+            "selected_strategy": "backup_restore",
+            "explanation": [
+              "Selected Backup restoration: lowest-cost feasible strategy (18 INR, RTO 15 min, RPO 0 min, risk 35).",
+              "Partial / warm standby is feasible but ranked #2 (cost 327.6, risk 20).",
+              "Full standby is feasible but ranked #3 (cost 1299.6, risk 10)."
+            ],
+            "selected_summary": "Backup restoration was selected because its estimated recovery time is 15 min (limit 240), estimated data loss is 0 min (limit 60) and monthly cost is 18 INR (budget 1e+06), the lowest cost among strategies that meet every constraint. Full standby is feasible but more expensive; Partial / warm standby is feasible but more expensive.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:authdns",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Authoritative DNS servers (edge facilities) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:backbone",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Global backbone network is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:oob",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Out-of-band network access is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:services",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Facebook apps and services (in the data centers) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:tools",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Internal tools used to investigate and resolve outages is present and startable."
+              },
+              {
+                "check_id": "network.dependency:authdns->backbone",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Authoritative DNS servers (edge facilities) -> Global backbone network available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:services->authdns",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:services->backbone",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Facebook apps and services (in the data centers) -> Global backbone network available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:tools->authdns",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:oob",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Out-of-band network access is configured."
+              },
+              {
+                "check_id": "network.dns:services",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Facebook apps and services (in the data centers) is configured."
+              },
+              {
+                "check_id": "network.dns:tools",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Internal tools used to investigate and resolve outages is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Full standby",
+                "predicted_rto_min": 2.0,
+                "predicted_rpo_min": 0.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 10.0,
+                "cost": 1299.6,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              },
+              {
+                "type": "warm_standby",
+                "name": "Partial / warm standby",
+                "predicted_rto_min": 11.0,
+                "predicted_rpo_min": 0.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 20.0,
+                "cost": 327.6,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              },
+              {
+                "type": "backup_restore",
+                "name": "Backup restoration",
+                "predicted_rto_min": 15.0,
+                "predicted_rpo_min": 0.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 35.0,
+                "cost": 18.0,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "oob",
+                "services",
+                "tools"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "oob",
+                "services",
+                "tools"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "feaad1a0571eb0b6c117f1728e943b333d727ca016679d319157a35dc6ad585e",
+          "analyses": [
+            {
+              "type": "impact",
+              "input": {
+                "failed": [
+                  "backbone"
+                ],
+                "side": "recovery"
+              },
+              "result": {
+                "failed": [
+                  "backbone"
+                ],
+                "unavailable": [
+                  "authdns",
+                  "backbone",
+                  "services",
+                  "tools"
+                ],
+                "degraded": [],
+                "entry_points": [
+                  "oob",
+                  "services",
+                  "tools"
+                ],
+                "application_availability": "unavailable",
+                "side": "recovery",
+                "still_available": [
+                  "oob"
+                ],
+                "entry_points_lost": [
+                  "services",
+                  "tools"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "T1",
+          "role": "timeline",
+          "based_on": "T0",
+          "at": "4 Oct 2021, after the command",
+          "label": "Backbone down, data centers disconnected globally, DNS withdrawn, out-of-band access down",
+          "mutations": [
+            "[scenario network_interruption] Primary cloud network unreachable.",
+            "[scenario network_interruption] Recovery cloud network unreachable.",
+            "Global backbone network (primary): status=\"down\"",
+            "Global backbone network (recovery): status=\"down\"",
+            "Authoritative DNS servers (edge facilities) (primary): reachable=false",
+            "Authoritative DNS servers (edge facilities) (recovery): reachable=false",
+            "Out-of-band network access (primary): status=\"down\"",
+            "Out-of-band network access (recovery): status=\"down\""
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 66.7,
+              "status": "Blocked",
+              "band": "At risk",
+              "approved": false,
+              "counts": {
+                "total": 18,
+                "passed": 12,
+                "warnings": 0,
+                "failed": 6
+              }
+            },
+            "decision": "RECOVERY_BLOCKED",
+            "selected_strategy": null,
+            "explanation": [
+              "No feasible strategy: recovery requirements cannot currently be met. No unsafe option was selected.",
+              "Full standby rejected - Mandatory checks: Recovery cloud network is unreachable.; Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down.",
+              "Partial / warm standby rejected - Mandatory checks: Recovery cloud network is unreachable.; Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down.",
+              "Backup restoration rejected - Mandatory checks: Recovery cloud network is unreachable.; Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down."
+            ],
+            "selected_summary": "No strategy meets every constraint, so none was selected and recovery is not approved. The smallest changes that would make one feasible are listed per strategy.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "fail",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:authdns",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Authoritative DNS servers (edge facilities) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:backbone",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Global backbone network is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:oob",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Out-of-band network access is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:services",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Facebook apps and services (in the data centers) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:tools",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Internal tools used to investigate and resolve outages is present and startable."
+              },
+              {
+                "check_id": "network.dependency:authdns->backbone",
+                "status": "fail",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down."
+              },
+              {
+                "check_id": "network.dependency:services->authdns",
+                "status": "fail",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down."
+              },
+              {
+                "check_id": "network.dependency:services->backbone",
+                "status": "fail",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down."
+              },
+              {
+                "check_id": "network.dependency:tools->authdns",
+                "status": "fail",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down."
+              },
+              {
+                "check_id": "network.dns:oob",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Out-of-band network access is configured."
+              },
+              {
+                "check_id": "network.dns:services",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Facebook apps and services (in the data centers) is configured."
+              },
+              {
+                "check_id": "network.dns:tools",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Internal tools used to investigate and resolve outages is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "fail",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery cloud network is unreachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Full standby",
+                "predicted_rto_min": 2.0,
+                "predicted_rpo_min": 0.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1299.6,
+                "rejection_reasons": [
+                  "Mandatory checks: Recovery cloud network is unreachable.; Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down."
+                ],
+                "blocker_check_ids": [
+                  "network.environment",
+                  "network.dependency:services->backbone",
+                  "network.dependency:services->authdns",
+                  "network.dependency:authdns->backbone",
+                  "network.dependency:tools->authdns",
+                  "application.e2e"
+                ]
+              },
+              {
+                "type": "warm_standby",
+                "name": "Partial / warm standby",
+                "predicted_rto_min": 11.0,
+                "predicted_rpo_min": 0.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 20.0,
+                "cost": 327.6,
+                "rejection_reasons": [
+                  "Mandatory checks: Recovery cloud network is unreachable.; Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down."
+                ],
+                "blocker_check_ids": [
+                  "network.environment",
+                  "network.dependency:services->backbone",
+                  "network.dependency:services->authdns",
+                  "network.dependency:authdns->backbone",
+                  "network.dependency:tools->authdns",
+                  "application.e2e"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Backup restoration",
+                "predicted_rto_min": 15.0,
+                "predicted_rpo_min": 0.0,
+                "rpo_unbounded": false,
+                "feasible": false,
+                "risk": 35.0,
+                "cost": 18.0,
+                "rejection_reasons": [
+                  "Mandatory checks: Recovery cloud network is unreachable.; Critical dependency Facebook apps and services (in the data centers) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Facebook apps and services (in the data centers) -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Critical dependency Authoritative DNS servers (edge facilities) -> Global backbone network unavailable: Global backbone network is down; recovery network is down.; Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.; Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down."
+                ],
+                "blocker_check_ids": [
+                  "network.environment",
+                  "network.dependency:services->backbone",
+                  "network.dependency:services->authdns",
+                  "network.dependency:authdns->backbone",
+                  "network.dependency:tools->authdns",
+                  "application.e2e"
+                ]
+              }
+            ],
+            "primary_impact": {
+              "failed": [
+                "authdns",
+                "backbone",
+                "oob",
+                "services",
+                "tools"
+              ],
+              "unavailable": [
+                "authdns",
+                "backbone",
+                "oob",
+                "services",
+                "tools"
+              ],
+              "degraded": [],
+              "entry_points": [
+                "oob",
+                "services",
+                "tools"
+              ],
+              "application_availability": "unavailable"
+            },
+            "recovery_impact": {
+              "failed": [
+                "authdns",
+                "backbone",
+                "oob",
+                "services",
+                "tools"
+              ],
+              "unavailable": [
+                "authdns",
+                "backbone",
+                "oob",
+                "services",
+                "tools"
+              ],
+              "degraded": [],
+              "entry_points": [
+                "oob",
+                "services",
+                "tools"
+              ],
+              "application_availability": "unavailable"
+            }
+          },
+          "outcome_sha256": "2721c7e8caa862ec834d8fe7dfb19d24289526d4ff3c7e50e3c9c1b99199be41",
+          "analyses": []
+        }
+      ],
+      "comparison": [
+        {
+          "question": "Would DRIT have flagged anything before the maintenance command?",
+          "postmortem": "During routine maintenance, a command issued to assess global backbone capacity unintentionally took down all connections in the backbone network. An audit tool meant to stop such commands had a bug.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "drit": [
+            "T0: decision **RECOVERY_APPROVABLE** (selected: backup_restore), readiness 100 (High readiness)"
+          ],
+          "verdict": "No. With the documented configuration every DRIT check passes and recovery is approvable. DRIT validates recovery readiness; it does not see the maintenance command or the audit tool.",
+          "assumption_note": "All components are assumed healthy at T0 (nothing in the post says otherwise)."
+        },
+        {
+          "question": "Would DRIT's dependency model have shown the blast radius of a backbone failure in advance?",
+          "postmortem": "Authoritative name servers withdraw their BGP advertisements when they cannot reach the data centers (a health rule); with the backbone gone they all withdrew and the rest of the internet could not find Facebook's servers. The total loss of DNS broke many of the internal tools.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "drit": [
+            "T0: what-if `backbone` fails -> unavailable: authdns, backbone, services, tools; entry points lost: services, tools; still available: oob"
+          ],
+          "verdict": "Yes for DNS and the internal tools, but only because the model declares the documented dependencies (DNS health rule -> backbone, tools -> DNS). DRIT's what-if impact analysis then lists services, DNS and tools as lost. It does not list out-of-band access, because the post does not say what that path depended on, so no dependency is declared.",
+          "assumption_note": "Depends on the dependencies being declared in DRIT; DRIT discovers undeclared dependencies only from configuration references (none here)."
+        },
+        {
+          "question": "What would DRIT have reported during the outage?",
+          "postmortem": "Data centers were not reachable by normal means; primary and out-of-band network access was down; engineers were sent on site and physical/system security slowed access.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "drit": [
+            "T1: decision **RECOVERY_BLOCKED**, readiness 66.7 (Blocked)",
+            "T1: `network.environment` **FAIL**: Recovery cloud network is unreachable.",
+            "T1: `network.dependency:tools->authdns` **FAIL**: Critical dependency Internal tools used to investigate and resolve outages -> Authoritative DNS servers (edge facilities) unavailable: Authoritative DNS servers (edge facilities) is not reachable from the recovery network (firewall/route); recovery network is down.",
+            "T1: `application.e2e` **FAIL**: Synthetic test transaction in the recovery environment failed: Out-of-band network access: network down; Authoritative DNS servers (edge facilities): network down; Global backbone network: network down; Facebook apps and services (in the data centers): network down; Internal tools used to investigate and resolve outages: network down."
+          ],
+          "verdict": "Recovery blocked: the recovery network is unreachable, every critical dependency (including tools -> DNS) fails and the synthetic transaction fails. This is correct (there was no reachable site to fail over to) but gives no guidance for the actual recovery (restoring the backbone on site).",
+          "assumption_note": "The recovery site being on the same backbone is the site-mapping assumption."
+        },
+        {
+          "question": "Would DRIT have covered the recovery drill the company had not run?",
+          "postmortem": "Services were brought back gradually to avoid a load surge; 'storm' drills had prepared for that, but they had \"never previously run a storm that simulated our global backbone being taken offline\".",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "drit": [
+            "T1: decision **RECOVERY_BLOCKED**, readiness 66.7 (Blocked)"
+          ],
+          "verdict": "Partly. DRIT's existing network_interruption scenario, applied to both sites, is a backbone-loss drill on the model (that is how T1 is built) and could have been run in advance; it reports the blocked recovery. DRIT does not track which scenarios have been drilled, and it has no model of the restart load surge.",
+          "assumption_note": "None beyond the site mapping."
+        },
+        {
+          "question": "Outage duration and predicted RTO",
+          "postmortem": "The post gives no outage duration.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "drit": [
+            "T1: decision **RECOVERY_BLOCKED**, readiness 66.7 (Blocked)"
+          ],
+          "verdict": "No comparison possible: the source gives no duration, and DRIT predicts no RTO while recovery is blocked.",
+          "assumption_note": "None."
+        }
+      ],
+      "gaps": [
+        {
+          "theme": "change_safety",
+          "factor": "A capacity-assessment command took down the whole backbone; the audit tool meant to stop such commands had a bug.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "none",
+          "coverage_detail": "Out of DRIT's scope: DRIT validates recovery readiness, not changes before they are applied.",
+          "needed_check": "change.preflight: evaluate a planned network change against the dependency graph (what-if impact) before it runs."
+        },
+        {
+          "theme": "shared_fate",
+          "factor": "All data centers share one global backbone; losing it disconnected them all, so no site could take over.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "partial",
+          "coverage_detail": "DRIT models each component once per site and cannot express that the primary and the recovery site share one component. The what-if impact analysis shows the loss only within one side.",
+          "needed_check": "network.independence: the recovery site must not share a critical component (network, DNS, identity) with the primary."
+        },
+        {
+          "theme": "shared_fate",
+          "factor": "The DNS health rule withdrew every BGP advertisement when the data centers were unreachable, making operational DNS servers unreachable.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "partial",
+          "coverage_detail": "If the dependency DNS -> backbone is declared, the impact analysis shows DNS lost with the backbone; DRIT has no notion of a health rule that fails closed everywhere at once.",
+          "needed_check": "network.fail_closed_scope: health-based withdrawals must not be able to remove all entry points at once."
+        },
+        {
+          "theme": "recovery_access_path",
+          "factor": "Primary and out-of-band network access was down.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "none",
+          "coverage_detail": "DRIT does not model the operators' access path to the infrastructure; as a component, out-of-band access has no declared dependency, so DRIT cannot see that it shares fate with the backbone.",
+          "needed_check": "access.out_of_band: the recovery access path is independent of the production network and DNS, and is tested."
+        },
+        {
+          "theme": "recovery_access_path",
+          "factor": "The total loss of DNS broke many of the internal tools normally used to investigate and resolve outages.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "partial",
+          "coverage_detail": "With tools -> DNS declared, the impact analysis and network.dependency show the tools lost; DRIT does not treat recovery tooling as a prerequisite of recovery.",
+          "needed_check": "recovery.tooling_dependencies: tools needed to recover must not depend on the components they are used to repair."
+        },
+        {
+          "theme": "recovery_access_path",
+          "factor": "Engineers were sent on site; physical and system security slowed access.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "none",
+          "coverage_detail": "Not modelled.",
+          "needed_check": "access.break_glass: an emergency physical / system access procedure exists and is drilled."
+        },
+        {
+          "theme": "restart_load",
+          "factor": "Services were brought back gradually to avoid a load surge.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "none",
+          "coverage_detail": "DRIT's recovery plan starts components in dependency order but has no load model.",
+          "needed_check": "capacity.restart_surge: a staged restart plan keeps load within capacity."
+        },
+        {
+          "theme": "drill_coverage",
+          "factor": "They had never previously run a storm drill that simulated the global backbone being taken offline.",
+          "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+          "coverage": "partial",
+          "coverage_detail": "DRIT can simulate the scenario (network_interruption on both sides) and keeps simulation records, but no check warns when a critical scenario has never been drilled.",
+          "needed_check": "drill.coverage: every scenario that removes a critical shared component was drilled within a set period."
+        }
+      ],
+      "assumptions": [
+        {
+          "what": "primary.provider",
+          "assumption": "DRIT's schema only accepts aws or azure; Facebook runs its own data centers. The value is a placeholder and has no effect on any check."
+        },
+        {
+          "what": "primary.region",
+          "assumption": "label for the data centers serving traffic."
+        },
+        {
+          "what": "primary.account_reference",
+          "assumption": "placeholder label."
+        },
+        {
+          "what": "recovery.provider",
+          "assumption": "placeholder, as primary.provider."
+        },
+        {
+          "what": "recovery.region",
+          "assumption": "the recovery site is mapped to the rest of the data-center fleet; the post does not describe a failover design (see notes)."
+        },
+        {
+          "what": "recovery.account_reference",
+          "assumption": "placeholder label."
+        },
+        {
+          "what": "policy.max_rto_min",
+          "assumption": "the post states no RTO. 240 min is the generic target used for all three case studies."
+        },
+        {
+          "what": "policy.max_rpo_min",
+          "assumption": "the post states no RPO. 60 min is the generic target used for all three case studies; there is no data store in this model, so it has no effect."
+        },
+        {
+          "what": "policy.budget",
+          "assumption": "set very high so that DRIT's illustrative cost model never decides feasibility."
+        },
+        {
+          "what": "policy.max_risk",
+          "assumption": "DRIT's default risk limit (60)."
+        },
+        {
+          "what": "policy.currency",
+          "assumption": "DRIT default; the cost model is illustrative."
+        },
+        {
+          "what": "components.services.type",
+          "assumption": "compute (no finer DRIT type applies)."
+        },
+        {
+          "what": "components.services.recovery_vcpu",
+          "assumption": "placeholder size; DRIT's capacity model is not meaningful at Facebook scale. Sizes keep the total within the default 16 vCPU recovery quota."
+        },
+        {
+          "what": "components.backbone.type",
+          "assumption": "DRIT has no network component type; modelled as compute (see notes)."
+        },
+        {
+          "what": "components.backbone.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.authdns.type",
+          "assumption": "modelled as compute (see notes)."
+        },
+        {
+          "what": "components.authdns.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.tools.type",
+          "assumption": "modelled as compute (see notes)."
+        },
+        {
+          "what": "components.tools.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.oob.type",
+          "assumption": "modelled as compute (see notes)."
+        },
+        {
+          "what": "components.oob.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "dependencies.services->authdns",
+          "assumption": "encoded as the services depending on DNS (clients must resolve the names to reach them)."
+        },
+        {
+          "what": "strategies",
+          "assumption": "DRIT's default strategy set (full standby, warm standby, backup restoration) with default step times; the post describes no failover strategy."
+        },
+        {
+          "what": "time point T0",
+          "assumption": "all components healthy before the command; the bug is latent and not visible in any attribute DRIT reads."
+        },
+        {
+          "what": "time point T1, change 2 (scenario)",
+          "assumption": "under the site mapping, the rest of the fleet is on the same backbone, so the recovery site is disconnected too."
+        },
+        {
+          "what": "time point T1, change 4 (set_attributes)",
+          "assumption": "encoded as reachable=false with status left healthy ('still operational')."
+        }
+      ]
+    },
+    {
+      "id": "atlassian_2022",
+      "title": "Atlassian site deletion outage, 5 April 2022",
+      "company": "Atlassian",
+      "sources": [
+        "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage"
+      ],
+      "file": "atlassian_2022.json",
+      "definition_sha256": "80278ddf06702b8db4a027d7d2ec361f9d5ca57eeef5cf98511395c9206e9993",
+      "application_name": "Case study: Atlassian site deletion (Apr 2022)",
+      "notes": [
+        "Model built from the public post-incident review only. Not affiliated with Atlassian. It is not Atlassian's real infrastructure.",
+        "Scope mapping: DRIT has no notion of tenants. The modelled application is the set of deleted customer sites (883 sites, 775 customers): everything in it was deleted, which is how DRIT can represent a partial, per-tenant loss.",
+        "Site mapping: DRIT models one primary and one recovery site. Primary = the availability zone serving the sites; recovery = the replica in another availability zone (used by 'Fail over to the replica in another availability zone') plus the backups (used by 'Restore each data store from backup'). The provider and region strings are labels that DRIT's schema requires; the excerpt does not name the cloud provider.",
+        "A customer site spans many services and data stores (metadata, identity, product databases, apps); they are modelled as five components. Their sizes are assumptions; the predicted restore time scales with them, so results.md also reports the data size at which the predicted RTO would reach the target and the documented outage length.",
+        "Attributes that are not listed in 'application' take DRIT's registration defaults (see results.md, 'DRIT defaults in effect')."
+      ],
+      "time_points": [
+        {
+          "id": "T0",
+          "role": "timeline",
+          "based_on": null,
+          "at": "5 Apr 2022, before 07:38 UTC",
+          "label": "Normal operation; DR programme as documented (cross-zone replicas, restore-tested point-in-time backups)",
+          "mutations": [],
+          "outcome": {
+            "readiness": {
+              "score": 100.0,
+              "status": "High readiness",
+              "band": "High readiness",
+              "approved": true,
+              "counts": {
+                "total": 29,
+                "passed": 29,
+                "warnings": 0,
+                "failed": 0
+              }
+            },
+            "decision": "RECOVERY_APPROVABLE",
+            "selected_strategy": "backup_restore",
+            "explanation": [
+              "Selected Restore each data store from backup (point in time): lowest-cost feasible strategy (679.8 INR, RTO 70 min, RPO 5 min, risk 35).",
+              "Fail over to the replica in another availability zone is feasible but ranked #2 (cost 1626.2, risk 10)."
+            ],
+            "selected_summary": "Restore each data store from backup (point in time) was selected because its estimated recovery time is 70 min (limit 240), estimated data loss is 5 min (limit 60) and monthly cost is 679.8 INR (budget 1e+06), the lowest cost among strategies that meet every constraint. Fail over to the replica in another availability zone is feasible but more expensive.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:metadata",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 5.0 min old (RPO 60 min)."
+              },
+              {
+                "check_id": "backup.freshness:product_db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 5.0 min old (RPO 60 min)."
+              },
+              {
+                "check_id": "backup.integrity:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.integrity:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #2 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1 of Site metadata store: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "backup.restore_test:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #2 of Product databases: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:metadata",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica lag 1 min is within the 60 min RPO."
+              },
+              {
+                "check_id": "data.replication:product_db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica lag 1 min is within the 60 min RPO."
+              },
+              {
+                "check_id": "data.schema:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "data.schema:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:apps",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Apps (incl. the legacy 'Insight - Asset Management' app) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Identity is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Site metadata store is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:product",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Product application of the deleted sites is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Product databases is present and startable."
+              },
+              {
+                "check_id": "network.dependency:product->apps",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Apps (incl. the legacy 'Insight - Asset Management' app) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Identity available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Site metadata store available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Product databases available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:product",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Product application of the deleted sites is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Identity recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.secret:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Site metadata store recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.secret:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product databases recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Fail over to the replica in another availability zone",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": 1.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 10.0,
+                "cost": 1626.2,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore each data store from backup (point in time)",
+                "predicted_rto_min": 70.0,
+                "predicted_rpo_min": 5.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 35.0,
+                "cost": 679.8,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "product"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "product"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "e21716e4d19f78ca98e7cd265231ac143d2e5e5d6bc4cf910c11d6a919b956d8",
+          "analyses": []
+        },
+        {
+          "id": "T1",
+          "role": "timeline",
+          "based_on": "T0",
+          "at": "5 Apr 2022, 08:01 UTC",
+          "label": "883 sites deleted between 07:38 and 08:01 UTC through a standard workflow; internal monitoring sees nothing",
+          "mutations": [],
+          "outcome": {
+            "readiness": {
+              "score": 100.0,
+              "status": "High readiness",
+              "band": "High readiness",
+              "approved": true,
+              "counts": {
+                "total": 29,
+                "passed": 29,
+                "warnings": 0,
+                "failed": 0
+              }
+            },
+            "decision": "RECOVERY_APPROVABLE",
+            "selected_strategy": "backup_restore",
+            "explanation": [
+              "Selected Restore each data store from backup (point in time): lowest-cost feasible strategy (679.8 INR, RTO 70 min, RPO 5 min, risk 35).",
+              "Fail over to the replica in another availability zone is feasible but ranked #2 (cost 1626.2, risk 10)."
+            ],
+            "selected_summary": "Restore each data store from backup (point in time) was selected because its estimated recovery time is 70 min (limit 240), estimated data loss is 5 min (limit 60) and monthly cost is 679.8 INR (budget 1e+06), the lowest cost among strategies that meet every constraint. Fail over to the replica in another availability zone is feasible but more expensive.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:metadata",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 5.0 min old (RPO 60 min)."
+              },
+              {
+                "check_id": "backup.freshness:product_db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 5.0 min old (RPO 60 min)."
+              },
+              {
+                "check_id": "backup.integrity:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.integrity:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #2 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1 of Site metadata store: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "backup.restore_test:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #2 of Product databases: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:metadata",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica lag 1 min is within the 60 min RPO."
+              },
+              {
+                "check_id": "data.replication:product_db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica lag 1 min is within the 60 min RPO."
+              },
+              {
+                "check_id": "data.schema:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "data.schema:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:apps",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Apps (incl. the legacy 'Insight - Asset Management' app) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Identity is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Site metadata store is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:product",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Product application of the deleted sites is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Product databases is present and startable."
+              },
+              {
+                "check_id": "network.dependency:product->apps",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Apps (incl. the legacy 'Insight - Asset Management' app) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Identity available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Site metadata store available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Product databases available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:product",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Product application of the deleted sites is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Identity recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.secret:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Site metadata store recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.secret:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product databases recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Fail over to the replica in another availability zone",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": 1.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 10.0,
+                "cost": 1626.2,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore each data store from backup (point in time)",
+                "predicted_rto_min": 70.0,
+                "predicted_rpo_min": 5.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 35.0,
+                "cost": 679.8,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "product"
+              ],
+              "application_availability": "available"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "product"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "e21716e4d19f78ca98e7cd265231ac143d2e5e5d6bc4cf910c11d6a919b956d8",
+          "analyses": []
+        },
+        {
+          "id": "T2",
+          "role": "timeline",
+          "based_on": "T1",
+          "at": "5 Apr 2022, 08:17 UTC",
+          "label": "Major incident declared; operators record the deleted sites' data as lost on the primary and in the replicas",
+          "mutations": [
+            "[scenario database_failure] Primary Site metadata store down.",
+            "[scenario database_failure] Primary Product databases down.",
+            "Site metadata store (recovery): replication_status=\"deleted_data_replicated\"",
+            "Product databases (recovery): replication_status=\"deleted_data_replicated\""
+          ],
+          "outcome": {
+            "readiness": {
+              "score": 88.9,
+              "status": "Moderate readiness",
+              "band": "Moderate readiness",
+              "approved": true,
+              "counts": {
+                "total": 29,
+                "passed": 27,
+                "warnings": 0,
+                "failed": 2
+              }
+            },
+            "decision": "RECOVERY_APPROVABLE",
+            "selected_strategy": "backup_restore",
+            "explanation": [
+              "Selected Restore each data store from backup (point in time): lowest-cost feasible strategy (679.8 INR, RTO 70 min, RPO 5 min, risk 35).",
+              "Fail over to the replica in another availability zone rejected - RPO: no usable recovery point (RPO unbounded) | Mandatory checks: Replication to the recovery replica of Site metadata store is deleted_data_replicated.; Replication to the recovery replica of Product databases is deleted_data_replicated."
+            ],
+            "selected_summary": "Restore each data store from backup (point in time) was selected because its estimated recovery time is 70 min (limit 240), estimated data loss is 5 min (limit 60) and monthly cost is 679.8 INR (budget 1e+06), the lowest cost among strategies that meet every constraint. Fail over to the replica in another availability zone violates RPO, Mandatory checks.",
+            "checks": [
+              {
+                "check_id": "application.e2e",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Synthetic test transaction succeeded across all critical paths (simulated)."
+              },
+              {
+                "check_id": "backup.freshness:metadata",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 5.0 min old (RPO 60 min)."
+              },
+              {
+                "check_id": "backup.freshness:product_db",
+                "status": "pass",
+                "mandatory": false,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup is 5.0 min old (RPO 60 min)."
+              },
+              {
+                "check_id": "backup.integrity:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #1 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.integrity:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Latest backup #2 is readable and its SHA-256 checksum matches."
+              },
+              {
+                "check_id": "backup.restore_test:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #1 of Site metadata store: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "backup.restore_test:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "backup_restore"
+                ],
+                "message": "Backup #2 of Product databases: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+              },
+              {
+                "check_id": "data.replication:metadata",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of Site metadata store is deleted_data_replicated."
+              },
+              {
+                "check_id": "data.replication:product_db",
+                "status": "fail",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replication to the recovery replica of Product databases is deleted_data_replicated."
+              },
+              {
+                "check_id": "data.schema:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "data.schema:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": [
+                  "full_standby",
+                  "warm_standby"
+                ],
+                "message": "Replica schema version v1 matches primary."
+              },
+              {
+                "check_id": "infrastructure.capacity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "16 vCPU available covers every strategy's failover allocation."
+              },
+              {
+                "check_id": "infrastructure.startable:apps",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Apps (incl. the legacy 'Insight - Asset Management' app) is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Identity is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Site metadata store is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:product",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Product application of the deleted sites is present and startable."
+              },
+              {
+                "check_id": "infrastructure.startable:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery image/template for Product databases is present and startable."
+              },
+              {
+                "check_id": "network.dependency:product->apps",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Apps (incl. the legacy 'Insight - Asset Management' app) available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Identity available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Site metadata store available in the recovery environment."
+              },
+              {
+                "check_id": "network.dependency:product->product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product application of the deleted sites -> Product databases available in the recovery environment."
+              },
+              {
+                "check_id": "network.dns:product",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Failover DNS record for Product application of the deleted sites is configured."
+              },
+              {
+                "check_id": "network.environment",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery virtual network and routing are reachable."
+              },
+              {
+                "check_id": "network.latency",
+                "status": "pass",
+                "mandatory": false,
+                "scope": "all",
+                "message": "Cross-cloud latency 40 ms is acceptable."
+              },
+              {
+                "check_id": "security.permissions",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery role holds all 5 required permissions."
+              },
+              {
+                "check_id": "security.secret:identity",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Identity recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.secret:metadata",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Site metadata store recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.secret:product_db",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Product databases recovery credential: credential valid."
+              },
+              {
+                "check_id": "security.service_principal",
+                "status": "pass",
+                "mandatory": true,
+                "scope": "all",
+                "message": "Recovery-cloud service principal: credential valid."
+              }
+            ],
+            "strategies": [
+              {
+                "type": "full_standby",
+                "name": "Fail over to the replica in another availability zone",
+                "predicted_rto_min": 3.0,
+                "predicted_rpo_min": null,
+                "rpo_unbounded": true,
+                "feasible": false,
+                "risk": 10.0,
+                "cost": 1626.2,
+                "rejection_reasons": [
+                  "RPO: no usable recovery point (RPO unbounded)",
+                  "Mandatory checks: Replication to the recovery replica of Site metadata store is deleted_data_replicated.; Replication to the recovery replica of Product databases is deleted_data_replicated."
+                ],
+                "blocker_check_ids": [
+                  "data.replication:metadata",
+                  "data.replication:product_db"
+                ]
+              },
+              {
+                "type": "backup_restore",
+                "name": "Restore each data store from backup (point in time)",
+                "predicted_rto_min": 70.0,
+                "predicted_rpo_min": 5.0,
+                "rpo_unbounded": false,
+                "feasible": true,
+                "risk": 35.0,
+                "cost": 679.8,
+                "rejection_reasons": [],
+                "blocker_check_ids": []
+              }
+            ],
+            "primary_impact": {
+              "failed": [
+                "metadata",
+                "product_db"
+              ],
+              "unavailable": [
+                "metadata",
+                "product",
+                "product_db"
+              ],
+              "degraded": [],
+              "entry_points": [
+                "product"
+              ],
+              "application_availability": "unavailable"
+            },
+            "recovery_impact": {
+              "failed": [],
+              "unavailable": [],
+              "degraded": [],
+              "entry_points": [
+                "product"
+              ],
+              "application_availability": "available"
+            }
+          },
+          "outcome_sha256": "b226562a4646697fd3582ee985937dea60877780ed72ef169b263b34aa2166dc",
+          "analyses": [
+            {
+              "type": "rto_break_even",
+              "input": {
+                "strategy": "backup_restore",
+                "targets_min": [
+                  240,
+                  20160
+                ]
+              },
+              "result": {
+                "restore_gb_per_min": 2.0,
+                "fixed_steps_min": 15.0,
+                "latency_factor": 1.0,
+                "modelled_total_data_gb": 110.0,
+                "rows": [
+                  {
+                    "target_min": 240,
+                    "required_total_data_gb": 450.0,
+                    "times_modelled_size": 4.09
+                  },
+                  {
+                    "target_min": 20160,
+                    "required_total_data_gb": 40290.0,
+                    "times_modelled_size": 366.27
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "comparison": [
+        {
+          "question": "Would DRIT have flagged the recovery gap before the deletion?",
+          "postmortem": "The DR program had replication across availability zones with regular failover testing, immutable backups with restore testing, and point-in-time restore of any individual data store. But \"we did not have the ability to select a large set of customer sites and restore all of their inter-connected products from backups\"; the capabilities covered infrastructure, data corruption, single-service events or single-site deletions, with no runbooks that could be quickly automated at this scale.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "drit": [
+            "T0: decision **RECOVERY_APPROVABLE** (selected: backup_restore), readiness 100 (High readiness)",
+            "T0: `data.replication:product_db` **PASS**: Replica lag 1 min is within the 60 min RPO.",
+            "T0: `backup.restore_test:product_db` **PASS**: Backup #2 of Product databases: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest.",
+            "T0: `backup.restore_test:metadata` **PASS**: Backup #1 of Site metadata store: 500 rows restored into SQLite in-memory database, 5/5 test transactions passed; row count, content hash and control total match the source manifest."
+          ],
+          "verdict": "No. DRIT shows the same green picture as the DR programme: replicas healthy, each data store's backup restore-tested, recovery approvable. DRIT's restore test is per data store, like the capability that existed; it has no check for restoring many tenants across inter-connected stores together.",
+          "assumption_note": "Healthy replicas and 5-minute recovery points follow the documented DR programme; sizes are assumptions but do not affect this verdict."
+        },
+        {
+          "question": "Would DRIT have detected the deletion while it happened?",
+          "postmortem": "883 sites were deleted between 07:38 and 08:01 UTC; \"internal monitoring did not detect an issue because the sites were deleted via a standard workflow\"; the first customer ticket arrived at 07:46 UTC and the major incident process started at 08:17 UTC.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "drit": [
+            "T1: identical to T0 (readiness, decision, every check and every strategy estimate)"
+          ],
+          "verdict": "No. The attributes DRIT reads do not change when data is deleted through a normal API, so DRIT reports exactly what it reported at T0.",
+          "assumption_note": "Depends on the assumption that DRIT's inputs are the same kind of infrastructure signals as the monitoring that missed it."
+        },
+        {
+          "question": "What would DRIT have decided once the loss was declared?",
+          "postmortem": "Restoring took up to 14 days for a subset of customers; the first sites were restored on 8 Apr and all by 18 Apr.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "drit": [
+            "T2: decision **RECOVERY_APPROVABLE** (selected: backup_restore), readiness 88.9 (Moderate readiness)",
+            "T2: `data.replication:product_db` **FAIL**: Replication to the recovery replica of Product databases is deleted_data_replicated.",
+            "T2: Fail over to the replica in another availability zone: predicted RTO 3 min, RPO unbounded; rejected: RPO: no usable recovery point (RPO unbounded); blocked by `data.replication:metadata`, `data.replication:product_db`",
+            "T2: Restore each data store from backup (point in time): predicted RTO 70 min, RPO 5 min; feasible"
+          ],
+          "verdict": "DRIT would have approved a backup restoration (the standby is blocked because the replicas hold the deletion). That approval would have been wrong in practice: the capability to restore this set of sites together did not exist, and DRIT has no input that tells it so.",
+          "assumption_note": "The blocked standby comes from the assumption that the deletion was replicated. The approval depends on the assumed sizes and RTO target."
+        },
+        {
+          "question": "What recovery time (RTO) would DRIT have predicted, against up to 14 days?",
+          "postmortem": "\"we missed our RTO but met our RPO\"; outage up to 14 days for a subset; the RTO value is not given in the source.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "drit": [
+            "T2: Restore each data store from backup (point in time): predicted RTO 70 min, RPO 5 min; feasible",
+            "T2: break-even at 2 GB/min restore and 15 min fixed steps: RTO 240 min needs >= 450 GB (4.09 x the modelled 110 GB); RTO 20160 min needs >= 40290 GB (366.27 x the modelled 110 GB)"
+          ],
+          "verdict": "70 min, against up to 14 days. DRIT models restore time as data size / throughput plus fixed steps. Its prediction would reach 14 days only with about 366 times the modelled data; the documented cause (no way to select and restore many sites with their inter-connected products, no automatable runbooks) is not a term in DRIT's model.",
+          "assumption_note": "The 70 min depends on the assumed sizes (110 GB in total) and DRIT's default 2 GB/min restore rate and step times; the break-even analysis shows how far they would have to move."
+        },
+        {
+          "question": "What data loss (RPO) would DRIT have predicted, against the documented outcome?",
+          "postmortem": "No customer lost more than five minutes of data; \"we missed our RTO but met our RPO\".",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "drit": [
+            "T2: Restore each data store from backup (point in time): predicted RTO 70 min, RPO 5 min; feasible"
+          ],
+          "verdict": "5 min, matching the documented outcome; this agrees by construction, because the recovery points are modelled 5 min old from that same statement.",
+          "assumption_note": "The 5 min recovery-point age is derived from the outcome, so this row is a consistency check, not a prediction."
+        }
+      ],
+      "gaps": [
+        {
+          "theme": "change_safety",
+          "factor": "The deletion script was given site IDs instead of app IDs, and the deletion API accepted both without a warning.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "coverage": "none",
+          "coverage_detail": "Out of DRIT's scope: DRIT does not validate operational scripts or API calls.",
+          "needed_check": "change.preflight: destructive bulk operations show their blast radius (which tenants and stores) and need confirmation."
+        },
+        {
+          "theme": "change_safety",
+          "factor": "The script was tested in staging, where those IDs did not exist.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "coverage": "none",
+          "coverage_detail": "Not modelled.",
+          "needed_check": "None proposed inside DRIT; test-data representativeness belongs to the change process."
+        },
+        {
+          "theme": "logical_data_loss",
+          "factor": "Internal monitoring did not detect an issue because the sites were deleted via a standard workflow; the first signal was a customer ticket.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "coverage": "none",
+          "coverage_detail": "DRIT reads infrastructure state. Its backup manifests carry row counts and content hashes, but only for backups, not for the live data.",
+          "needed_check": "data.logical_integrity: tenant / row counts of the live data against the last backup manifest; alert on large unexpected drops."
+        },
+        {
+          "theme": "restore_at_scale",
+          "factor": "No ability to select a large set of customer sites and restore all of their inter-connected products from backups; capabilities covered single-service events or single-site deletions.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "coverage": "partial",
+          "coverage_detail": "DRIT restores all data components of one application in one plan, in dependency order, and restore-tests each backup on its own; it has no tenant granularity and no test that restores several stores together and checks them against each other.",
+          "needed_check": "backup.group_restore_test: restore a selected set of tenants across every store they span, then run the end-to-end transaction; time it against the RTO."
+        },
+        {
+          "theme": "runbooks",
+          "factor": "No runbooks that could be quickly automated at this scale.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "coverage": "none",
+          "coverage_detail": "DRIT's own recovery plan is automated, but it only covers whole-application failover / restore.",
+          "needed_check": "runbook.coverage: each recovery scenario in the DR scope (including bulk tenant restore) has a tested, automated runbook."
+        },
+        {
+          "theme": "communication",
+          "factor": "Some customer contact information was deleted too.",
+          "source": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage",
+          "coverage": "none",
+          "coverage_detail": "Not modelled.",
+          "needed_check": "incident.communication_path: the data needed to contact affected customers is not stored with (and lost with) the data being recovered."
+        }
+      ],
+      "assumptions": [
+        {
+          "what": "primary.provider",
+          "assumption": "DRIT's schema only accepts aws or azure; the excerpt does not name the provider. Placeholder with no effect on any check."
+        },
+        {
+          "what": "primary.region",
+          "assumption": "label for the serving availability zone."
+        },
+        {
+          "what": "primary.account_reference",
+          "assumption": "placeholder label."
+        },
+        {
+          "what": "recovery.provider",
+          "assumption": "placeholder, as primary.provider."
+        },
+        {
+          "what": "recovery.region",
+          "assumption": "label for the replica's availability zone."
+        },
+        {
+          "what": "recovery.account_reference",
+          "assumption": "placeholder label."
+        },
+        {
+          "what": "policy.max_rto_min",
+          "assumption": "the excerpt says the RTO was missed but does not give its value. 240 min is the generic target used for all three case studies; any target below the documented outage (up to 14 days) was missed."
+        },
+        {
+          "what": "policy.max_rpo_min",
+          "assumption": "the excerpt says the RPO was met but does not give its value. 60 min is the generic target used for all three case studies; it is consistent with 'no customer lost more than five minutes of data'."
+        },
+        {
+          "what": "policy.budget",
+          "assumption": "set very high so that DRIT's illustrative cost model never decides feasibility."
+        },
+        {
+          "what": "policy.max_risk",
+          "assumption": "DRIT's default risk limit (60)."
+        },
+        {
+          "what": "policy.currency",
+          "assumption": "DRIT default; the cost model is illustrative."
+        },
+        {
+          "what": "components.product",
+          "assumption": "the product services of a site are modelled as one compute component."
+        },
+        {
+          "what": "components.product.type",
+          "assumption": "compute."
+        },
+        {
+          "what": "components.product.recovery_vcpu",
+          "assumption": "placeholder size; keeps the total within the default 16 vCPU recovery quota."
+        },
+        {
+          "what": "components.apps.type",
+          "assumption": "compute."
+        },
+        {
+          "what": "components.apps.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.identity.type",
+          "assumption": "DRIT's identity type; whether identity data was deleted is not stated, so it stays healthy in every time point."
+        },
+        {
+          "what": "components.identity.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.metadata.type",
+          "assumption": "database."
+        },
+        {
+          "what": "components.metadata.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.metadata.data_size_gb",
+          "assumption": "not in the source; 10 GB chosen before running. The predicted RTO scales with it (see the break-even analysis)."
+        },
+        {
+          "what": "components.product_db",
+          "assumption": "the product databases are modelled as one data store."
+        },
+        {
+          "what": "components.product_db.type",
+          "assumption": "database."
+        },
+        {
+          "what": "components.product_db.recovery_vcpu",
+          "assumption": "placeholder size."
+        },
+        {
+          "what": "components.product_db.data_size_gb",
+          "assumption": "not in the source; 100 GB chosen before running. The predicted RTO scales with it (see the break-even analysis)."
+        },
+        {
+          "what": "dependencies.product->metadata",
+          "assumption": "a site cannot work without its metadata; the source lists the data stores a site spans but not their criticality."
+        },
+        {
+          "what": "dependencies.product->identity",
+          "assumption": "users cannot sign in without identity; criticality not stated in the source."
+        },
+        {
+          "what": "dependencies.product->product_db",
+          "assumption": "the products cannot work without their databases; criticality not stated in the source."
+        },
+        {
+          "what": "dependencies.product->apps",
+          "assumption": "apps extend the products; modelled as optional. Criticality not stated in the source."
+        },
+        {
+          "what": "strategies.full_standby",
+          "assumption": "step durations are DRIT defaults."
+        },
+        {
+          "what": "strategies.backup_restore",
+          "assumption": "step durations and the 2 GB/min restore rate are DRIT defaults."
+        },
+        {
+          "what": "strategies.backup_restore.params.backup_interval_min",
+          "assumption": "point-in-time restore is modelled as a recovery point every 5 min, consistent with 'no customer lost more than five minutes of data'; used by DRIT's cost model only."
+        },
+        {
+          "what": "time point T0",
+          "assumption": "all components healthy with DRIT's default replica lag (1 min)."
+        },
+        {
+          "what": "time point T1",
+          "assumption": "DRIT's inputs are infrastructure attributes of the same kind as that monitoring (status, reachability, replication, backups); a deletion through the standard workflow leaves them unchanged, so the state DRIT sees is the T0 state."
+        },
+        {
+          "what": "time point T2, change 1 (scenario)",
+          "assumption": "DRIT's existing 'database_failure' scenario on the primary side encodes that the modelled sites' data is gone."
+        },
+        {
+          "what": "time point T2, change 2 (scenario)",
+          "assumption": "as above."
+        },
+        {
+          "what": "time point T2, change 3 (set_attributes)",
+          "assumption": "the excerpt does not say what happened to the cross-zone replicas. A deletion through a standard workflow is assumed to be replicated, so failing over would not bring the sites back; recovery in the source was from backups."
+        },
+        {
+          "what": "time point T2, change 4 (set_attributes)",
+          "assumption": "as above."
+        }
+      ]
+    }
+  ],
+  "consolidated_gaps": [
+    {
+      "theme": "alert_delivery",
+      "cases": [
+        "gitlab_2017"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "alerting.delivery: the last alert or test alert was delivered (heartbeat), otherwise warn."
+      ]
+    },
+    {
+      "theme": "backup_job_health",
+      "cases": [
+        "gitlab_2017"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "backup.job_health: last backup-job exit status and backup-tool / database version compatibility.",
+        "backup.coverage: each data component has at least N independent recovery mechanisms, including point-in-time recovery (WAL archiving) where the RPO needs it."
+      ]
+    },
+    {
+      "theme": "change_safety",
+      "cases": [
+        "gitlab_2017",
+        "facebook_2021",
+        "atlassian_2022"
+      ],
+      "coverage": "none",
+      "needed_checks": [
+        "None proposed inside DRIT; a destructive-command guard belongs to the operations tooling.",
+        "change.preflight: evaluate a planned network change against the dependency graph (what-if impact) before it runs.",
+        "change.preflight: destructive bulk operations show their blast radius (which tenants and stores) and need confirmation.",
+        "None proposed inside DRIT; test-data representativeness belongs to the change process."
+      ]
+    },
+    {
+      "theme": "communication",
+      "cases": [
+        "atlassian_2022"
+      ],
+      "coverage": "none",
+      "needed_checks": [
+        "incident.communication_path: the data needed to contact affected customers is not stored with (and lost with) the data being recovered."
+      ]
+    },
+    {
+      "theme": "drill_coverage",
+      "cases": [
+        "facebook_2021"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "drill.coverage: every scenario that removes a critical shared component was drilled within a set period."
+      ]
+    },
+    {
+      "theme": "logical_data_loss",
+      "cases": [
+        "atlassian_2022"
+      ],
+      "coverage": "none",
+      "needed_checks": [
+        "data.logical_integrity: tenant / row counts of the live data against the last backup manifest; alert on large unexpected drops."
+      ]
+    },
+    {
+      "theme": "recovery_access_path",
+      "cases": [
+        "facebook_2021"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "access.out_of_band: the recovery access path is independent of the production network and DNS, and is tested.",
+        "recovery.tooling_dependencies: tools needed to recover must not depend on the components they are used to repair.",
+        "access.break_glass: an emergency physical / system access procedure exists and is drilled."
+      ]
+    },
+    {
+      "theme": "replication_internals",
+      "cases": [
+        "gitlab_2017"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "data.wal_retention and configuration.db_limits: retained WAL covers the replica's lag; replication and connection settings within reviewed limits."
+      ]
+    },
+    {
+      "theme": "restart_load",
+      "cases": [
+        "facebook_2021"
+      ],
+      "coverage": "none",
+      "needed_checks": [
+        "capacity.restart_surge: a staged restart plan keeps load within capacity."
+      ]
+    },
+    {
+      "theme": "restore_at_scale",
+      "cases": [
+        "gitlab_2017",
+        "atlassian_2022"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "backup.restore_throughput: measured restore time from the recovery point's actual location, compared with the RTO.",
+        "backup.group_restore_test: restore a selected set of tenants across every store they span, then run the end-to-end transaction; time it against the RTO."
+      ]
+    },
+    {
+      "theme": "runbooks",
+      "cases": [
+        "gitlab_2017",
+        "atlassian_2022"
+      ],
+      "coverage": "none",
+      "needed_checks": [
+        "runbook.coverage: every recovery and repair step (including replica re-seed) has a tested, automated runbook.",
+        "runbook.coverage: each recovery scenario in the DR scope (including bulk tenant restore) has a tested, automated runbook."
+      ]
+    },
+    {
+      "theme": "shared_fate",
+      "cases": [
+        "facebook_2021"
+      ],
+      "coverage": "partial",
+      "needed_checks": [
+        "network.independence: the recovery site must not share a critical component (network, DNS, identity) with the primary.",
+        "network.fail_closed_scope: health-based withdrawals must not be able to remove all entry points at once."
+      ]
+    }
+  ],
+  "drit_defaults": {
+    "recovery_environment": {
+      "network_up": true,
+      "latency_ms": 40,
+      "available_vcpu": 16,
+      "credential_valid": true,
+      "required_permissions": [
+        "compute.start",
+        "network.configure",
+        "storage.read",
+        "database.promote",
+        "dns.write"
+      ],
+      "granted_permissions": [
+        "compute.start",
+        "network.configure",
+        "storage.read",
+        "database.promote",
+        "dns.write"
+      ],
+      "serving_traffic": false,
+      "credential_expires_at": "registration time + 90 days"
+    },
+    "recovery_resources": {
+      "compute": {
+        "status": "healthy",
+        "reachable": true,
+        "can_start": true
+      },
+      "database": {
+        "status": "healthy",
+        "reachable": true,
+        "can_start": true,
+        "schema_version": "v1",
+        "credential_valid": true,
+        "replication_status": "healthy",
+        "replication_lag_min": 1.0
+      },
+      "identity": {
+        "status": "healthy",
+        "reachable": true,
+        "can_start": true,
+        "credential_valid": true
+      }
+    },
+    "entry_point_recovery_resources": {
+      "dns_configured": true
+    },
+    "strategies": {
+      "full_standby": {
+        "standby_fraction": 1.0,
+        "uses_replication": true,
+        "promote_min": 1.0,
+        "verify_min": 1.0,
+        "cutover_min": 1.0,
+        "base_risk": 10
+      },
+      "warm_standby": {
+        "standby_fraction": 0.25,
+        "uses_replication": true,
+        "scale_min": 8.0,
+        "promote_min": 1.0,
+        "verify_min": 1.5,
+        "cutover_min": 1.5,
+        "base_risk": 20
+      },
+      "backup_restore": {
+        "standby_fraction": 0.0,
+        "uses_replication": false,
+        "provision_min": 10.0,
+        "restore_gb_per_min": 2.0,
+        "verify_min": 3.0,
+        "cutover_min": 2.0,
+        "base_risk": 35,
+        "backup_interval_min": 60.0
+      }
+    },
+    "pricing": {
+      "label": "Illustrative pricing inputs for algorithm demonstration. Not actual AWS or Azure prices.",
+      "currency": "INR",
+      "period": "month",
+      "period_hours": 720,
+      "vcpu_hour": 0.15,
+      "storage_gb_month": 0.5,
+      "transfer_gb": 1.0,
+      "monthly_change_ratio": 0.5,
+      "backup_retention_copies": 3,
+      "drills_per_period": 1,
+      "recovery_drill_hours": 2,
+      "backup_operation": 0.02
+    },
+    "restore_test": "the latest backup of each data component is restored into an in-memory SQLite database and checked against its manifest (row count, content hash, control total) plus test transactions"
+  },
+  "expectation_mismatches": [],
+  "input_sha256": "e4c8d3bfb985627b2072881a74c934fdf711d6a3251654fb310bc5ad03b57a6f",
+  "manifest": {
+    "results_sha256": "a139d20f7c540fb31c474824b12c546a462395fc18d60d1adef3b0a6943b7e49",
+    "input_sha256": "e4c8d3bfb985627b2072881a74c934fdf711d6a3251654fb310bc5ad03b57a6f",
+    "definitions": {
+      "gitlab_2017.json": "5c437f48847dedc5faa64d57998f0f98542ad5f94809d580cd1ae250552a81a1",
+      "facebook_2021.json": "3a8b49402dd1d1079e768e10deafcb9a539ce0f375fe201f8d47c5fe97eba5b9",
+      "atlassian_2022.json": "80278ddf06702b8db4a027d7d2ec361f9d5ca57eeef5cf98511395c9206e9993"
+    },
+    "method": "private in-memory SQLite database per application (registry.register_application + services.load_state), full validation per time point; hash excludes this manifest"
+  }
+}
