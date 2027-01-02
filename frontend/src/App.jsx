@@ -3,7 +3,7 @@ import {
   Activity, Boxes, ExternalLink, FlaskConical, LayoutDashboard, LogOut, PlusCircle, RefreshCw, Server, ShieldCheck,
   UserCircle, Users,
 } from "lucide-react";
-import { api, can, getSession, setSession } from "./api.js";
+import { api, can, DEMO, getSession, loadDemo, setSession } from "./api.js";
 import { Badge, Err, Toggle, UIProvider, useAsync, useUI } from "./ui.jsx";
 import AppDetail from "./AppDetail.jsx";
 import Overview from "./pages/Overview.jsx";
@@ -89,6 +89,17 @@ function SystemPill({ tick }) {
   );
 }
 
+function DemoNote() {
+  const { data } = useAsync(() => loadDemo(), []);
+  const when = data?.recorded_at ? new Date(data.recorded_at).toISOString().slice(0, 10) : "…";
+  return (
+    <div className="sim-note">
+      <Badge kind="warn">RECORDED DEMO</Badge> Read-only replay of a local run recorded {when}. AWS and Azure are simulated.{" "}
+      <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/RUN_GUIDE.md" target="_blank" rel="noreferrer">Run it yourself</a>
+    </div>
+  );
+}
+
 function Shell({ session, onLogout }) {
   const route = useHashRoute();
   const { auto, setAuto, tick, refresh } = useUI();
@@ -120,18 +131,24 @@ function Shell({ session, onLogout }) {
         </nav>
         <div className="nav-section">Tools</div>
         <nav>
-          <a className="nav-link" href="/docs" target="_blank" rel="noreferrer"><FlaskConical size={18} /> <span>API docs</span> <ExternalLink size={12} /></a>
+          {DEMO
+            ? <a className="nav-link" href="https://github.com/Shrutisadgir021/DRIT" target="_blank" rel="noreferrer"><FlaskConical size={18} /> <span>Source on GitHub</span> <ExternalLink size={12} /></a>
+            : <a className="nav-link" href="/docs" target="_blank" rel="noreferrer"><FlaskConical size={18} /> <span>API docs</span> <ExternalLink size={12} /></a>}
           {links.data?.grafana && <a className="nav-link" href={links.data.grafana} target="_blank" rel="noreferrer"><Activity size={18} /> <span>Grafana</span> <ExternalLink size={12} /></a>}
           {links.data?.prometheus && <a className="nav-link" href={links.data.prometheus} target="_blank" rel="noreferrer"><Activity size={18} /> <span>Prometheus</span> <ExternalLink size={12} /></a>}
         </nav>
         <div className="sidebar-foot">
           <div className="me"><UserCircle size={30} /><div><b>{session.username}</b><div className="small">{session.role}</div></div></div>
-          <button className="nav-link as-btn" onClick={onLogout}><LogOut size={18} /> <span>Sign out</span></button>
+          {DEMO
+            ? <a className="nav-link" href="../"><LogOut size={18} /> <span>Back to website</span></a>
+            : <button className="nav-link as-btn" onClick={onLogout}><LogOut size={18} /> <span>Sign out</span></button>}
         </div>
       </aside>
       <div className="main-col">
         <header className="topbar">
-          <div className="sim-note"><Badge kind="warn">SIMULATION</Badge> AWS and Azure are simulated locally. Results are predictions, not real cloud measurements.</div>
+          {DEMO
+            ? <DemoNote />
+            : <div className="sim-note"><Badge kind="warn">SIMULATION</Badge> AWS and Azure are simulated locally. Results are predictions, not real cloud measurements.</div>}
           <span className="spacer" />
           <SystemPill tick={tick} />
           <Toggle checked={auto} onChange={setAuto} label="Auto-refresh" />

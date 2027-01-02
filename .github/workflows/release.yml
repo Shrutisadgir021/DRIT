@@ -1,0 +1,27 @@
+name: Release
+
+# Pushing a v* tag creates a GitHub release with generated notes.
+# If the release already exists (for example v3.2.0, created by hand), the job succeeds without changing it.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}   # gh needs the repository when there is no checkout
+    steps:
+      - name: Create the release unless it exists
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; nothing to do."
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" --title "DR-Intelligence $GITHUB_REF_NAME" --generate-notes --verify-tag

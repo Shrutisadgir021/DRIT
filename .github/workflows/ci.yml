@@ -51,6 +51,13 @@ jobs:
         run: |
           python -m pip install --no-deps -r backend/requirements.lock
           python -m pip check
+      # The isolation test checks that scratch roles cannot read the main database's tables,
+      # so the main database needs the application schema, as it has on a running stack.
+      - name: Create the application schema in the main database
+        working-directory: backend
+        run: >-
+          python -c "from sqlalchemy import create_engine; from dri import models; from dri.db import Base;
+          Base.metadata.create_all(create_engine('postgresql+psycopg://dri:dri-ci-only@localhost:5432/dri'))"
       - name: pytest (restore tests in PostgreSQL scratch databases)
         working-directory: backend
         env:

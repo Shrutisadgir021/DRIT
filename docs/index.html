@@ -66,13 +66,16 @@
         <li><a href="#scenarios">Scenarios</a></li>
         <li><a href="#screens">Screenshots</a></li>
         <li><a href="#start">Get started</a></li>
+        <li><a href="demo/">Live demo</a></li>
+        <li><a href="#research">Related work</a></li>
         <li><a href="https://github.com/Shrutisadgir021/DRIT">GitHub</a></li>
       </ul>
     </nav>
     <div class="hero">
       <h1>Know your system can recover before the disaster.</h1>
       <p>DR-Intelligence checks real recovery readiness: it maps service dependencies, runs readiness checks, simulates 13 failure scenarios, scores recovery strategies, and proves backups by restoring them.</p>
-      <a class="btn gold" href="https://github.com/Shrutisadgir021/DRIT">View on GitHub</a>
+      <a class="btn gold" href="demo/">Open the live demo</a>
+      <a class="btn ghost" href="https://github.com/Shrutisadgir021/DRIT">View on GitHub</a>
       <a class="btn ghost" href="https://github.com/Shrutisadgir021/DRIT/releases">Releases</a>
       <a class="btn ghost" href="https://github.com/Shrutisadgir021/DRIT/blob/main/RUN_GUIDE.md">Run guide</a>
       <p style="margin-top:22px"><img src="images/dri-hero.svg" alt="DR-Intelligence animated overview"></p>
@@ -168,6 +171,11 @@
 <section id="start">
   <div class="wrap">
     <h2>Get started</h2>
+    <div class="grid g3" style="margin:6px 0 18px">
+      <div class="card"><h3><a href="demo/">Recorded demo</a></h3><p>The real dashboard in your browser, read-only. It replays API responses recorded from a local run, so no server is involved and actions that change state are disabled.</p></div>
+      <div class="card"><h3><a href="https://codespaces.new/Shrutisadgir021/DRIT">GitHub Codespaces</a></h3><p>The full Docker stack in a cloud dev environment, started automatically. Uses your free monthly Codespaces hours.</p></div>
+      <div class="card"><h3>Your own PC</h3><p>The full stack with Docker Desktop, as below.</p></div>
+    </div>
     <p class="lead">You need Docker Desktop (or Docker Engine with Compose). Everything runs locally; no cloud account is required.</p>
 <pre>git clone https://github.com/Shrutisadgir021/DRIT.git
 cd DRIT
@@ -180,6 +188,21 @@ docker compose up -d --build
       <div class="card"><h3><a href="https://github.com/Shrutisadgir021/DRIT#readme">README</a></h3><p>Full project overview, API reference and research results.</p></div>
       <div class="card"><h3><a href="https://github.com/Shrutisadgir021/DRIT/blob/main/DEVELOPER_GUIDE.md">Developer guide</a></h3><p>Project layout, tests, and how to add a check or scenario.</p></div>
       <div class="card"><h3><a href="https://github.com/Shrutisadgir021/DRIT/blob/main/ROADMAP.md">Roadmap</a></h3><p>What has shipped and what is planned next.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="research">
+  <div class="wrap">
+    <h2>Related published work</h2>
+    <p class="lead">DR-Intelligence has not been published as a paper yet. It builds on these published works; the full list of 20 verified references, with how each relates and BibTeX, is in <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/docs/RELATED_WORK.md">RELATED_WORK.md</a>.</p>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h3>DR cost trade-offs</h3><p>Wood et al., <a href="https://www.usenix.org/conference/hotcloud-10/disaster-recovery-cloud-service-economic-benefits-deployment-challenges">Disaster Recovery as a Cloud Service</a>, HotCloud 2010. Keeton et al., <a href="https://www.usenix.org/legacy/events/fast04/tech/keeton.html">Designing for Disasters</a>, FAST 2004.</p></div>
+      <div class="card"><h3>Outages and DR testing</h3><p>Gunawi et al., <a href="https://doi.org/10.1145/2987550.2987583">Why Does the Cloud Stop Computing?</a>, SoCC 2016. Krishnan, <a href="https://doi.org/10.1145/2367376.2371516">Weathering the Unexpected</a>, ACM Queue 2012.</p></div>
+      <div class="card"><h3>Chaos engineering</h3><p>Basiri et al., <a href="https://doi.org/10.1109/MS.2016.60">Chaos Engineering</a>, IEEE Software 2016. Heorhiadi et al., <a href="https://doi.org/10.1109/ICDCS.2016.11">Gremlin</a>, ICDCS 2016.</p></div>
+      <div class="card"><h3>Digital twins</h3><p>Grieves and Vickers, <a href="https://doi.org/10.1007/978-3-319-38756-7_4">Digital Twin</a>, Springer 2017. Tao et al., <a href="https://doi.org/10.1109/TII.2018.2873186">Digital Twin in Industry</a>, IEEE TII 2019.</p></div>
+      <div class="card"><h3>Fencing and consensus</h3><p>Burrows, <a href="https://www.usenix.org/conference/osdi-06/chubby-lock-service-loosely-coupled-distributed-systems">The Chubby Lock Service</a>, OSDI 2006. Ongaro and Ousterhout, <a href="https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro">Raft</a>, USENIX ATC 2014.</p></div>
+      <div class="card"><h3>Uncertainty and evidence</h3><p>Angelopoulos and Bates, <a href="https://doi.org/10.1561/2200000101">Conformal Prediction</a>, FnT ML 2023. Schneier and Kelsey, <a href="https://doi.org/10.1145/317087.317089">Secure audit logs</a>, ACM TISSEC 1999.</p></div>
     </div>
   </div>
 </section>

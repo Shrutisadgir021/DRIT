@@ -19,6 +19,8 @@
   <a href="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="#verification-record"><img src="https://img.shields.io/badge/tests-159%20passed-2E8B57" alt="159 tests passed"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/"><img src="https://img.shields.io/badge/website-project%20page-C9A227" alt="Website"></a>
+  <a href="https://shrutisadgir021.github.io/DRIT/demo/"><img src="https://img.shields.io/badge/live%20demo-recorded%2C%20read--only-2E8B57" alt="Live demo (recorded, read-only)"></a>
+  <a href="https://codespaces.new/Shrutisadgir021/DRIT"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="20"></a>
   <img src="https://img.shields.io/badge/runs%20on-Docker%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-0B1F3A" alt="Runs on Docker, Windows, Linux and macOS">
   <a href="experiments/results.md"><img src="https://img.shields.io/badge/research-H1%E2%80%93H5%20reproducible-C9A227" alt="Research H1 to H5, reproducible"></a>
   <img src="https://img.shields.io/badge/cost-free%20%C2%B7%20no%20cloud%20account-0B1F3A" alt="Free, no cloud account needed">
@@ -26,7 +28,7 @@
 
 <p align="center">
   📄 <b>Specification:</b> <a href="DR-Intelligence_PRD_v3.md">DR-Intelligence PRD v3</a> · <a href="DR_Intelligence_Innovation_Proposal.pdf">Innovation proposal (PDF)</a> · <a href="docs/IMPROVEMENT_PLAN.md">v3.2 improvement plan</a> · <a href="experiments/results.md">Experiment results</a><br>
-  📘 <b>Guides:</b> <a href="RUN_GUIDE.md">Run guide</a> · <a href="DEVELOPER_GUIDE.md">Developer guide</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://shrutisadgir021.github.io/DRIT/">Project website</a>
+  📘 <b>Guides:</b> <a href="RUN_GUIDE.md">Run guide</a> · <a href="DEVELOPER_GUIDE.md">Developer guide</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://shrutisadgir021.github.io/DRIT/">Project website</a> · <a href="https://shrutisadgir021.github.io/DRIT/demo/">Live demo</a> · <a href="examples/README.md">Examples</a> · <a href="docs/RELATED_WORK.md">Related work (20 papers)</a>
 </p>
 
 <p align="center">
@@ -269,6 +271,13 @@ The effects are **modelled by the orchestrator and the twin, not injected at the
 ## 4. Get started
 
 <p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 159 tests, experiments with --check" width="100%"></p>
+
+### Try it without installing
+
+| Option | Open it | What you get |
+|---|---|---|
+| **Recorded demo** | [shrutisadgir021.github.io/DRIT/demo](https://shrutisadgir021.github.io/DRIT/demo/) | The real dashboard, read-only, replaying API responses recorded from a local run ([tools/record_demo.py](tools/record_demo.py)). Nothing runs on a server, so buttons that change state are disabled. |
+| **GitHub Codespaces** | [Open in Codespaces](https://codespaces.new/Shrutisadgir021/DRIT) | The full Docker stack in your browser, started by [.devcontainer](.devcontainer/README.md). Uses the free monthly Codespaces hours of whoever opens it. |
 
 ### Two ways to run it
 
@@ -696,8 +705,14 @@ RUN_GUIDE.md · DEVELOPER_GUIDE.md · ROADMAP.md   install and troubleshooting, 
 CHANGELOG.md · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md · LICENSE · NOTICE · CITATION.cff
 Makefile                        make test · make experiments · make figures · make check
 .github/workflows/ci.yml        CI: tests on SQLite and PostgreSQL 16, experiments and figures --check, Docker build
+.github/workflows/docker.yml    builds the image and publishes it to ghcr.io/shrutisadgir021/drit
+.github/workflows/release.yml   creates a GitHub release for every v* tag
 .github/ISSUE_TEMPLATE/         bug report, feature or check proposal, failure scenario proposal
+.devcontainer/ · .vscode/       GitHub Codespaces setup, editor settings
+install.sh · install.bat        check Docker, start the stack, wait until healthy
+examples/                       quickstart.py, run_scenario.py, curl.sh (stdlib only)
 tools/make_figures.py           regenerates every SVG in docs/images/ (--check for CI); modules in tools/figures/
+tools/record_demo.py            records the read-only snapshot used by the online demo
 DR-Intelligence_PRD_v3.md       product specification (supersedes the v1 .md and v2 .pdf)
 DR_Intelligence_Innovation_Proposal.pdf · DR_Intelligence_Revised_PRD_v2.pdf
 Dockerfile · docker-compose.yml the image (dashboard build + Python) and the 7-service stack
@@ -733,6 +748,8 @@ deploy/                         Prometheus config, Grafana datasource and dashbo
 docs/IMPROVEMENT_PLAN.md        v3.2 plan and decisions
 docs/images/                    the SVG figures (header/, sections/, scenarios/) and dashboard screenshots/
 docs/index.html                 the project website (GitHub Pages)
+docs/demo/                      the recorded online demo (built by npm run build:demo)
+docs/RELATED_WORK.md · references.bib   20 verified related publications with BibTeX
 ```
 
 ## Important limitations
@@ -753,6 +770,8 @@ DR-Intelligence is designed and built by **Shruti Sadgir**.
 🌐 [github.com/Shrutisadgir021](https://github.com/Shrutisadgir021) · Repository: [Shrutisadgir021/DRIT](https://github.com/Shrutisadgir021/DRIT) · Questions and proposals: [GitHub issues](https://github.com/Shrutisadgir021/DRIT/issues)
 
 ### Citation
+
+DR-Intelligence has not been published as a paper yet. The published work it builds on (DR cost trade-offs, DR design optimisation, chaos engineering, digital twins, fencing, conformal prediction, tamper-evident logs) is listed in [docs/RELATED_WORK.md](docs/RELATED_WORK.md), with BibTeX in [docs/references.bib](docs/references.bib).
 
 If you use DR-Intelligence in your work, please cite the software ([CITATION.cff](CITATION.cff) gives GitHub's "Cite this repository" button):
 

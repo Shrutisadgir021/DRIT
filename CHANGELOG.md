@@ -2,6 +2,18 @@
 
 All notable changes to DR-Intelligence. Dates are release dates of each version in this repository.
 
+## Unreleased: repository and demo
+
+**Added**
+- Recorded online demo at https://shrutisadgir021.github.io/DRIT/demo/: the real dashboard built with `npm run build:demo`, read-only, replaying GET responses recorded by `tools/record_demo.py` (viewer account). Normal builds are unchanged.
+- GitHub Codespaces setup (`.devcontainer/`), `install.sh` / `install.bat`, `examples/` (quickstart, scenario run, curl), `.vscode/` settings, `.pre-commit-config.yaml`.
+- Workflows: `docker.yml` (image to ghcr.io), `release.yml` (release per `v*` tag); branch ruleset in `.github/rulesets/`.
+- `docs/RELATED_WORK.md` and `docs/references.bib`: 20 verified related publications.
+
+**Fixed**
+- CI PostgreSQL job: create the application schema in the main database before the isolation test, as on a running stack.
+- Dependabot limited to minor and patch updates.
+
 ## v3.2 (2026-12-30): reconciliation, state machine, sensitivity, fault injection, explainability
 
 **Added**

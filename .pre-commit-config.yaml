@@ -1,0 +1,13 @@
+# Safe checks only: nothing here rewrites files.
+#   pip install pre-commit && pre-commit install      # run on every commit
+#   pre-commit run --all-files                        # run once on the whole repository
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=2000"]
