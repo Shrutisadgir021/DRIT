@@ -6,7 +6,7 @@ reportlab>=4.0
 prometheus-client>=0.20
 pydantic>=2.6
 # PostgreSQL driver + background jobs (used by the Docker stack; optional for local SQLite mode)
-psycopg[binary]>=3.1
+psycopg[binary]>=3.3.11
 celery>=5.3
 redis>=5.0
 # test
