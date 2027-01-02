@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as the README or the API documentation says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. For security problems use Security → Report a vulnerability instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. docker compose up -d --build
+        2. Open Banking API → Failover / failback
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How are you running it?
+      options:
+        - Docker stack (PostgreSQL, Redis, Celery)
+        - Local (python -m dri, SQLite)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v3.2.0 or a commit hash
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or API response
+      description: Output of `docker compose logs api worker`, or the JSON returned by the API.
+      render: text

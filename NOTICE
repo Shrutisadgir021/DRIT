@@ -1,0 +1,13 @@
+DR-Intelligence
+Copyright 2026 Shruti Sadgir
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It is built on open-source components that keep their own licences, including
+FastAPI, Pydantic, SQLAlchemy, psycopg, NetworkX, ReportLab, Celery, Redis,
+PostgreSQL, React, Vite, @xyflow/react, lucide-react, Prometheus and Grafana.
+Exact Python versions are pinned in backend/requirements.lock and JavaScript
+versions in frontend/package-lock.json.
+
+All cloud environments, prices and recovery times in this project are simulated.
+No AWS or Azure account, service or price list is used.

@@ -1,0 +1,40 @@
+name: Failure scenario proposal
+description: Propose a new failure scenario for the simulator and the digital twin.
+labels: ["scenario"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Scenario name
+      placeholder: e.g. Certificate expiry on the recovery load balancer
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: What fails, and where
+      description: Which component or environment, on the primary or the recovery side, and how it shows up.
+    validations:
+      required: true
+  - type: textarea
+    id: detection
+    attributes:
+      label: Which check should catch it
+      description: An existing check ID (for example network.dns or security.secret) or a new one.
+    validations:
+      required: true
+  - type: dropdown
+    id: decision
+    attributes:
+      label: Expected decision
+      options:
+        - RECOVERY_APPROVABLE
+        - RECOVERY_BLOCKED
+        - NO_FEASIBLE_STRATEGY
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Real-world evidence
+      description: An incident report, postmortem or runbook step that shows this failure happens (links are fine).

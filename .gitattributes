@@ -1,0 +1,11 @@
+# normalise line endings in the repository; check out with the platform's native endings
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
+*.yml text eol=lf
+*.png binary
+*.pdf binary
+frontend/dist/** -diff linguist-generated
+experiments/*.json linguist-generated
+tools/figures/data/*.json linguist-generated

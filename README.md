@@ -14,20 +14,23 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-0B1F3A" alt="License: Apache 2.0"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v3.2.0-C9A227" alt="Version 3.2.0"></a>
+  <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="https://img.shields.io/github/v/release/Shrutisadgir021/DRIT?label=version&color=C9A227" alt="Version"></a>
   <img src="https://img.shields.io/badge/python-3.12-0B1F3A" alt="Python 3.12">
+  <a href="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="#verification-record"><img src="https://img.shields.io/badge/tests-159%20passed-2E8B57" alt="159 tests passed"></a>
+  <a href="https://shrutisadgir021.github.io/DRIT/"><img src="https://img.shields.io/badge/website-project%20page-C9A227" alt="Website"></a>
   <img src="https://img.shields.io/badge/runs%20on-Docker%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-0B1F3A" alt="Runs on Docker, Windows, Linux and macOS">
   <a href="experiments/results.md"><img src="https://img.shields.io/badge/research-H1%E2%80%93H5%20reproducible-C9A227" alt="Research H1 to H5, reproducible"></a>
   <img src="https://img.shields.io/badge/cost-free%20%C2%B7%20no%20cloud%20account-0B1F3A" alt="Free, no cloud account needed">
 </p>
 
 <p align="center">
-  📄 <b>Specification:</b> <a href="DR-Intelligence_PRD_v3.md">DR-Intelligence PRD v3</a> · <a href="DR_Intelligence_Innovation_Proposal.pdf">Innovation proposal (PDF)</a> · <a href="docs/IMPROVEMENT_PLAN.md">v3.2 improvement plan</a> · <a href="experiments/results.md">Experiment results</a>
+  📄 <b>Specification:</b> <a href="DR-Intelligence_PRD_v3.md">DR-Intelligence PRD v3</a> · <a href="DR_Intelligence_Innovation_Proposal.pdf">Innovation proposal (PDF)</a> · <a href="docs/IMPROVEMENT_PLAN.md">v3.2 improvement plan</a> · <a href="experiments/results.md">Experiment results</a><br>
+  📘 <b>Guides:</b> <a href="RUN_GUIDE.md">Run guide</a> · <a href="DEVELOPER_GUIDE.md">Developer guide</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://shrutisadgir021.github.io/DRIT/">Project website</a>
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
+  <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
   &nbsp;
   <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 159 of 159 tests pass on PostgreSQL 16" width="300"></a>
 </p>
@@ -345,6 +348,33 @@ Reset all data with `Remove-Item -Recurse -Force .\data` in `backend`. Rebuild t
 
 <p align="center"><img src="docs/images/sections/11-dashboard.svg" alt="Fifteen dashboard pages, from Overview to Users" width="100%"></p>
 
+### Screenshots
+
+Real screenshots of the running v3.2.0 stack (Docker, PostgreSQL 16), taken with headless Edge.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/screenshots/01-overview.png" alt="Overview: every application's readiness and decision, recent activity from the evidence log" width="100%"><br><sub><b>Overview</b>: readiness, decision and strategy of every application</sub></td>
+<td width="50%"><img src="docs/images/screenshots/02-readiness.png" alt="Readiness: score 97.5, category breakdown, blockers and recommended actions, validation checks" width="100%"><br><sub><b>Readiness</b>: score by category, blockers, what to do, every check</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/screenshots/03-dependencies.png" alt="Dependencies: live graph of Frontend, Backend API, Authentication Service, Accounts Database and Payment API" width="100%"><br><sub><b>Dependencies</b>: live graph with recovery stages and health per cloud</sub></td>
+<td><img src="docs/images/screenshots/04-strategies.png" alt="Strategies: full standby rejected for budget, backup restoration rejected for RTO and RPO, warm standby selected" width="100%"><br><sub><b>Strategies</b>: constraint table, rejection reasons and the decision record</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/screenshots/05-simulations.png" alt="Failure simulation page" width="100%"><br><sub><b>Failure simulation</b>: 13 scenarios with parameters and replay</sub></td>
+<td><img src="docs/images/screenshots/06-digital-twin.png" alt="Digital twin page" width="100%"><br><sub><b>Digital twin</b>: predict, rehearse, compare, calibrate</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/screenshots/07-backups.png" alt="Backups page with restore tests" width="100%"><br><sub><b>Backups</b>: SHA-256 verification and restore tests</sub></td>
+<td><img src="docs/images/screenshots/08-recovery.png" alt="Failover and failback: fencing epochs, controlled recovery, transaction ledger" width="100%"><br><sub><b>Failover / failback</b>: fencing, runtime faults, ledger and reconciliation</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/screenshots/09-evidence.png" alt="Evidence and reports page" width="100%"><br><sub><b>Evidence & reports</b>: history, PDF/JSON reports, chain verification</sub></td>
+<td><img src="docs/images/screenshots/10-research.png" alt="Research page with H1 to H5" width="100%"><br><sub><b>Research</b>: H1–H5 on an isolated copy, manifest and CSVs</sub></td>
+</tr>
+</table>
+
 | Where | What |
 |---|---|
 | **Overview** | Every application's readiness, decision and strategy; recent activity; validate all now |
@@ -383,6 +413,41 @@ Reset all data with `Remove-Item -Recurse -Force .\data` in `backend`. Rebuild t
 | Silent backup corruption (checksum still matches) | `silent_backup_corruption` | caught only by the restore test (H5) | — |
 
 <p align="center"><img src="docs/images/sections/10-scenarios.svg" alt="12 PRD scenarios by decision: 4 approvable, 5 blocked, 3 no feasible strategy; infra-only monitoring would miss 6" width="100%"></p>
+
+### One animated flow per scenario
+
+Each figure is drawn from that scenario's real simulation result: what was injected, which components went down on
+each cloud, how many of the 31 checks passed, the decision and why.
+
+<p align="center"><img src="docs/images/scenarios/04-network_interruption.svg" alt="Scenario 4, network interruption: every recovery-side component unreachable, 5 failed checks, RECOVERY_BLOCKED" width="100%"></p>
+
+<details>
+<summary><b>All 13 scenario flows</b> (click to expand)</summary>
+
+| # | Scenario | Figure |
+|---|---|---|
+| 1 | AWS region / service outage | [01-aws_region_outage.svg](docs/images/scenarios/01-aws_region_outage.svg) |
+| 2 | Primary application service failure | [02-primary_service_failure.svg](docs/images/scenarios/02-primary_service_failure.svg) |
+| 3 | Database failure | [03-database_failure.svg](docs/images/scenarios/03-database_failure.svg) |
+| 4 | Network interruption | [04-network_interruption.svg](docs/images/scenarios/04-network_interruption.svg) |
+| 5 | High network latency | [05-high_latency.svg](docs/images/scenarios/05-high_latency.svg) |
+| 6 | Invalid or expired credentials | [06-invalid_credentials.svg](docs/images/scenarios/06-invalid_credentials.svg) |
+| 7 | Missing DNS configuration | [07-missing_dns.svg](docs/images/scenarios/07-missing_dns.svg) |
+| 8 | Replication delay | [08-replication_delay.svg](docs/images/scenarios/08-replication_delay.svg) |
+| 9 | Recovery-cloud capacity shortage | [09-capacity_shortage.svg](docs/images/scenarios/09-capacity_shortage.svg) |
+| 10 | Authentication dependency outage | [10-auth_outage.svg](docs/images/scenarios/10-auth_outage.svg) |
+| 11 | Backup corruption / untrusted recovery point | [11-backup_corruption.svg](docs/images/scenarios/11-backup_corruption.svg) |
+| 12 | Missing recovery configuration | [12-missing_configuration.svg](docs/images/scenarios/12-missing_configuration.svg) |
+| 13 | Silent backup corruption | [13-silent_backup_corruption.svg](docs/images/scenarios/13-silent_backup_corruption.svg) |
+
+<p align="center"><img src="docs/images/scenarios/01-aws_region_outage.svg" alt="Scenario 1, AWS region outage" width="100%"></p>
+<p align="center"><img src="docs/images/scenarios/06-invalid_credentials.svg" alt="Scenario 6, invalid credentials" width="100%"></p>
+<p align="center"><img src="docs/images/scenarios/07-missing_dns.svg" alt="Scenario 7, missing DNS" width="100%"></p>
+<p align="center"><img src="docs/images/scenarios/08-replication_delay.svg" alt="Scenario 8, replication delay" width="100%"></p>
+<p align="center"><img src="docs/images/scenarios/10-auth_outage.svg" alt="Scenario 10, authentication outage" width="100%"></p>
+<p align="center"><img src="docs/images/scenarios/13-silent_backup_corruption.svg" alt="Scenario 13, silent backup corruption" width="100%"></p>
+
+</details>
 
 ## 7. Recovery, step by step
 
@@ -451,9 +516,13 @@ The digital twin answers one question before a disaster: *will this plan meet th
 
 <p align="center"><img src="docs/images/sections/19-validation-pipeline.svg" alt="Validation pipeline: collect, graph, check, score, decide" width="100%"></p>
 
+### The dependency graph
+
+<p align="center"><img src="docs/images/dependency-graph.svg" alt="Dependency graph of the Banking API: Frontend depends on Backend API, which depends on Accounts Database, Authentication Service (critical) and Payment API (optional); recovery stages auth, database, payment, then api, then frontend" width="100%"></p>
+
 ### The checks
 
-A full validation runs **31 checks**: the 17 check types below, applied to each component they concern. Each result is `pass`, `warn` or `fail`, with evidence and what to do.
+A full validation runs **31 checks**: the 18 check types below, applied to each component they concern. Each result is `pass`, `warn` or `fail`, with evidence and what to do.
 
 | Check ID | Category | What it verifies |
 |---|---|---|
@@ -474,6 +543,7 @@ A full validation runs **31 checks**: the 17 check types below, applied to each 
 | `security.secret` | security | Recovery secrets are valid and not rotated away |
 | `security.permissions` | security | The recovery role has the permissions recovery needs |
 | `security.service_principal` | security | The recovery service principal is active |
+| `application.e2e` | application | A synthetic test transaction succeeds end to end in the recovery environment |
 
 The readiness score is a weighted average by category; any blocker gives `RECOVERY_BLOCKED`, whatever the score.
 
@@ -569,7 +639,13 @@ print(twin["comparison"]["outcome"], twin["prediction"]["p_success"])
 git clone https://github.com/Shrutisadgir021/DRIT.git && cd DRIT\backend
 python -m pip install -r requirements.txt
 python -m pytest -q                                   # 159 tests: 151 on SQLite, 8 more on PostgreSQL
+cd .. && make check                                   # tests + experiments --check + figures --check
 ```
+
+The full tracks are in [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md). **CI** (`.github/workflows/ci.yml`) runs on every
+push: the tests on SQLite and on PostgreSQL 16 (failing if any scratch database or role is left), the experiments and
+the figures `--check`, and a Docker build. Every figure in this README is generated by `python tools/make_figures.py`
+from the project's own data, and CI fails if a figure is out of date.
 
 Run the suite against PostgreSQL inside the stack:
 
@@ -598,7 +674,7 @@ These checks show the software behaves as described. The research numbers remain
 
 <p align="center"><img src="docs/images/sections/24-roadmap.svg" alt="Roadmap: v3.0, v3.1, v3.2 priorities, v3.2.0 current; next external anchoring; planned real cloud adapters and OS-level fault injection" width="100%"></p>
 
-DR-Intelligence 3.2.0 is released: every planned priority has shipped with tests, documentation, figures and a verification run. The next items come from the documented limitations and are proposals, not commitments.
+DR-Intelligence 3.2.0 is [released](https://github.com/Shrutisadgir021/DRIT/releases/latest): every planned priority has shipped with tests, documentation, figures and a verification run. The next items come from the documented limitations and are proposals, not commitments; [ROADMAP.md](ROADMAP.md) describes each one and when it counts as done.
 
 | Version | Theme | Status |
 |---|---|---|
@@ -616,7 +692,12 @@ DR-Intelligence 3.2.0 is released: every planned priority has shipped with tests
 
 ```
 README.md                       this file
-CHANGELOG.md · CONTRIBUTING.md · LICENSE · CITATION.cff
+RUN_GUIDE.md · DEVELOPER_GUIDE.md · ROADMAP.md   install and troubleshooting, the three developer tracks, what is next
+CHANGELOG.md · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md · LICENSE · NOTICE · CITATION.cff
+Makefile                        make test · make experiments · make figures · make check
+.github/workflows/ci.yml        CI: tests on SQLite and PostgreSQL 16, experiments and figures --check, Docker build
+.github/ISSUE_TEMPLATE/         bug report, feature or check proposal, failure scenario proposal
+tools/make_figures.py           regenerates every SVG in docs/images/ (--check for CI); modules in tools/figures/
 DR-Intelligence_PRD_v3.md       product specification (supersedes the v1 .md and v2 .pdf)
 DR_Intelligence_Innovation_Proposal.pdf · DR_Intelligence_Revised_PRD_v2.pdf
 Dockerfile · docker-compose.yml the image (dashboard build + Python) and the 7-service stack
@@ -629,7 +710,7 @@ backend/dri/models.py · db.py · schemas.py · security.py · config.py · seed
 backend/dri/tasks.py · metrics.py · reports.py   Celery jobs, Prometheus metrics, PDF/JSON reports
 backend/dri/engine/state.py     application state of both clouds
 backend/dri/engine/graph.py     dependency graph, recovery stages, critical path
-backend/dri/engine/checks.py    the 17 check types (31 checks per full run)
+backend/dri/engine/checks.py    the 18 check types (31 checks per full run)
 backend/dri/engine/readiness.py weighted readiness score and decision
 backend/dri/engine/optimizer.py constrained strategy selection and the decision record
 backend/dri/engine/paramopt.py  parametric search over standby size and backup interval
@@ -650,7 +731,8 @@ scripts/ui_smoke.py             clicks through every dashboard page (Playwright)
 experiments/                    results.md, results.json, CSVs, manifest.json, reproducibility_check.json
 deploy/                         Prometheus config, Grafana datasource and dashboard
 docs/IMPROVEMENT_PLAN.md        v3.2 plan and decisions
-docs/images/                    the SVG figures in this README
+docs/images/                    the SVG figures (header/, sections/, scenarios/) and dashboard screenshots/
+docs/index.html                 the project website (GitHub Pages)
 ```
 
 ## Important limitations

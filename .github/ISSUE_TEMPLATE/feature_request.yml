@@ -1,0 +1,34 @@
+name: Feature or check proposal
+description: Propose a new check, strategy, integration or dashboard feature.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which recovery failure or question does this address today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What it does, where it lives (engine, API, dashboard) and what it outputs.
+    validations:
+      required: true
+  - type: textarea
+    id: measure
+    attributes:
+      label: How it will be tested and measured
+      description: The tests that will assert its values, and whether its numbers are simulated or measured.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Project rules
+      options:
+        - label: It needs no paid service and no API key.
+          required: true
+        - label: It never reverses an irreversible recovery step automatically and never allows two writers at once.
+          required: true
