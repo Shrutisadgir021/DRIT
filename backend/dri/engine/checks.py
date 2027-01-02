@@ -136,6 +136,55 @@ class BackupVerifier:
         return self._restores[key]
 
 
+EXTERNAL_BACKUP_ATTR = "external_backup"
+
+
+def external_backup(c: Comp) -> dict | None:
+    """Backup of `c` taken and verified OUTSIDE DRIT, reported as the primary-side resource attribute `external_backup`
+    (for example a real pg_dump that tools/live_collector.py checked with pg_restore --list and a real restore test).
+    DRIT cannot read or restore such a file itself, so the reporter states the result. None (the default) means the
+    component uses DRIT's own backups."""
+    v = c.primary.get(EXTERNAL_BACKUP_ATTR)
+    return v if isinstance(v, dict) else None
+
+
+def external_backup_state(ext: dict) -> dict:
+    try:
+        created = _parse_dt(ext.get("created_at"))
+    except (TypeError, ValueError):
+        created = None
+    try:
+        size = int(ext.get("size_bytes") or 0)
+    except (TypeError, ValueError):
+        size = 0
+    exists = bool(ext.get("file")) and created is not None
+    problems = []
+    if exists:
+        if size <= 0:
+            problems.append("backup file is empty")
+        if ext.get("archive_valid") is not True:
+            problems.append("file is not a readable backup archive" + (f" ({ext['archive_detail']})" if ext.get("archive_detail") else ""))
+        if ext.get("checksum_matches") is False:
+            problems.append("SHA-256 does not match the checksum recorded when the backup was written")
+    restore = str(ext.get("restore_test") or "not_run")
+    integrity = exists and not problems
+    return {"exists": exists, "created_at": created, "size_bytes": size, "integrity_ok": integrity, "problems": problems,
+            "restore_test": restore, "usable": integrity and restore == "pass"}
+
+
+def external_recovery_point(ext: dict) -> datetime | None:
+    """Recovery point of an external backup that passed integrity and its restore test, else None."""
+    st = external_backup_state(ext)
+    return st["created_at"] if st["usable"] else None
+
+
+def has_usable_recovery_point(state: AppState, c: Comp, bv: "BackupVerifier") -> bool:
+    ext = external_backup(c)
+    if ext is not None:
+        return external_recovery_point(ext) is not None
+    return bv.latest_valid(state, c.id) is not None
+
+
 def strategy_types(state: AppState) -> list[str]:
     return [s.type for s in state.strategies] or list(STRATEGY_TYPES)
 
@@ -158,6 +207,10 @@ def _backup_checks(state: AppState, comps: list[Comp], bv: BackupVerifier):
     rpo = float(state.policy["max_rpo_min"])
     for c in comps:
         if not c.is_data:
+            continue
+        ext = external_backup(c)
+        if ext is not None:
+            yield from _external_backup_checks(state, c, ext, rpo)
             continue
         backups = state.backups_for(c.id)
         cid = f"backup.integrity:{c.key}"
@@ -219,6 +272,54 @@ def _backup_checks(state: AppState, comps: list[Comp], bv: BackupVerifier):
                               f"Latest backup is {age:.1f} min old; restoring it would exceed the {rpo:g} min RPO.",
                               c.id, c.name, ["backup_restore"],
                               "Increase backup frequency or rely on a replication-based strategy.", ev)
+
+
+def _external_backup_checks(state: AppState, c: Comp, ext: dict, rpo: float):
+    """Same three checks (integrity, restore test, freshness) for a backup verified outside DRIT."""
+    st = external_backup_state(ext)
+    scope = ["backup_restore"]
+    ev = {"source": "external", **{k: ext.get(k) for k in ("file", "created_at", "size_bytes", "sha256", "archive_valid",
+                                                           "archive_detail", "checksum_matches", "restore_test",
+                                                           "restore_detail", "reported_by")}}
+    cid = f"backup.integrity:{c.key}"
+    if not st["exists"]:
+        yield CheckResult(cid, "backup", "Backup integrity", "fail", True,
+                          f"No recovery point exists for {c.name} (the external backup report names no backup file).",
+                          c.id, c.name, scope, f"Check the backup job of {c.name}.", ev)
+        return
+    name = ext.get("file")
+    if not st["integrity_ok"]:
+        yield CheckResult(cid, "backup", "Backup integrity", "fail", True,
+                          f"Latest external backup {name} of {c.name} is untrusted: {'; '.join(st['problems'])}.",
+                          c.id, c.name, scope, f"Re-run the backup of {c.name} and verify it.", ev)
+        return
+    yield CheckResult(cid, "backup", "Backup integrity", "pass", True,
+                      f"Latest external backup {name} is a readable archive and its SHA-256 matches the recorded value.",
+                      c.id, c.name, scope, None, ev)
+    rid = f"backup.restore_test:{c.key}"
+    detail = ext.get("restore_detail") or "no detail reported"
+    if st["restore_test"] == "pass":
+        yield CheckResult(rid, "backup", "Backup restore test", "pass", True,
+                          f"External backup {name} of {c.name} passed a restore test: {detail}.", c.id, c.name, scope, None, ev)
+    elif st["restore_test"] == "fail":
+        yield CheckResult(rid, "backup", "Backup restore test", "fail", True,
+                          f"External backup {name} of {c.name} is a valid archive but failed the restore test: {detail}.",
+                          c.id, c.name, scope, f"The archive is readable but does not restore usable data. Check what the "
+                          f"backup job of {c.name} dumps and take a new backup.", ev)
+    else:
+        yield CheckResult(rid, "backup", "Backup restore test", "warn", True,
+                          f"External backup {name} of {c.name} has not been restore-tested.", c.id, c.name, scope,
+                          f"Run a restore test of the latest backup of {c.name}.", ev)
+    age = (state.now - st["created_at"]).total_seconds() / 60.0
+    fid = f"backup.freshness:{c.key}"
+    fev = {"source": "external", "file": name, "age_min": round(age, 2), "max_rpo_min": rpo}
+    if age <= rpo:
+        yield CheckResult(fid, "backup", "Backup freshness", "pass", False,
+                          f"Latest backup is {age:.1f} min old (RPO {rpo:g} min).", c.id, c.name, scope, None, fev)
+    else:
+        yield CheckResult(fid, "backup", "Backup freshness", "warn", False,
+                          f"Latest backup is {age:.1f} min old; restoring it would exceed the {rpo:g} min RPO.",
+                          c.id, c.name, scope, "Increase backup frequency or rely on a replication-based strategy.", fev)
 
 
 def _data_checks(state: AppState, comps: list[Comp]):

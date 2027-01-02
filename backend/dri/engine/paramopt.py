@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 
-from .checks import BackupVerifier, CheckResult, run_checks
+from .checks import BackupVerifier, CheckResult, has_usable_recovery_point, run_checks
 from .cost import estimate
 from .optimizer import DEFAULT_STRATEGIES, FAIL_RISK, WARN_RISK, plan_steps, predict_rpo
 from .state import AppState, Strategy
@@ -101,7 +101,7 @@ def evaluate_candidate(state: AppState, family: str, params: dict, results: list
         rpo = predict_rpo(state, s, bv)
         observed = rpo
     else:
-        has_valid = all(bv.latest_valid(state, c.id) for c in state.components.values() if c.is_data)
+        has_valid = all(has_usable_recovery_point(state, c, bv) for c in state.components.values() if c.is_data)
         rpo = float(params.get("backup_interval_min", 60.0)) if has_valid else math.inf
         observed = predict_rpo(state, s, bv)
     cost = estimate(state, s)

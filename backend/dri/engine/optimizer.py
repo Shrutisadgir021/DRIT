@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 
-from .checks import BackupVerifier, CheckResult
+from .checks import BackupVerifier, CheckResult, external_backup, external_recovery_point
 from .cost import estimate
 from .state import AppState, Strategy
 
@@ -78,6 +78,13 @@ def predict_rpo(state: AppState, s: Strategy, bv: BackupVerifier | None = None) 
                 return math.inf
             worst = max(worst, float(c.recovery.get("replication_lag_min", 0.0)))
         else:
+            ext = external_backup(c)
+            if ext is not None:  # backup verified outside DRIT (see checks.external_backup)
+                rp = external_recovery_point(ext)
+                if rp is None:
+                    return math.inf
+                worst = max(worst, (state.now - rp).total_seconds() / 60.0)
+                continue
             b = bv.latest_valid(state, c.id)
             if b is None:
                 return math.inf

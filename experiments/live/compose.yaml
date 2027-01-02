@@ -1,0 +1,297 @@
+# DRIT live application (experiments/live): a REAL open-source application (Gitea) split over two local "sites".
+# Local containers on one Docker host, not a cloud. See README.md.
+#
+#   start:   docker compose -f experiments/live/compose.yaml up -d
+#            docker compose -f experiments/live/compose.yaml --profile failover create gitea-recovery
+#   stop:    docker compose -f experiments/live/compose.yaml --profile failover --profile collector down
+#   delete:  docker compose -f experiments/live/compose.yaml --profile failover --profile collector down -v
+#
+# Everything is named drit-live-* (project, containers, volumes, network). No bind mounts except in the optional
+# `collector` service, so the harness can run this file from inside its runner container. Scripts are inline configs.
+# Passwords below are local-only demo defaults (nothing but the entry point is published, and only on 127.0.0.1);
+# override them with the DRIT_LIVE_* environment variables.
+name: drit-live
+
+x-pg-password: &pg-password ${DRIT_LIVE_PG_PASSWORD:-live-pg-local-only}
+x-gitea-db-password: &gitea-db-password ${DRIT_LIVE_GITEA_DB_PASSWORD:-live-gitea-db-local-only}
+x-repl-password: &repl-password ${DRIT_LIVE_REPL_PASSWORD:-live-repl-local-only}
+
+x-gitea-env: &gitea-env
+  USER_UID: "1000"
+  USER_GID: "1000"
+  GITEA__database__DB_TYPE: postgres
+  GITEA__database__NAME: gitea
+  GITEA__database__USER: gitea
+  GITEA__database__SSL_MODE: disable
+  GITEA__security__INSTALL_LOCK: "true"
+  GITEA__security__SECRET_KEY: ${DRIT_LIVE_GITEA_SECRET_KEY:-live-gitea-secret-key-local-only}
+  GITEA__server__ROOT_URL: http://127.0.0.1:${DRIT_LIVE_PORT:-3080}/
+  GITEA__server__HTTP_PORT: "3000"
+  GITEA__server__DISABLE_SSH: "true"
+  GITEA__server__OFFLINE_MODE: "true"
+  GITEA__mailer__ENABLED: "false"
+  GITEA__service__DISABLE_REGISTRATION: "true"
+  GITEA__indexer__ISSUE_INDEXER_TYPE: db
+  GITEA__repository__DEFAULT_BRANCH: main
+  GITEA__log__LEVEL: Warn
+
+x-gitea-health: &gitea-health
+  test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/api/healthz || exit 1"]
+  interval: 5s
+  timeout: 3s
+  retries: 30
+
+services:
+  # ------------------------------------------------------------------ primary site
+  pg-primary:
+    image: postgres:16
+    container_name: drit-live-pg-primary
+    labels: {drit-live.site: primary, drit-live.role: database-primary}
+    environment:
+      POSTGRES_PASSWORD: *pg-password
+      GITEA_DB_PASSWORD: *gitea-db-password
+      REPL_PASSWORD: *repl-password
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=10", "-c", "wal_keep_size=256MB",
+              "-c", "wal_sender_timeout=10s", "-c", "shared_buffers=64MB"]
+    configs:
+      - source: pg-init
+        target: /docker-entrypoint-initdb.d/10-drit-live.sh
+    volumes: [pg-primary-data:/var/lib/postgresql/data]
+    shm_size: 128m
+    cpus: 1.0
+    networks: {net: {ipv4_address: 172.29.37.10}}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U postgres -d gitea"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    restart: "no"
+
+  gitea:
+    image: gitea/gitea:1.27.3
+    container_name: drit-live-gitea
+    labels: {drit-live.site: primary, drit-live.role: app-primary}
+    environment:
+      <<: *gitea-env
+      GITEA__database__HOST: 172.29.37.10:5432
+      GITEA__database__PASSWD: *gitea-db-password
+    volumes: [gitea-data:/data]
+    cpus: 1.0
+    networks: {net: {ipv4_address: 172.29.37.11}}
+    depends_on: {pg-primary: {condition: service_healthy}}
+    healthcheck: *gitea-health
+    restart: "no"
+
+  backup:
+    # real backup job: pg_dump -Fc of the Gitea database every BACKUP_INTERVAL_MIN minutes, with a SHA-256 written
+    # at dump time. Files: /backups/gitea-<UTC timestamp>.dump (+ .sha256). Keeps the newest 12.
+    image: postgres:16
+    container_name: drit-live-backup
+    labels: {drit-live.site: primary, drit-live.role: backup-job}
+    environment:
+      PGHOST: 172.29.37.10
+      PGUSER: gitea
+      PGPASSWORD: *gitea-db-password
+      BACKUP_DATABASE: ${DRIT_LIVE_BACKUP_DATABASE:-gitea}
+      BACKUP_INTERVAL_MIN: ${DRIT_LIVE_BACKUP_INTERVAL_MIN:-5}
+      BACKUP_KEEP: "12"
+    entrypoint: ["sh", "/drit-live/backup.sh"]
+    configs: [{source: backup-job, target: /drit-live/backup.sh}]
+    volumes: [backups:/backups]
+    cpus: 0.5
+    networks: {net: {ipv4_address: 172.29.37.12}}
+    depends_on: {pg-primary: {condition: service_healthy}}
+    restart: "no"
+
+  # ------------------------------------------------------------------ recovery site
+  pg-replica:
+    # asynchronous streaming replica, created with pg_basebackup -R (same pattern as experiments/real)
+    image: postgres:16
+    container_name: drit-live-pg-replica
+    labels: {drit-live.site: recovery, drit-live.role: database-replica}
+    user: postgres
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      PRIMARY_HOST: 172.29.37.10
+      REPL_PASSWORD: *repl-password
+    entrypoint: ["sh", "/drit-live/replica.sh"]
+    configs: [{source: replica-start, target: /drit-live/replica.sh}]
+    volumes: [pg-replica-data:/var/lib/postgresql/data]
+    shm_size: 128m
+    cpus: 1.0
+    networks: {net: {ipv4_address: 172.29.37.20}}
+    depends_on: {pg-primary: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U postgres -d gitea"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+    restart: "no"
+
+  gitea-recovery:
+    # defined but only created/started on failover (profile). Points at the replica; Gitea needs a writable
+    # database, so it only works after the replica has been promoted.
+    profiles: [failover]
+    image: gitea/gitea:1.27.3
+    container_name: drit-live-gitea-recovery
+    labels: {drit-live.site: recovery, drit-live.role: app-recovery}
+    environment:
+      <<: *gitea-env
+      GITEA__database__HOST: 172.29.37.20:5432
+      # set DRIT_LIVE_RECOVERY_GITEA_DB_PASSWORD="" to reproduce a secret that was never populated on the DR side
+      GITEA__database__PASSWD: ${DRIT_LIVE_RECOVERY_GITEA_DB_PASSWORD-${DRIT_LIVE_GITEA_DB_PASSWORD:-live-gitea-db-local-only}}
+    volumes: [gitea-recovery-data:/data]
+    cpus: 1.0
+    networks: {net: {ipv4_address: 172.29.37.21}}
+    healthcheck: *gitea-health
+    restart: "no"
+
+  restore-check:
+    # isolated scratch PostgreSQL for REAL restore tests of the newest dump (throwaway databases drit_rt_*)
+    image: postgres:16
+    container_name: drit-live-restore-check
+    labels: {drit-live.site: recovery, drit-live.role: restore-sandbox}
+    environment:
+      POSTGRES_PASSWORD: *pg-password
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "fsync=off"]
+    volumes: [backups:/backups:ro, restore-check-data:/var/lib/postgresql/data]
+    shm_size: 64m
+    cpus: 1.0
+    networks: {net: {ipv4_address: 172.29.37.22}}
+    restart: "no"
+
+  repo-sync:
+    # Gitea keeps git repositories on disk (/data/git/repositories), not in PostgreSQL. This job copies them from the
+    # primary Gitea volume to the recovery Gitea volume every SYNC_INTERVAL_S seconds (cp -a; deletions are not
+    # propagated). Separate volumes, but on the same Docker host and disk (shared fate of the host).
+    image: gitea/gitea:1.27.3
+    container_name: drit-live-repo-sync
+    labels: {drit-live.site: recovery, drit-live.role: repo-copy}
+    environment:
+      SYNC_INTERVAL_S: ${DRIT_LIVE_REPO_SYNC_SECONDS:-60}
+    entrypoint: ["sh", "/drit-live/repo-sync.sh"]
+    configs: [{source: repo-sync, target: /drit-live/repo-sync.sh}]
+    volumes: [gitea-data:/src:ro, gitea-recovery-data:/dst]
+    cpus: 0.5
+    networks: {net: {ipv4_address: 172.29.37.23}}
+    restart: "no"
+
+  # ------------------------------------------------------------------ entry point (stands in for DNS / traffic switch)
+  proxy:
+    # Caddy reverse proxy. Its single upstream is switched through the Caddy admin API (172.29.37.30:2019, only on the
+    # drit-live network): PATCH /id/entry_proxy/upstreams [{"dial": "172.29.37.21:3000"}]
+    image: caddy:2-alpine
+    container_name: drit-live-proxy
+    labels: {drit-live.site: global, drit-live.role: entry-point}
+    command: ["caddy", "run", "--config", "/etc/caddy/drit-live.json"]
+    configs: [{source: caddy-config, target: /etc/caddy/drit-live.json}]
+    ports: ["127.0.0.1:${DRIT_LIVE_PORT:-3080}:80"]
+    cpus: 0.5
+    networks: {net: {ipv4_address: 172.29.37.30}}
+    restart: "no"
+
+  # ------------------------------------------------------------------ optional: the collector (tools/live_collector.py)
+  collector:
+    profiles: [collector]
+    image: dri:latest
+    container_name: drit-live-collector
+    user: "0:0"   # the Docker socket and the state volume are root-owned
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../../tools:/tools:ro
+      - collector-state:/state
+    environment:
+      DRIT_URL: ${DRIT_URL:-http://host.docker.internal:8000}
+      DRIT_OPERATOR_USER: ${DRIT_OPERATOR_USER:-operator}
+      DRIT_OPERATOR_PASSWORD: ${DRIT_OPERATOR_PASSWORD:-operator123}
+      DRIT_LIVE_PG_PASSWORD: *pg-password
+      DRIT_LIVE_GITEA_DB_PASSWORD: *gitea-db-password
+    entrypoint: ["python", "-u", "/tools/live_collector.py", "--state-file", "/state/collector.json"]
+    command: ["--once"]
+    networks: {net: {}}
+    restart: "no"
+
+configs:
+  pg-init:
+    content: |
+      #!/bin/sh
+      set -eu
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname postgres <<EOSQL
+      CREATE ROLE gitea LOGIN PASSWORD '$$GITEA_DB_PASSWORD';
+      CREATE DATABASE gitea OWNER gitea ENCODING 'UTF8' TEMPLATE template0;
+      CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD '$$REPL_PASSWORD';
+      EOSQL
+      echo "host replication replicator all scram-sha-256" >> "$$PGDATA/pg_hba.conf"
+  replica-start:
+    content: |
+      set -eu
+      if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+        until pg_isready -q -h "$$PRIMARY_HOST"; do sleep 0.5; done
+        export PGPASSWORD="$$REPL_PASSWORD"
+        pg_basebackup -h "$$PRIMARY_HOST" -U replicator -D "$$PGDATA" -X stream -R -c fast
+        chmod 700 "$$PGDATA"
+      fi
+      exec postgres -D "$$PGDATA" -c hot_standby=on -c wal_receiver_timeout=10s -c shared_buffers=64MB
+  backup-job:
+    content: |
+      set -u
+      trap 'exit 0' TERM INT
+      mkdir -p /backups
+      while :; do
+        ts=$$(date -u +%Y%m%dT%H%M%SZ)
+        f="/backups/gitea-$$ts.dump"
+        if pg_dump -Fc -d "$$BACKUP_DATABASE" -f "$$f.partial" 2>/backups/last-error.txt; then
+          sha256sum "$$f.partial" | cut -d' ' -f1 > "$$f.sha256"
+          mv "$$f.partial" "$$f"
+          echo "$$ts ok db=$$BACKUP_DATABASE bytes=$$(stat -c %s "$$f")" >> /backups/backup.log
+        else
+          rm -f "$$f.partial"
+          echo "$$ts FAILED db=$$BACKUP_DATABASE" >> /backups/backup.log
+        fi
+        ls -1t /backups/gitea-*.dump 2>/dev/null | tail -n +$$((BACKUP_KEEP + 1)) | while read -r old; do
+          rm -f "$$old" "$$old.sha256"
+        done
+        sleep $$((BACKUP_INTERVAL_MIN * 60)) & wait $$!
+      done
+  repo-sync:
+    content: |
+      set -u
+      trap 'exit 0' TERM INT
+      while :; do
+        if [ -d /src/git/repositories ]; then
+          mkdir -p /dst/git/repositories
+          src_n=$$(find /src/git/repositories -mindepth 2 -maxdepth 2 -type d -name '*.git' | wc -l)
+          if cp -a /src/git/repositories/. /dst/git/repositories/; then
+            dst_n=$$(find /dst/git/repositories -mindepth 2 -maxdepth 2 -type d -name '*.git' | wc -l)
+            echo "$$(date -u +%s) $$src_n $$dst_n" > /dst/.drit-live-repo-sync.tmp
+            mv /dst/.drit-live-repo-sync.tmp /dst/.drit-live-repo-sync
+          fi
+        fi
+        sleep "$$SYNC_INTERVAL_S" & wait $$!
+      done
+  caddy-config:
+    content: |
+      {"admin": {"listen": "0.0.0.0:2019"},
+       "apps": {"http": {"servers": {"entry": {
+         "listen": [":80"],
+         "automatic_https": {"disable": true},
+         "routes": [{"handle": [{"@id": "entry_proxy", "handler": "reverse_proxy",
+                                 "transport": {"protocol": "http", "dial_timeout": "2s"},
+                                 "upstreams": [{"dial": "172.29.37.11:3000"}]}]}]}}}}}
+
+volumes:
+  pg-primary-data: {name: drit-live-pg-primary-data}
+  pg-replica-data: {name: drit-live-pg-replica-data}
+  gitea-data: {name: drit-live-gitea-data}
+  gitea-recovery-data: {name: drit-live-gitea-recovery-data}
+  backups: {name: drit-live-backups}
+  restore-check-data: {name: drit-live-restore-check-data}
+  collector-state: {name: drit-live-collector-state}
+
+networks:
+  net:
+    name: drit-live-net
+    ipam:
+      config:
+        - subnet: 172.29.37.0/24
+          ip_range: 172.29.37.128/25

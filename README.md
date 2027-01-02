@@ -17,7 +17,7 @@
   <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="https://img.shields.io/github/v/release/Shrutisadgir021/DRIT?label=version&color=C9A227" alt="Version"></a>
   <img src="https://img.shields.io/badge/python-3.12-0B1F3A" alt="Python 3.12">
   <a href="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-196%20passed-2E8B57" alt="196 tests passed"></a>
+  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-211%20passed-2E8B57" alt="211 tests passed"></a>
   <a href="#12-for-developers"><img src="https://img.shields.io/badge/coverage-91%25-2E8B57" alt="Test coverage 91 percent"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/"><img src="https://img.shields.io/badge/website-project%20page-C9A227" alt="Website"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/demo/"><img src="https://img.shields.io/badge/live%20demo-recorded%2C%20read--only-2E8B57" alt="Live demo (recorded, read-only)"></a>
@@ -35,12 +35,12 @@
 <p align="center">
   <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
   &nbsp;
-  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 196 of 196 tests pass on PostgreSQL 16" width="300"></a>
+  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 211 of 211 tests pass on PostgreSQL 16" width="300"></a>
 </p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 196 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
+<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 211 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
 <td width="50%"><img src="docs/images/header/growth.svg" alt="Growth by release: automated tests grew from 61 in v3.1 to 135 and 159; research features from 4 to 9 and 14" width="100%"></td>
 </tr>
 </table>
@@ -276,7 +276,7 @@ The effects are **modelled by the orchestrator and the twin, not injected at the
 
 ## 4. Get started
 
-<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 196 tests, experiments with --check" width="100%"></p>
+<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 211 tests, experiments with --check" width="100%"></p>
 
 ### Try it without installing
 
@@ -555,6 +555,24 @@ Three real outages are modelled from the companies' own published postmortems an
 
 **Result in one line:** DRIT would have exposed GitLab's recovery gap in advance, but not Facebook's or Atlassian's, and the gaps point to missing check types (backup job health, shared fate, group restore tests, drill coverage, logical integrity), listed with the full comparison in [experiments/case_studies/results.md](experiments/case_studies/results.md).
 
+### A real application on real inputs: Gitea on this PC
+
+[`experiments/live/`](experiments/live/README.md) runs a real open-source application, **Gitea 1.27 with PostgreSQL 16**, split over two local "sites": a primary, a streaming replica with a standby Gitea, a real `pg_dump` backup job, a restore-check sandbox and a switchable entry point (Caddy). [`tools/live_collector.py`](tools/live_collector.py) reads the **real** state from the running containers (health, replication role and lag, backup age, size, SHA-256, `pg_restore --list` and a real restore test, configuration, entry-point target) and pushes it into DRIT as the application "Live: Gitea on this PC (real state)". Backups verified outside DRIT are reported through a new `external_backup` attribute, which the backup checks and the RPO prediction now understand. Local containers on one PC, not a cloud.
+
+| Real situation (injected for real) | Expected (fixed before the run) | DRIT decision | Correct? |
+|---|---|---|---|
+| S0 healthy | approvable, no failing check | approvable, readiness 100 | yes |
+| S1a backup job stopped, newest dump older than the 10-min RPO | warn `backup.freshness` | approvable (standby), freshness warning | yes |
+| S1b backup job dumps the wrong database (valid archive, no Gitea data) | fail `backup.restore_test` | the real restore test fails; backup restore blocked | yes |
+| S2 replication blocked with `tc netem` under real writes (2.1 MB behind after 46 s) | no feasible strategy | no feasible strategy, `data.replication` fails | yes |
+| S3 primary PostgreSQL killed / S4 primary Gitea killed | failover stays approvable | approvable | yes |
+| S5a entry point pointed at a dead target | no check expected (DRIT is not an availability monitor) | approvable | yes, and a known gap |
+| S5b standby Gitea missing its database password | blocked | blocked, `configuration.required` and `application.e2e` fail | yes |
+
+**R4, a real application failover** (5 trials, issues written continuously through the entry point, primary PostgreSQL killed, replica promoted, standby Gitea started, entry point switched): measured median **7.98 s** until the first new issue was accepted again (detection 3.50 s, promotion 0.12 s, Gitea start 3.41 s) and **0** acknowledged issues lost in every trial. DRIT predicted **12 min** and **0 min** for the warm standby it selected: right about data loss, but its default step durations are about 90 times slower than this local failover.
+
+"Correct" above refers to the engine in this repository; the stack image must be rebuilt (`docker compose up -d --build`) to include `external_backup`. Start, stop and delete the live app with the commands in [experiments/live/README.md](experiments/live/README.md).
+
 **Known limit.** On fault types never seen during calibration the twin's decision accuracy is **0.2778** (Brier 0.6794). Hidden faults are by definition invisible to monitoring, so the twin can only express them as uncertainty, not predict them.
 
 ## 9. The validation engine
@@ -683,7 +701,7 @@ print(twin["comparison"]["outcome"], twin["prediction"]["p_success"])
 ```powershell
 git clone https://github.com/Shrutisadgir021/DRIT.git && cd DRIT\backend
 python -m pip install -r requirements.txt
-python -m pytest -q                                   # 196 tests: 188 on SQLite, 8 more on PostgreSQL
+python -m pytest -q                                   # 211 tests: 203 on SQLite, 8 more on PostgreSQL
 cd .. && make check                                   # tests + experiments --check + figures --check
 ```
 
@@ -707,8 +725,8 @@ Run on 2026-12-30 on the Docker stack on Windows 11.
 
 | Check | Result |
 |---|---|
-| pytest against PostgreSQL 16 | 196 passed, 0 failed, 0 skipped |
-| pytest on SQLite | 188 passed, 0 failed, 8 skipped (PostgreSQL-only) |
+| pytest against PostgreSQL 16 | 211 passed, 0 failed, 0 skipped |
+| pytest on SQLite | 203 passed, 0 failed, 8 skipped (PostgreSQL-only) |
 | Test coverage (SQLite run, `coverage run --source=dri`) | 91% of 5,853 statements |
 | Scratch databases and roles left after the tests and the live run | 0 and 0; main `dri` database unchanged (same oid, default ACL) |
 | Live API run | PostgreSQL restore test 5/5 transactions; failover; split-brain failback refused; failback refused until replay; replay of 3 transactions, then failback with identical ledgers; start-up timeout → 3 timed-out attempts → `MANUAL_INTERVENTION` → resume → completed; write to fenced primary rejected (HTTP 409); sensitivity RTO 15→8, RPO 5→2, budget 500→800; evidence chain valid |
@@ -777,7 +795,7 @@ backend/dri/engine/simulator.py · changes.py · pipeline.py   scenarios, change
 backend/dri/engine/research.py  experiments H1–H5, manifest and results hash
 backend/dri/engine/research_ext.py · experiment_apps.py   H6 baselines, H7 extra applications
 backend/dri/alerts.py           webhook alerts (generic, Slack, Discord) when readiness gets worse
-backend/tests/                  196 tests
+backend/tests/                  211 tests
 frontend/src/                   React dashboard (pages/ and tabs/); frontend/dist is the built copy
 scripts/run_experiments.py      research experiments, CSV export, --check
 scripts/stack_check.py          14 end-to-end checks of the Docker stack
@@ -795,6 +813,8 @@ paper/                          JOSS paper draft (paper.md, paper.bib)
 experiments/real/               real PostgreSQL failover, fault and restore measurements (R1–R3)
 experiments/apps/               the two extra applications used by H7
 docker-compose.https.yml        optional HTTPS with Caddy on https://localhost:8443
+experiments/case_studies/       GitLab 2017, Facebook 2021, Atlassian 2022 modelled from public postmortems
+experiments/live/ · tools/live_collector.py   a real Gitea + PostgreSQL app whose real state feeds DRIT
 ```
 
 ## Important limitations
@@ -834,3 +854,4 @@ If you use DR-Intelligence in your work, please cite the software ([CITATION.cff
 ### Licence
 
 Apache License 2.0. See [LICENSE](LICENSE). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Call for contributors](#call-for-contributors).
+   

@@ -96,7 +96,7 @@
       <div class="stat"><b>18</b><span>readiness check types</span></div>
       <div class="stat"><b>13</b><span>failure scenarios</span></div>
       <div class="stat"><b>7</b><span>injectable runtime faults</span></div>
-      <div class="stat"><b>196</b><span>tests passing on PostgreSQL 16</span></div>
+      <div class="stat"><b>211</b><span>tests passing on PostgreSQL 16</span></div>
       <div class="stat"><b>91%</b><span>test coverage</span></div>
       <div class="stat"><b>3.94 s</b><span>measured PostgreSQL failover (median)</span></div>
     </div>
@@ -142,6 +142,8 @@
       <div class="card"><h3>Atlassian, Apr 2022</h3><p>883 sites deleted, up to 14 days to restore. <b>No:</b> DRIT would have approved a restore predicted at 70 min. Missing: group restore tests, logical data integrity. <a href="https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage">Postmortem</a></p></div>
     </div>
     <p class="note" style="margin-top:10px">Full comparison, assumptions and gaps: <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/experiments/case_studies/results.md">case study results</a>.</p>
+    <h3 style="margin-top:26px;color:var(--navy)">A real application on real inputs</h3>
+    <p class="lead">Gitea with a PostgreSQL primary, streaming replica and real backups runs on one PC; a collector feeds its real state into DR-Intelligence. Eight injected situations (stopped or wrong backups, blocked replication, crashed primary, broken configuration) all gave the expected decision. A real failover took a median <b>7.98 s</b> with <b>0</b> writes lost; DR-Intelligence predicted 12 min and 0 min. <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/experiments/live/results.md">Results</a></p>
   </div>
 </section>
 

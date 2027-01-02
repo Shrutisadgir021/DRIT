@@ -1,0 +1,26 @@
+# One-command entry point for the live harness (experiments/live/run_live.py):
+#   docker compose -f experiments/live/runner.compose.yaml run --rm --build runner
+# The runner drives the drit-live application (compose.yaml, project drit-live) through the Docker socket and talks to
+# the running DRIT stack only through its REST API (DRIT_URL). It never touches the DRIT stack's containers or database.
+name: drit-live-runner
+services:
+  runner:
+    build: .
+    image: drit-live-runner:latest
+    network_mode: bridge          # the harness joins drit-live-net itself once the application is up
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/work
+      - ../../tools:/tools:ro     # live_collector.py, register_case_studies.py
+      - ../../backend:/backend:ro # the working-tree DRIT engine, evaluated next to the running stack
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DRIT_URL=${DRIT_URL:-http://host.docker.internal:8000}
+      - DRIT_OPERATOR_USER=${DRIT_OPERATOR_USER:-operator}
+      - DRIT_OPERATOR_PASSWORD=${DRIT_OPERATOR_PASSWORD:-operator123}
+      - DRIT_VIEWER_PASSWORD=${DRIT_VIEWER_PASSWORD:-viewer123}
+      - DRIT_LIVE_HOST_OS=${DRIT_LIVE_HOST_OS:-}
+      - DRIT_LIVE_HOST_CPU=${DRIT_LIVE_HOST_CPU:-}
+      - DRIT_LIVE_HOST_RAM_GB=${DRIT_LIVE_HOST_RAM_GB:-}
+      - DRIT_LIVE_DOCKER_ENGINE=${DRIT_LIVE_DOCKER_ENGINE:-}
+    command: ["python", "-u", "run_live.py"]

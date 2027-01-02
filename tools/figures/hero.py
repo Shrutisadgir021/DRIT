@@ -50,7 +50,7 @@ def hero():
         b += box3d(600 + i * 126, 332, 104, 44, C["blue"], t, s, d=7, ts=12.5, ss=10, op=1 if i < 4 else .55)
     b += TS(600, 410, [("31 checks", NAVY, "800"), (" per validation · 5 restore transactions", INK, None)], 13)
     b += TS(600, 432, [("₹ · RTO · RPO · risk", GOLDD, "800"), (" checked before every plan", INK, None)], 13)
-    b += TS(940, 410, [("196 tests", NAVY, "800"), (" · ", INK, None), ("0", NAVY, "800"), (" scratch DBs left behind", INK, None)], 13)
+    b += TS(940, 410, [("211 tests", NAVY, "800"), (" · ", INK, None), ("0", NAVY, "800"), (" scratch DBs left behind", INK, None)], 13)
     b += T(940, 432, "PostgreSQL · Celery · Prometheus · Grafana", 13, GOLDD, "800")
     b += T(600, 456, "Dashboard · REST API · Celery beat · scripts", 11.5, INK)
     save("dri-hero.svg", svg(W, H, "DR-Intelligence: recovery you can prove, before the disaster happens",

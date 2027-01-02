@@ -11,13 +11,16 @@ All notable changes to DR-Intelligence. Dates are release dates of each version 
 
 - Real-world case studies (`experiments/case_studies/`, `scripts/run_case_studies.py --check`): GitLab.com 2017, Facebook 2021 and Atlassian 2022, modelled from their public postmortems with a source or an "assumption" label on every value. DRIT would have exposed GitLab's recovery gap in advance but not Facebook's or Atlassian's; the gaps are listed as candidate check types. `tools/register_case_studies.py` registers them as separate applications next to Banking API (which is unchanged).
 
+- A real application on real inputs (`experiments/live/`, `tools/live_collector.py`): Gitea 1.27 with a PostgreSQL 16 primary, streaming replica, real `pg_dump` backups and restore tests, fed into DRIT as "Live: Gitea on this PC (real state)". Eight real situations (S0–S5b) gave the expected decision; a real application failover (R4, 5 trials) took a median 7.98 s with 0 acknowledged writes lost, against DRIT's predicted 12 min and 0 min.
+- `external_backup` component attribute: backups verified outside DRIT (file, age, size, SHA-256, archive check, restore test) feed the backup checks and the RPO prediction. Components without it behave exactly as before.
+
 **Added (product)**
 - Webhook alerts (`DRI_ALERT_WEBHOOK_URL`, generic, Slack or Discord format) when a validation's decision gets worse, readiness drops by `DRI_ALERT_MIN_DROP` points or a passing check fails; admin `POST /api/alerts/test`.
 - `GET /api/applications/{id}/drift-since-approval` and a "Drift since last approval" card on the Changes tab.
 - Login rate limiting (5 failures per username and client IP in 5 minutes, then HTTP 429 with `Retry-After`).
 - Warning banner for admins while seeded demo passwords are still in use.
 - Optional HTTPS with Caddy (`docker-compose.https.yml`, https://localhost:8443).
-- Test coverage measured in CI (91% on SQLite). Tests: 196 (188 on SQLite, 8 more on PostgreSQL).
+- Test coverage measured in CI (91% on SQLite). Tests: 211 (203 on SQLite, 8 more on PostgreSQL).
 
 **Added (repository)**
 - Recorded online demo at https://shrutisadgir021.github.io/DRIT/demo/: the real dashboard built with `npm run build:demo`, read-only, replaying GET responses recorded by `tools/record_demo.py` (viewer account). Normal builds are unchanged.
