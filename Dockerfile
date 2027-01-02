@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- stage 2: Python runtime (API, Celery worker, Celery beat) ---------------
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     DRI_DATA_DIR=/data DRI_FRONTEND_DIST=/app/frontend/dist
 WORKDIR /app/backend
