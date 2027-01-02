@@ -11,9 +11,11 @@ and measured numbers labelled, and no paid service.
 | v3.1 | Recovery trust (backup manifests and restore tests), dependency discovery from configuration, parametric strategy search, digital twin (predict, rehearse with hidden faults, calibrate), experiments H2b/H4/H5, *silent backup corruption* scenario | Released |
 | v3.2 priorities | PostgreSQL scratch-database restore tests with a least-privilege role and guaranteed cleanup, one cost/RPO/risk model for all strategies, conformal intervals and Brier score, epoch fencing and split-brain detection, pinned dependencies, reproducibility manifest and `--check` | Released |
 | **v3.2.0** | Transaction-level reconciliation, recovery state machine with checkpoints, timeouts, retries, compensation and manual intervention, sensitivity analysis, seven runtime fault types, decision record | **Current** |
+| unreleased | Real failover, fault and restore measurements (R1–R3), baseline comparison (H6), two more reference applications (H7), webhook alerts, drift since last approval, login rate limiting, default-password warning, optional HTTPS, recorded online demo, Codespaces | Done, not yet tagged |
 | next | External anchoring of the evidence chain | Proposed |
-| planned | Read-only AWS and Azure adapters | Proposed |
-| planned | OS-level fault injection in isolated sandboxes | Proposed |
+| planned | Read-only AWS and Azure adapters | Proposed (needs a cloud account) |
+| planned | Fault injection inside the product's drills (R2 already measures real faults in a separate harness) | Proposed |
+| planned | Measured price inputs from public price lists | Proposed |
 
 Only v3.2.0 is a tagged GitHub release: the repository history starts at v3.2.0, so earlier versions are described
 in the [Changelog](CHANGELOG.md) but not tagged.
@@ -39,15 +41,27 @@ compared with real incidents.
 
 **Done when.** The same 31 checks run against a real account in a free tier, with recorded fixtures for CI.
 
-## Planned: OS-level fault injection in isolated sandboxes
+## Planned: fault injection inside the product's drills
 
-**Problem.** The seven runtime faults are modelled by the orchestrator and the twin, not injected into the network or
-disks.
+**Problem.** The seven runtime faults are modelled by the orchestrator and the twin. The separate harness in
+[experiments/real/](experiments/real/README.md) already injects real latency, packet loss and hangs into a throwaway
+PostgreSQL pair and measures them (R2), but the product's own drills do not use it yet.
 
-**Plan.** Real latency, packet loss and slow disks with `tc`/`netem` inside throwaway containers that are created and
-destroyed per drill, never on the main stack. Each modelled effect is then measured against its real counterpart.
+**Plan.** Let a drill start the same throwaway containers, inject the chosen fault with `tc`/`netem` or
+`docker pause`, and record the measured step time next to the modelled one. Never on the main stack. Slow disk,
+partial database availability, authentication faults and start-up timeouts are not measured yet.
 
 **Done when.** A drill reports both the modelled and the measured step time for each fault type, with cleanup verified.
+
+## Planned: measured price inputs
+
+**Problem.** The cost model uses illustrative prices.
+
+**Plan.** Read published prices (for example the Azure Retail Prices API and the AWS Price List API, both public)
+for the instance, storage and transfer types each strategy uses, record the date, and keep the current values as a
+labelled fallback. Choosing the instance types that represent each strategy is a design decision to document.
+
+**Done when.** The optimizer's cost breakdown cites a dated price source for every line.
 
 ## Also welcome
 

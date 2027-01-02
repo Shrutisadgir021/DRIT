@@ -22,6 +22,12 @@ x-dri-env: &dri-env
   DRI_RESTORE_ENGINE: ${DRI_RESTORE_ENGINE:-auto}
   DRI_GRAFANA_URL: http://127.0.0.1:3000/d/dri-overview
   DRI_PROMETHEUS_URL: http://127.0.0.1:9090
+  # optional webhook alerts (off while the URL is empty) and the login rate limit; see RUN_GUIDE.md section 10
+  DRI_ALERT_WEBHOOK_URL: ${DRI_ALERT_WEBHOOK_URL:-}
+  DRI_ALERT_FORMAT: ${DRI_ALERT_FORMAT:-generic}
+  DRI_ALERT_MIN_DROP: ${DRI_ALERT_MIN_DROP:-5}
+  DRI_LOGIN_MAX_FAILURES: ${DRI_LOGIN_MAX_FAILURES:-5}
+  DRI_LOGIN_WINDOW_S: ${DRI_LOGIN_WINDOW_S:-300}
 
 services:
   postgres:

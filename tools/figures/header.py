@@ -31,15 +31,15 @@ def cards():
     b = ('<rect x="1" y="1" width="298" height="82" rx="10" fill="#F8FFFA" stroke="#2E8B57" stroke-width="1.6"/>'
          '<circle cx="42" cy="42" r="25" fill="#E3F4EA" stroke="#2E8B57" stroke-width="1.6"/>'
          '<path d="M30 43 L39 52 L55 34" fill="none" stroke="#2E8B57" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
-         + T(82, 34, "VERIFIED ON POSTGRESQL 16", 10.5, "#3C6E52", "700", ls="1.6") + T(82, 58, "159 / 159 tests pass", 18, NAVY, "800"))
-    save("header/card-verified.svg", svg(300, 84, "Verified: 159 of 159 tests pass on PostgreSQL 16", "verified card", b, bg=False))
+         + T(82, 34, "VERIFIED ON POSTGRESQL 16", 10.5, "#3C6E52", "700", ls="1.6") + T(82, 58, "192 / 192 tests pass", 18, NAVY, "800"))
+    save("header/card-verified.svg", svg(300, 84, "Verified: 192 of 192 tests pass on PostgreSQL 16", "verified card", b, bg=False))
 
 
 def terminal():
     L = [("$ ", "docker compose up -d", None),
          (None, "✓ 7 services up: postgres redis api worker beat prometheus grafana", "#7BD88F"),
          ("$ ", "pytest -q                 # against PostgreSQL 16", None),
-         (None, "✓ 159 passed · 0 failed · 0 scratch databases left behind", "#7BD88F"),
+         (None, "✓ 192 passed · 0 failed · 0 scratch databases left behind", "#7BD88F"),
          ("$ ", "dri restore-test backup #10", None),
          (None, "✓ 500 rows → dri_rt_1798609026_… · hash + control total match", "#7BD88F"),
          (None, "    5/5 test transactions passed · scratch DB and role dropped", "#9FB0C8"),

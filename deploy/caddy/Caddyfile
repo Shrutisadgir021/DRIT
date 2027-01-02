@@ -1,0 +1,15 @@
+# Optional HTTPS front for the dashboard and API (docker-compose.https.yml).
+# `tls internal` uses Caddy's own local certificate authority: no public DNS, no Let's Encrypt, no internet needed.
+# Browsers warn until you trust Caddy's root certificate (see RUN_GUIDE.md, "Optional: HTTPS").
+{
+	# the container cannot install its root certificate into your OS trust store; do that by hand if you want
+	skip_install_trust
+	# only serve the HTTPS site below (no HTTP->HTTPS redirect listener on port 80)
+	auto_https disable_redirects
+}
+
+https://localhost:8443, https://127.0.0.1:8443 {
+	tls internal
+	encode gzip
+	reverse_proxy api:8000
+}

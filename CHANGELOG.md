@@ -4,7 +4,20 @@ All notable changes to DR-Intelligence. Dates are release dates of each version 
 
 ## Unreleased: repository and demo
 
-**Added**
+**Added (measurements and research)**
+- `experiments/real/`: the first real measurements. R1: PostgreSQL 16 primary + streaming replica failover, 10 crash trials (median RTO_db 3.94 s, 0 acknowledged commits lost). R2: the same under `tc netem` latency and loss and a `docker pause` hang (100 ms both directions: median 30 commits lost). R3: restores of 112 MiB and 995 MiB (median 11.0 s for 995 MiB). Measured values are compared with the model's assumptions.
+- H6: the optimizer against four fixed policies over 5,292 policy and scenario cases (0 constraint violations). H7: two more reference applications (e-commerce, SaaS analytics) used only by the experiments; 25 of 25 runs met the expected outcome. Separate `h6_h7_results_sha256`; H1–H5 results and `results_sha256` unchanged.
+- `docs/THREATS_TO_VALIDITY.md`, a JOSS paper draft in `paper/`, a blog post draft in `docs/blog/`, a new figure `sections/27-real-failover.svg` and a demo tour GIF.
+
+**Added (product)**
+- Webhook alerts (`DRI_ALERT_WEBHOOK_URL`, generic, Slack or Discord format) when a validation's decision gets worse, readiness drops by `DRI_ALERT_MIN_DROP` points or a passing check fails; admin `POST /api/alerts/test`.
+- `GET /api/applications/{id}/drift-since-approval` and a "Drift since last approval" card on the Changes tab.
+- Login rate limiting (5 failures per username and client IP in 5 minutes, then HTTP 429 with `Retry-After`).
+- Warning banner for admins while seeded demo passwords are still in use.
+- Optional HTTPS with Caddy (`docker-compose.https.yml`, https://localhost:8443).
+- Test coverage measured in CI (91% on SQLite). Tests: 192 (184 on SQLite, 8 more on PostgreSQL).
+
+**Added (repository)**
 - Recorded online demo at https://shrutisadgir021.github.io/DRIT/demo/: the real dashboard built with `npm run build:demo`, read-only, replaying GET responses recorded by `tools/record_demo.py` (viewer account). Normal builds are unchanged.
 - GitHub Codespaces setup (`.devcontainer/`), `install.sh` / `install.bat`, `examples/` (quickstart, scenario run, curl), `.vscode/` settings, `.pre-commit-config.yaml`.
 - Workflows: `docker.yml` (image to ghcr.io), `release.yml` (release per `v*` tag); branch ruleset in `.github/rulesets/`.

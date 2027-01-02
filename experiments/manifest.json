@@ -1,7 +1,7 @@
 {
   "code": {
-    "sha256": "d7cbe9a2f1f831b28a7e31080b52e58b8320d6f65cefe20e9b06ffc7b58cc020",
-    "files": 37,
+    "sha256": "5e7b398123771c3d9b200c04bd30edfcdce862e9c0a39dc968f9881356cb156c",
+    "files": 40,
     "scope": "backend/dri/**/*.py"
   },
   "environment": {
@@ -20,11 +20,11 @@
     "database": {
       "dialect": "sqlite",
       "version": "3.46.1",
-      "restore_engine": "PostgreSQL scratch database on postgres:5432"
+      "restore_engine": "SQLite in-memory database (fallback: no PostgreSQL server configured (local SQLite mode))"
     }
   },
   "status": "verified by automated tests (see tests/test_research_repro.py) and `run_experiments.py --check`",
-  "reference_time": "2026-12-30T05:37:24.230219Z",
+  "reference_time": "2027-01-02T10:24:27.379567Z",
   "input_sha256": "60f25e774058cd686b57c954c2ecd5a3169fbcde550c65fc5c7aa7a3bad98a15",
   "seeds": {
     "h4_seed_blocks": [
@@ -71,5 +71,77 @@
     "*_ms",
     "reference_time"
   ],
-  "note": "re-running with the same code, inputs, seeds and reference time must reproduce results_sha256"
+  "note": "re-running with the same code, inputs, seeds and reference time must reproduce results_sha256",
+  "h6_h7_results_sha256": "ca040679ea9989ecbe23ee4549d7e4b0431d325cba9bc2ddeac054f78015f301",
+  "h6_h7": {
+    "covers": "H6 without its per-case table, which is covered by H6.cases_sha256, and H7",
+    "h6_grid": {
+      "max_rto_min": [
+        5,
+        8,
+        10,
+        12,
+        15,
+        20,
+        30,
+        45,
+        60
+      ],
+      "max_rpo_min": [
+        1,
+        2,
+        5,
+        15,
+        30,
+        60,
+        120
+      ],
+      "budget": [
+        100,
+        300,
+        500,
+        800,
+        1200,
+        2000
+      ],
+      "source": "engine/sensitivity.py RTO_GRID x RPO_GRID x BUDGET_GRID"
+    },
+    "h6_scenarios": [
+      "no_failure",
+      "aws_region_outage",
+      "primary_service_failure",
+      "database_failure",
+      "network_interruption",
+      "high_latency",
+      "invalid_credentials",
+      "missing_dns",
+      "replication_delay",
+      "capacity_shortage",
+      "auth_outage",
+      "backup_corruption",
+      "missing_configuration",
+      "silent_backup_corruption"
+    ],
+    "h6_cases_sha256": "c5c1642f1d90d82004d01fd65530fb1f6c5c1c298faff15fa5699bd0047255ab",
+    "h7_applications": [
+      {
+        "application": "Banking API",
+        "source": "backend/dri/seed.py",
+        "input_sha256": "60f25e774058cd686b57c954c2ecd5a3169fbcde550c65fc5c7aa7a3bad98a15",
+        "definition_sha256": null
+      },
+      {
+        "application": "E-commerce",
+        "source": "experiments/apps/ecommerce.json",
+        "input_sha256": "48e4f354b05292683f6ee0cd92c63af5bb78c59c7a6e254d51ff3258deee1886",
+        "definition_sha256": "bf5f95e1b2feef0b46ab077be099f1aa80b73c03d90f2366cfb92a19136d37ae"
+      },
+      {
+        "application": "SaaS Analytics",
+        "source": "experiments/apps/saas_analytics.json",
+        "input_sha256": "c0f7201f6785017251bd45db346fbbfd2b415b63ee404c5124a1f081d092e332",
+        "definition_sha256": "d0f0de8f9696352508289908b691892404d67308b517956dffe1428341fbfb3c"
+      }
+    ]
+  }
 }

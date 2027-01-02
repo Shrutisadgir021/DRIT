@@ -30,7 +30,7 @@ def build(out: Path) -> list[str]:
     sys.path.insert(0, str(FIG))
     import lib  # noqa: E402  (OUT must be set before import)
     lib.OUT = str(out)
-    import header, hero, scenarios, sections_a, sections_b, sections_c, sections_d, sections_e  # noqa: E401,E402
+    import header, hero, measured, scenarios, sections_a, sections_b, sections_c, sections_d, sections_e  # noqa: E401,E402
     header.wordmark(); header.works_with(); header.cards(); header.terminal(); header.growth()
     hero.hero(); hero.architecture()
     sections_a.objective(); sections_a.principles(); sections_a.how_it_works(); sections_a.whats_new(); sections_a.dashboard()
@@ -41,6 +41,7 @@ def build(out: Path) -> list[str]:
                "rest_api", "developers", "roadmap", "layout", "author"):
         getattr(sections_e, fn)()
     scenarios.main()
+    measured.real_failover()
     for rel in lib.WRITTEN:
         xml.dom.minidom.parse(str(out / rel))  # every figure must be well-formed XML
     return list(lib.WRITTEN)

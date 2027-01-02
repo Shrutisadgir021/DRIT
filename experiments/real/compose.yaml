@@ -1,0 +1,23 @@
+# One-command entry point for the real-measurement harness:
+#   docker compose -f experiments/real/compose.yaml run --rm --build runner
+# The runner starts its own PostgreSQL containers through the Docker socket. Everything it creates is named
+# drit-real-* and removed at the end. It never touches the DRIT stack (drit-postgres-1 / database `dri`).
+name: drit-real
+services:
+  runner:
+    build: .
+    image: drit-real-runner:latest
+    # plain default bridge: compose creates no project network; the harness joins its own drit-real-net
+    network_mode: bridge
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/work
+      # the DRIT model (backend/dri), read-only, so the model-vs-measured table can cite and check file:line
+      - ../../backend/dri:/model:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DRIT_REAL_HOST_OS=${DRIT_REAL_HOST_OS:-}
+      - DRIT_REAL_HOST_CPU=${DRIT_REAL_HOST_CPU:-}
+      - DRIT_REAL_HOST_RAM_GB=${DRIT_REAL_HOST_RAM_GB:-}
+      - DRIT_REAL_DOCKER_ENGINE=${DRIT_REAL_DOCKER_ENGINE:-}
+    command: ["python", "-u", "harness.py"]

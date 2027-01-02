@@ -97,3 +97,44 @@ python -m dri            # http://127.0.0.1:8000, SQLite, in-process jobs
 | Restore test says it used SQLite | PostgreSQL was not reachable from the API; it fell back on purpose and labels the result. Check `postgres` health. |
 
 Still stuck? Open a [bug report](https://github.com/Shrutisadgir021/DRIT/issues/new/choose).
+
+## 9. Optional: HTTPS
+
+`docker-compose.https.yml` adds a [Caddy](https://caddyserver.com/) reverse proxy (`caddy:2-alpine`) that serves the
+dashboard and API on **https://localhost:8443** with a certificate from Caddy's own local authority (`tls internal`,
+no internet or DNS needed). Plain http://127.0.0.1:8000 keeps working.
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d        # whole stack + HTTPS
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d caddy  # add HTTPS to a running stack
+curl.exe -k https://localhost:8443/api/health
+docker compose -f docker-compose.yml -f docker-compose.https.yml rm -sf caddy # remove HTTPS again
+```
+
+Browsers warn until you trust Caddy's root certificate. To trust it on Windows, copy it out and import it as a
+trusted root (current user):
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.https.yml cp caddy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt
+Import-Certificate -FilePath caddy-root.crt -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+The configuration is in `deploy/caddy/Caddyfile`. Behind the proxy, the login rate limit sees the proxy's address,
+so failed logins are counted per user name across all clients.
+
+## 10. Optional: alerts and login limits
+
+Set these in the `.env` file next to `docker-compose.yml` (it passes them to `api` and `worker`), then apply them
+with `docker compose up -d`:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DRI_ALERT_WEBHOOK_URL` | empty (off) | http(s) webhook that gets an alert when a validation makes an application worse: the decision drops (for example approvable to blocked), readiness falls by `DRI_ALERT_MIN_DROP` points or more, or a check that passed now fails. Keep it secret; the API never shows it. |
+| `DRI_ALERT_FORMAT` | `generic` | `generic` (JSON with all fields), `slack` (`{"text": …}`) or `discord` (`{"content": …}`). |
+| `DRI_ALERT_MIN_DROP` | `5` | Readiness drop in points that triggers an alert. |
+| `DRI_LOGIN_MAX_FAILURES` | `5` | Failed logins per user name and client address before sign-in is refused with HTTP 429 (`0` turns it off). |
+| `DRI_LOGIN_WINDOW_S` | `300` | Time window for those failures, in seconds. |
+
+Alerts are sent with a 3 s timeout; a failed delivery never fails the validation and is recorded in the audit log
+(`alert.send`). An admin can send a test message with `POST /api/alerts/test` (API docs). The login limit is kept in
+memory per API process and resets when the API restarts.

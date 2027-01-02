@@ -1,0 +1,36 @@
+{
+  "experiment_only": true,
+  "notes": [
+    "Used ONLY by the H7 generalisation experiment (scripts/run_experiments.py). It is never seeded into the product database.",
+    "The 'application' object is an ApplicationIn payload, registered with the same code path seed.py uses for Banking API (registry.register_application, then services.load_state), in a throw-away in-memory database.",
+    "The cache is modelled as a hosted compute component without durable data (an OPTIONAL dependency: the API works without it, only slower). The warehouse is a database and the object store a storage component, so this application has two data components and both get an initial backup.",
+    "The policy was fixed before the experiment was run so that the healthy application is recoverable under the illustrative cost model (warm standby: RTO 12 min, cost 627.6; backup restore of 300 GB would take 165 min); it was not adjusted afterwards."
+  ],
+  "application": {
+    "name": "SaaS Analytics",
+    "owner": "Analytics Platform Team (experiment only)",
+    "description": "Experiment-only topology: Analytics Frontend -> Analytics API -> Identity Service, Query Cache (optional), Analytics Warehouse, Object Storage.",
+    "primary": {"provider": "aws", "region": "us-east-1", "account_reference": "sim-aws-777788889999"},
+    "recovery": {"provider": "azure", "region": "eastus", "account_reference": "sim-azure-sub-0003"},
+    "policy": {"max_rto_min": 30, "max_rpo_min": 15, "budget": 800, "max_risk": 60, "currency": "INR"},
+    "components": [
+      {"key": "frontend", "name": "Analytics Frontend", "type": "compute", "required_config": ["API_URL"], "recovery_vcpu": 2},
+      {"key": "api", "name": "Analytics API", "type": "compute",
+       "required_config": ["AUTH_ISSUER", "CACHE_URL", "WAREHOUSE_URL", "OBJECT_STORE_URL"], "recovery_vcpu": 4},
+      {"key": "auth", "name": "Identity Service", "type": "identity", "required_config": ["ISSUER"], "recovery_vcpu": 1},
+      {"key": "cache", "name": "Query Cache", "type": "compute", "required_config": ["CACHE_ENGINE"], "recovery_vcpu": 1},
+      {"key": "warehouse", "name": "Analytics Warehouse", "type": "database", "required_config": ["DB_ENGINE"],
+       "recovery_vcpu": 4, "data_size_gb": 200},
+      {"key": "objects", "name": "Object Storage", "type": "storage", "required_config": [], "recovery_vcpu": 0, "data_size_gb": 100}
+    ],
+    "dependencies": [
+      {"source": "frontend", "target": "api", "criticality": "critical"},
+      {"source": "api", "target": "auth", "criticality": "critical"},
+      {"source": "api", "target": "cache", "criticality": "optional"},
+      {"source": "api", "target": "warehouse", "criticality": "critical"},
+      {"source": "api", "target": "objects", "criticality": "critical"}
+    ],
+    "create_initial_backups": true,
+    "initial_backup_age_min": 60
+  }
+}

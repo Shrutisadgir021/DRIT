@@ -62,8 +62,8 @@ def get_started():
          ("docker compose ps", "# wait until api and worker are healthy"),
          (None, "→ dashboard http://127.0.0.1:8000 · sign in admin / admin123"),
          ("python scripts/stack_check.py", "# 14 end-to-end checks of the stack"),
-         ("cd backend && python -m pytest -q", "# 159 tests"),
-         ("python scripts/run_experiments.py --check", "# H1–H5 + reproducibility"),
+         ("cd backend && python -m pytest -q", "# 192 tests"),
+         ("python scripts/run_experiments.py --check", "# H1–H7 + reproducibility"),
          (None, "→ results identical · experiments/results.md, CSVs, manifest.json"),
          ("docker compose logs -f worker beat", "# drift scan 60 s · validation 15 min")]
     b = '<rect x="40" y="124" width="1200" height="330" rx="10" fill="#0F1B33"/>'

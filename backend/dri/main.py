@@ -11,6 +11,7 @@ from . import __version__, db
 from .api import router
 from .config import Settings, get_settings, set_settings
 from .metrics import REGISTRY, refresh_from_db
+from .security import LoginLimiter
 from .seed import seed_demo_app, seed_users
 
 
@@ -31,6 +32,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="DR-Intelligence", version=__version__, lifespan=lifespan,
                   description="Dependency-aware, self-validating, cost-optimized multi-cloud DR framework (simulation-first MVP).")
+    # failed-login counters live with this app instance (in memory, per process)
+    app.state.login_limiter = LoginLimiter(s.login_max_failures, s.login_window_s)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):

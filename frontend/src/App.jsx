@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
-  Activity, Boxes, ExternalLink, FlaskConical, LayoutDashboard, LogOut, PlusCircle, RefreshCw, Server, ShieldCheck,
-  UserCircle, Users,
+  Activity, AlertTriangle, Boxes, ExternalLink, FlaskConical, LayoutDashboard, LogOut, PlusCircle, RefreshCw, Server,
+  ShieldCheck, UserCircle, Users, X,
 } from "lucide-react";
 import { api, can, DEMO, getSession, loadDemo, setSession } from "./api.js";
 import { Badge, Err, Toggle, UIProvider, useAsync, useUI } from "./ui.jsx";
@@ -100,6 +100,31 @@ function DemoNote() {
   );
 }
 
+const PW_DISMISS_KEY = "dri_default_pw_dismissed";
+
+/** Admins only: seeded accounts still on the documented demo passwords. A warning, never a forced change. */
+function DefaultPasswordBanner({ tick }) {
+  const { data } = useAsync(() => api.get("/system"), [tick]);
+  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem(PW_DISMISS_KEY) || "");
+  const users = data?.default_passwords_in_use || [];
+  const key = users.join(",");
+  if (DEMO || !users.length || dismissed === key) return null;
+  const dismiss = () => {
+    sessionStorage.setItem(PW_DISMISS_KEY, key);
+    setDismissed(key);
+  };
+  return (
+    <div className="blocker scoped" role="alert">
+      <AlertTriangle size={16} />
+      <div className="spacer">
+        Demo password still in use for <b>{users.join(", ")}</b>. Fine on your own machine; change it under{" "}
+        <a href="#/users">Users</a> or <a href="#/account">My account</a> before anyone else can reach this installation.
+      </div>
+      <button className="icon-btn" title="Dismiss for this session" aria-label="dismiss password warning" onClick={dismiss}><X size={14} /></button>
+    </div>
+  );
+}
+
 function Shell({ session, onLogout }) {
   const route = useHashRoute();
   const { auto, setAuto, tick, refresh } = useUI();
@@ -154,7 +179,10 @@ function Shell({ session, onLogout }) {
           <Toggle checked={auto} onChange={setAuto} label="Auto-refresh" />
           <button className="icon-btn" title="Refresh now" onClick={refresh}><RefreshCw size={16} /></button>
         </header>
-        <main>{page}</main>
+        <main>
+          {can(session.role, "admin") && <DefaultPasswordBanner tick={tick} />}
+          {page}
+        </main>
       </div>
     </div>
   );

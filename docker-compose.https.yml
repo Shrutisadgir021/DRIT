@@ -1,0 +1,21 @@
+# Optional HTTPS for the dashboard and API: a Caddy reverse proxy with a locally issued certificate.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
+#   Dashboard  https://localhost:8443   (the plain http://127.0.0.1:8000 keeps working)
+#
+# `tls internal` = Caddy's own local certificate authority; trust its root certificate to silence browser warnings
+# (RUN_GUIDE.md, "Optional: HTTPS"). Port 8443 binds to 127.0.0.1 only, like the rest of the stack.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ["127.0.0.1:8443:8443"]
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data          # local CA and certificates (kept across restarts)
+      - caddyconfig:/config
+    restart: unless-stopped
+
+volumes:
+  caddydata:
+  caddyconfig:

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Radar, Save, Shuffle, Zap } from "lucide-react";
-import { api, can } from "../api.js";
-import { Badge, Btn, Card, Decision, Empty, Field, Spinner, ago, statusKind, useAction, useAsync, useUI } from "../ui.jsx";
+import { AlertTriangle, History, Radar, Save, Shuffle, Zap } from "lucide-react";
+import { api, can, DEMO } from "../api.js";
+import { Badge, Btn, Card, Decision, Empty, Err, Field, Spinner, ago, fmt, resultKind, statusKind, useAction, useAsync, useUI } from "../ui.jsx";
 
 const QUICK = [
   ["Invalidate credential", "credential_valid", false, ["resource", "environment"]],
@@ -18,10 +18,56 @@ const QUICK = [
   ["Capacity 16 vCPU", "available_vcpu", 16, ["environment"]],
 ];
 
+function DriftSinceApproval({ d, error }) {
+  const subtitle = "Compared with the latest validation run that was approvable (simulated environment)";
+  if (!d && error && DEMO) return null; // older recorded demos do not include this endpoint
+  if (!d) return <Card title="Drift since last approval" icon={History} subtitle={subtitle}>{error ? <Err msg={error} /> : <Spinner />}</Card>;
+  const ap = d.approved_run;
+  const la = d.latest_run;
+  return (
+    <Card title="Drift since last approval" icon={History} subtitle={subtitle}>
+      {!ap ? (
+        <Empty icon={History} title="Never approved">
+          {la ? <>No validation run has reached <b>Recovery approvable</b> yet. Latest run #{la.id}: <Decision d={la.final_decision} /></> : "Run a validation to create the first baseline."}
+        </Empty>
+      ) : (
+        <>
+          <div className="row wrap">
+            <Badge kind="ok">approved run #{ap.id} · {ago(ap.end_time)}</Badge>
+            {!d.same_run && <Badge kind="info">latest run #{la.id}</Badge>}
+            <Decision d={d.decision.before} />→<Decision d={d.decision.after} />
+            <Badge kind={d.readiness.delta < 0 ? "warn" : "muted"}>readiness {fmt(d.readiness.before, 1)} → {fmt(d.readiness.after, 1)}{d.readiness.delta ? ` (${d.readiness.delta > 0 ? "+" : ""}${fmt(d.readiness.delta, 1)})` : ""}</Badge>
+          </div>
+          <p className="muted small mt-s">{d.message}</p>
+          {d.checks_changed.length > 0 && (
+            <table className="mt-s">
+              <thead><tr><th>Check</th><th>Component</th><th>At approval</th><th>Now</th></tr></thead>
+              <tbody>{d.checks_changed.map((c) => (
+                <tr key={c.check_id}>
+                  <td><span className="mono small">{c.check_id}</span><div className="small muted">{c.name}</div></td>
+                  <td className="small">{c.component || "–"}</td>
+                  <td><Badge kind={resultKind(c.before)}>{c.before || "not run"}</Badge></td>
+                  <td><Badge kind={resultKind(c.after)}>{c.after || "not run"}</Badge></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+          {d.changes.length > 0 && (
+            <ul className="small mt-s">{d.changes.map((c) => (
+              <li key={c.id}><Badge kind={c.source === "managed" ? "info" : "warn"}>{c.source}</Badge> {c.side} {c.target_type} #{c.target_id} <span className="mono">{c.change_type}</span>: <span className="mono">{JSON.stringify(c.old_value)} → {JSON.stringify(c.new_value)}</span></li>
+            ))}</ul>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
 export default function Changes({ app, session, reload, setRun, tick }) {
   const { refresh } = useUI();
   const act = useAction();
   const changes = useAsync(() => api.get(`/applications/${app.id}/changes`), [app.id, tick]);
+  const drift = useAsync(() => api.get(`/applications/${app.id}/drift-since-approval`), [app.id, tick]);
   const [target, setTarget] = useState(`res:${app.components[0].key}:recovery`);
   const [mode, setMode] = useState("managed");
   const [text, setText] = useState("{}");
@@ -47,6 +93,7 @@ export default function Changes({ app, session, reload, setRun, tick }) {
     if (r.validation_run) setRun(r.validation_run);
     await reload();
     changes.reload();
+    drift.reload();
   };
   const applyEditor = () => {
     let next;
@@ -126,6 +173,7 @@ export default function Changes({ app, session, reload, setRun, tick }) {
           )}
         </Card>
       )}
+      <DriftSinceApproval d={drift.data} error={drift.error} />
       <Card title="Change events" icon={Shuffle} subtitle="managed = reported through DR-Intelligence · scan = found by drift detection" pad={false}>
         {!changes.data ? <Spinner /> : changes.data.length === 0 ? <Empty icon={Shuffle} title="No changes recorded yet" /> : (
           <table>

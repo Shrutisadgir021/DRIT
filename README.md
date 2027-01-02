@@ -17,7 +17,8 @@
   <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="https://img.shields.io/github/v/release/Shrutisadgir021/DRIT?label=version&color=C9A227" alt="Version"></a>
   <img src="https://img.shields.io/badge/python-3.12-0B1F3A" alt="Python 3.12">
   <a href="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/Shrutisadgir021/DRIT/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-159%20passed-2E8B57" alt="159 tests passed"></a>
+  <a href="#verification-record"><img src="https://img.shields.io/badge/tests-192%20passed-2E8B57" alt="192 tests passed"></a>
+  <a href="#12-for-developers"><img src="https://img.shields.io/badge/coverage-91%25-2E8B57" alt="Test coverage 91 percent"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/"><img src="https://img.shields.io/badge/website-project%20page-C9A227" alt="Website"></a>
   <a href="https://shrutisadgir021.github.io/DRIT/demo/"><img src="https://img.shields.io/badge/live%20demo-recorded%2C%20read--only-2E8B57" alt="Live demo (recorded, read-only)"></a>
   <a href="https://codespaces.new/Shrutisadgir021/DRIT"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="20"></a>
@@ -28,21 +29,26 @@
 
 <p align="center">
   📄 <b>Specification:</b> <a href="DR-Intelligence_PRD_v3.md">DR-Intelligence PRD v3</a> · <a href="DR_Intelligence_Innovation_Proposal.pdf">Innovation proposal (PDF)</a> · <a href="docs/IMPROVEMENT_PLAN.md">v3.2 improvement plan</a> · <a href="experiments/results.md">Experiment results</a><br>
-  📘 <b>Guides:</b> <a href="RUN_GUIDE.md">Run guide</a> · <a href="DEVELOPER_GUIDE.md">Developer guide</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://shrutisadgir021.github.io/DRIT/">Project website</a> · <a href="https://shrutisadgir021.github.io/DRIT/demo/">Live demo</a> · <a href="examples/README.md">Examples</a> · <a href="docs/RELATED_WORK.md">Related work (20 papers)</a>
+  📘 <b>Guides:</b> <a href="RUN_GUIDE.md">Run guide</a> · <a href="DEVELOPER_GUIDE.md">Developer guide</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="https://shrutisadgir021.github.io/DRIT/">Project website</a> · <a href="https://shrutisadgir021.github.io/DRIT/demo/">Live demo</a> · <a href="examples/README.md">Examples</a> · <a href="docs/RELATED_WORK.md">Related work (20 papers)</a> · <a href="experiments/real/results.md">Real measurements</a> · <a href="docs/THREATS_TO_VALIDITY.md">Threats to validity</a> · <a href="paper/paper.md">Paper draft</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/Shrutisadgir021/DRIT/releases/latest"><img src="docs/images/header/card-release.svg" alt="Latest release: DR-Intelligence 3.2.0" width="300"></a>
   &nbsp;
-  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 159 of 159 tests pass on PostgreSQL 16" width="300"></a>
+  <a href="#verification-record"><img src="docs/images/header/card-verified.svg" alt="Verified: 192 of 192 tests pass on PostgreSQL 16" width="300"></a>
 </p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 159 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
+<td width="50%"><img src="docs/images/header/terminal.svg" alt="DR-Intelligence in a terminal: stack start, 192 tests, a PostgreSQL restore test, a failover that stops for manual intervention and resumes, and a reproducibility check" width="100%"></td>
 <td width="50%"><img src="docs/images/header/growth.svg" alt="Growth by release: automated tests grew from 61 in v3.1 to 135 and 159; research features from 4 to 9 and 14" width="100%"></td>
 </tr>
 </table>
+
+<p align="center">
+  <a href="https://shrutisadgir021.github.io/DRIT/demo/"><img src="docs/images/demo-tour.gif" alt="A tour of the recorded demo: overview, readiness, dependency graph, strategies, failure simulations, digital twin, drift since approval, failover and evidence" width="100%"></a><br>
+  <sub>A tour of the <a href="https://shrutisadgir021.github.io/DRIT/demo/">recorded online demo</a> (read-only replay of a local run).</sub>
+</p>
 
 <p align="center">
   <a href="#4-get-started">Quick Start</a> •
@@ -270,7 +276,7 @@ The effects are **modelled by the orchestrator and the twin, not injected at the
 
 ## 4. Get started
 
-<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 159 tests, experiments with --check" width="100%"></p>
+<p align="center"><img src="docs/images/sections/13-get-started.svg" alt="Quick start: clone, docker compose up, open the dashboard, stack check, 192 tests, experiments with --check" width="100%"></p>
 
 ### Try it without installing
 
@@ -308,7 +314,7 @@ On first start the app seeds the **Banking API** reference application (Frontend
 
 ```powershell
 python scripts\stack_check.py                       # 14 end-to-end checks of the stack
-python scripts\run_experiments.py --check           # H1–H5 and the reproducibility check
+python scripts\run_experiments.py --check           # H1–H7 and the reproducibility check
 python scripts\ui_smoke.py http://127.0.0.1:8000 .uitest-shots   # click through every page (Playwright)
 docker compose logs -f worker beat                  # watch the scheduled drift scan and validation
 docker compose stop                                 # stop, keep data
@@ -502,7 +508,7 @@ The digital twin answers one question before a disaster: *will this plan meet th
 
 <p align="center"><img src="docs/images/sections/07-digital-twin.svg" alt="Digital twin H4: calibration lowers RTO error from 1.908 to 1.315 minutes; conformal 80 percent interval covers 0.9123; unseen fault types only 0.2778 accuracy" width="100%"></p>
 
-### Research hypotheses H1–H5
+### Research hypotheses H1–H7
 
 <p align="center"><img src="docs/images/sections/09-research.svg" alt="Research results H1 to H5 in simulation" width="100%"></p>
 
@@ -516,8 +522,26 @@ The digital twin answers one question before a disaster: *will this plan meet th
 | H3 | Does change-triggered validation run fewer checks and find the same blockers? | full validation | **50** checks instead of **372** (86.6% fewer), same blockers in **12 of 12** |
 | H4 | How accurate is the twin, and does calibration help out of sample? | uncalibrated twin | RTO error **1.908 → 1.315** min; conformal 80% coverage **0.9123**; Brier **0.1465 → 0.136** |
 | H5 | Does a restore test catch backup faults that checksums miss? | checksum only | restore test **4 of 6**, checksum **2 of 6**, 0 false alarms |
+| H6 | Does the optimizer beat fixed policies? | always full / warm standby, always backup restore, cheapest | **0** constraint violations in 5,292 cases (full standby: 4,266 cases with a violation); **418.48** cheaper per month than full standby where both are feasible (1,026 cases); never more expensive than a feasible fixed policy |
+| H7 | Does the decision logic generalise to applications it was not tuned on? | the Banking API reference | expected decision in **25 of 25** runs on an e-commerce and a SaaS analytics topology (38 of 38 with Banking API); recovery order matches the graph stages on all three |
 
 **Reproducibility.** Every run records the code hash, Python and package versions, database and restore engine, seeds and parameters, and a `results_sha256` that excludes wall-clock fields. `--check` runs everything again on a fresh database and compares: the v3.2.0 run gave identical inputs and results (`d78abc54…`). Measured PostgreSQL restore timings (20 runs) are reported separately, because they vary by machine.
+
+### Real measurements R1–R3 (not simulated)
+
+<p align="center"><img src="docs/images/sections/27-real-failover.svg" alt="Real PostgreSQL failover: median RTO 3.94 s split into detection 3.47 s, promotion 0.16 s and reconnect 0.31 s; failover under injected faults; model versus measured values" width="100%"></p>
+
+[`experiments/real/`](experiments/real/README.md) runs a **real** PostgreSQL 16 primary and streaming replica in throwaway containers, crashes or hangs the primary, promotes the replica and measures what happens. One command reruns it (about 15 minutes): `docker compose -f experiments/real/compose.yaml run --rm --build runner`. Measured on one Windows 11 PC with Docker Desktop, local containers, not a cloud: full tables and raw per-trial data are in [`experiments/real/results.md`](experiments/real/results.md).
+
+| Experiment | Trials | Result (median) |
+|---|---|---|
+| R1 crash failover | 10 | RTO_db **3.94 s** (detection 3.47 s, promotion 0.16 s, reconnect 0.31 s); **0** acknowledged commits lost (max 1) |
+| R2 100 ms latency, both directions | 5 | RTO_db 4.26 s; **30** acknowledged commits lost (22–35) |
+| R2 5% packet loss, both directions | 5 | RTO_db 3.97 s; median 0 acknowledged commits lost, but **333** in the worst trial |
+| R2 hang (`docker pause`) of the primary | 5 | RTO_db 3.90 s; 0 lost |
+| R3 restore of a 995 MiB database | 3 | **11.0 s** (90.5 MiB/s) |
+
+The comparison with the model is the useful part: replica promotion is modelled as **60 s** but took **0.163 s**, failure detection is not modelled but was **88%** of the measured RTO, and restore throughput is modelled at 34.1 MiB/s against **90.5 MiB/s** measured. What these numbers can and cannot show is in [docs/THREATS_TO_VALIDITY.md](docs/THREATS_TO_VALIDITY.md).
 
 **Known limit.** On fault types never seen during calibration the twin's decision accuracy is **0.2778** (Brier 0.6794). Hidden faults are by definition invisible to monitoring, so the twin can only express them as uncertainty, not predict them.
 
@@ -597,7 +621,7 @@ Decision variables: standby fraction `f` ∈ [0, 1] for replication, and backup 
 
 <p align="center"><img src="docs/images/sections/22-rest-api.svg" alt="REST API: sign in, validate, optimize, rehearse, recover" width="100%"></p>
 
-The dashboard is built entirely on the REST API (79 routes under `/api`, documented at http://127.0.0.1:8000/docs), so scripts and CI can do everything a person can.
+The dashboard is built entirely on the REST API (81 routes under `/api`, documented at http://127.0.0.1:8000/docs), so scripts and CI can do everything a person can.
 
 ```python
 import requests
@@ -641,13 +665,13 @@ print(twin["comparison"]["outcome"], twin["prediction"]["p_success"])
 <p align="center"><img src="docs/images/sections/23-developers.svg" alt="Three tracks: contributors, researchers, operators" width="100%"></p>
 
 - **Contributors:** decision logic in `backend/dri/engine/` (pure functions, no database access), API and persistence in `backend/dri/`, tests in `backend/tests/`. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Researchers:** H1–H5 on an isolated copy, with seeds, CSVs and a manifest; `run_experiments.py --check` proves a result is reproducible.
+- **Researchers:** H1–H7 on an isolated copy, with seeds, CSVs and a manifest; `run_experiments.py --check` proves a result is reproducible.
 - **Operators:** the Docker Compose stack, the Grafana dashboard and the scheduled drift scans and validations.
 
 ```powershell
 git clone https://github.com/Shrutisadgir021/DRIT.git && cd DRIT\backend
 python -m pip install -r requirements.txt
-python -m pytest -q                                   # 159 tests: 151 on SQLite, 8 more on PostgreSQL
+python -m pytest -q                                   # 192 tests: 184 on SQLite, 8 more on PostgreSQL
 cd .. && make check                                   # tests + experiments --check + figures --check
 ```
 
@@ -671,8 +695,9 @@ Run on 2026-12-30 on the Docker stack on Windows 11.
 
 | Check | Result |
 |---|---|
-| pytest against PostgreSQL 16 | 159 passed, 0 failed, 0 skipped |
-| pytest on SQLite | 151 passed, 0 failed, 8 skipped (PostgreSQL-only) |
+| pytest against PostgreSQL 16 | 192 passed, 0 failed, 0 skipped |
+| pytest on SQLite | 184 passed, 0 failed, 8 skipped (PostgreSQL-only) |
+| Test coverage (SQLite run, `coverage run --source=dri`) | 91% of 5,853 statements |
 | Scratch databases and roles left after the tests and the live run | 0 and 0; main `dri` database unchanged (same oid, default ACL) |
 | Live API run | PostgreSQL restore test 5/5 transactions; failover; split-brain failback refused; failback refused until replay; replay of 3 transactions, then failback with identical ledgers; start-up timeout → 3 timed-out attempts → `MANUAL_INTERVENTION` → resume → completed; write to fenced primary rejected (HTTP 409); sensitivity RTO 15→8, RPO 5→2, budget 500→800; evidence chain valid |
 | `run_experiments.py --check` | second run on a fresh database gives identical inputs and results (`results_sha256` d78abc54…) |
@@ -717,7 +742,7 @@ DR-Intelligence_PRD_v3.md       product specification (supersedes the v1 .md and
 DR_Intelligence_Innovation_Proposal.pdf · DR_Intelligence_Revised_PRD_v2.pdf
 Dockerfile · docker-compose.yml the image (dashboard build + Python) and the 7-service stack
 backend/requirements.txt        dependencies; requirements.lock pins exact versions
-backend/dri/api.py              REST API (79 routes under /api)
+backend/dri/api.py              REST API (81 routes under /api)
 backend/dri/orchestrator.py     failover and failback state machine, fencing, locks, compensation
 backend/dri/ledger.py           transaction ledger, traffic, fenced writes, replay
 backend/dri/services.py         validation runs, persistence of results, evidence
@@ -738,7 +763,9 @@ backend/dri/engine/faults.py    seven runtime fault types and the retry/timeout 
 backend/dri/engine/reconcile.py transaction-level reconciliation
 backend/dri/engine/simulator.py · changes.py · pipeline.py   scenarios, change handling, validation pipeline
 backend/dri/engine/research.py  experiments H1–H5, manifest and results hash
-backend/tests/                  159 tests
+backend/dri/engine/research_ext.py · experiment_apps.py   H6 baselines, H7 extra applications
+backend/dri/alerts.py           webhook alerts (generic, Slack, Discord) when readiness gets worse
+backend/tests/                  192 tests
 frontend/src/                   React dashboard (pages/ and tabs/); frontend/dist is the built copy
 scripts/run_experiments.py      research experiments, CSV export, --check
 scripts/stack_check.py          14 end-to-end checks of the Docker stack
@@ -750,6 +777,12 @@ docs/images/                    the SVG figures (header/, sections/, scenarios/)
 docs/index.html                 the project website (GitHub Pages)
 docs/demo/                      the recorded online demo (built by npm run build:demo)
 docs/RELATED_WORK.md · references.bib   20 verified related publications with BibTeX
+docs/THREATS_TO_VALIDITY.md     what limits the conclusions of H1–H7 and R1–R3
+docs/blog/                      blog post draft
+paper/                          JOSS paper draft (paper.md, paper.bib)
+experiments/real/               real PostgreSQL failover, fault and restore measurements (R1–R3)
+experiments/apps/               the two extra applications used by H7
+docker-compose.https.yml        optional HTTPS with Caddy on https://localhost:8443
 ```
 
 ## Important limitations

@@ -1,0 +1,37 @@
+{
+  "experiment_only": true,
+  "notes": [
+    "Used ONLY by the H7 generalisation experiment (scripts/run_experiments.py). It is never seeded into the product database.",
+    "The 'application' object is an ApplicationIn payload, registered with the same code path seed.py uses for Banking API (registry.register_application, then services.load_state), in a throw-away in-memory database.",
+    "The message queue is modelled as a hosted compute component (a broker whose in-flight messages are treated as transient), because the engine's component types are compute, database, storage, identity and external_api.",
+    "Unlike Banking API, the third-party payment gateway is a CRITICAL dependency (checkout cannot complete without it) and product search is OPTIONAL.",
+    "The policy was fixed before the experiment was run so that the healthy application is recoverable under the illustrative cost model (warm standby: RTO 12 min, cost 387.6); it was not adjusted afterwards."
+  ],
+  "application": {
+    "name": "E-commerce",
+    "owner": "Storefront Team (experiment only)",
+    "description": "Experiment-only topology: Storefront Web -> Shop API -> Orders Database, Order Message Queue, Payment Gateway (3rd party, critical), Product Search (optional).",
+    "primary": {"provider": "aws", "region": "eu-west-1", "account_reference": "sim-aws-444455556666"},
+    "recovery": {"provider": "azure", "region": "westeurope", "account_reference": "sim-azure-sub-0002"},
+    "policy": {"max_rto_min": 15, "max_rpo_min": 5, "budget": 600, "max_risk": 60, "currency": "INR"},
+    "components": [
+      {"key": "web", "name": "Storefront Web", "type": "compute", "required_config": ["API_URL"], "recovery_vcpu": 2},
+      {"key": "api", "name": "Shop API", "type": "compute",
+       "required_config": ["ORDERS_DB_URL", "QUEUE_URL", "PAYMENT_URL", "SEARCH_URL"], "recovery_vcpu": 4},
+      {"key": "orders_db", "name": "Orders Database", "type": "database", "required_config": ["DB_ENGINE"],
+       "recovery_vcpu": 2, "data_size_gb": 60},
+      {"key": "queue", "name": "Order Message Queue", "type": "compute", "required_config": ["BROKER_ENGINE"], "recovery_vcpu": 2},
+      {"key": "payment", "name": "Payment Gateway (3rd party)", "type": "external_api", "required_config": [], "recovery_vcpu": 0},
+      {"key": "search", "name": "Product Search", "type": "compute", "required_config": ["INDEX_NAME"], "recovery_vcpu": 2}
+    ],
+    "dependencies": [
+      {"source": "web", "target": "api", "criticality": "critical"},
+      {"source": "api", "target": "orders_db", "criticality": "critical"},
+      {"source": "api", "target": "queue", "criticality": "critical"},
+      {"source": "api", "target": "payment", "criticality": "critical"},
+      {"source": "api", "target": "search", "criticality": "optional"}
+    ],
+    "create_initial_backups": true,
+    "initial_backup_age_min": 60
+  }
+}

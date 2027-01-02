@@ -34,7 +34,7 @@ GLOBAL = ["/system", "/overview", "/applications", "/scenarios", "/runtime-fault
           "/stats", "/evidence-chain/verify", "/change-matrix"]
 PER_APP = ["", "/readiness", "/graph", "/dependency-analysis", "/changes", "/validation-runs?limit=100",
            "/evidence", "/simulations", "/executions", "/ledger", "/reconcile", "/twin/accuracy",
-           "/twin/runs?limit=30"]
+           "/twin/runs?limit=30", "/drift-since-approval"]
 
 # Nothing secret should be reachable by the viewer role; this is a second line of defence.
 FORBIDDEN = [re.compile(p) for p in (r"postgres(?:ql)?://[^\s\"']*:[^\s\"'@]+@", r"redis://[^\s\"']*:[^\s\"'@]+@",

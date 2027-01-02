@@ -42,18 +42,18 @@ Infra-only monitoring would approve recovery in **6 of 12** scenarios that DR-In
 
 | Change | Targeted checks | Full checks | Targeted ms | Full ms | Same blockers | Same decision |
 |---|---|---|---|---|---|---|
-| Recovery service principal revoked | 6 | 31 | 1.113 | 4.844 | True | True |
-| Recovery role loses permissions | 6 | 31 | 0.772 | 3.053 | True | True |
-| Recovery capacity reduced to 2 vCPU | 6 | 31 | 0.63 | 2.945 | True | True |
-| Backend API: recovery image missing | 4 | 31 | 0.673 | 3.462 | True | True |
-| Authentication Service: recovery secret rotated | 2 | 31 | 1.434 | 3.989 | True | True |
-| Authentication Service: recovery image missing | 5 | 31 | 0.8 | 2.921 | True | True |
-| Accounts Database: recovery secret rotated | 2 | 31 | 0.677 | 2.841 | True | True |
-| Accounts Database: schema migrated on primary only | 6 | 31 | 6.66 | 3.351 | True | True |
-| Accounts Database: recovery image missing | 5 | 31 | 0.698 | 2.939 | True | True |
-| Frontend: recovery image missing | 3 | 31 | 0.69 | 2.963 | True | True |
-| Frontend: failover DNS record removed | 3 | 31 | 1.213 | 4.559 | True | True |
-| Payment API (3rd party): recovery secret rotated | 2 | 31 | 0.747 | 2.964 | True | True |
+| Recovery service principal revoked | 6 | 31 | 1.188 | 5.34 | True | True |
+| Recovery role loses permissions | 6 | 31 | 0.761 | 4.273 | True | True |
+| Recovery capacity reduced to 2 vCPU | 6 | 31 | 1.45 | 5.663 | True | True |
+| Backend API: recovery image missing | 4 | 31 | 1.28 | 5.185 | True | True |
+| Authentication Service: recovery secret rotated | 2 | 31 | 2.204 | 7.503 | True | True |
+| Authentication Service: recovery image missing | 5 | 31 | 1.167 | 4.151 | True | True |
+| Accounts Database: recovery secret rotated | 2 | 31 | 1.367 | 9.419 | True | True |
+| Accounts Database: schema migrated on primary only | 6 | 31 | 4.497 | 4.79 | True | True |
+| Accounts Database: recovery image missing | 5 | 31 | 0.88 | 4.571 | True | True |
+| Frontend: recovery image missing | 3 | 31 | 0.796 | 3.353 | True | True |
+| Frontend: failover DNS record removed | 3 | 31 | 0.729 | 4.735 | True | True |
+| Payment API (3rd party): recovery secret rotated | 2 | 31 | 1.788 | 5.477 | True | True |
 
 Targeted validation executed **50** checks vs **372** for full validation (86.6% fewer) and found the same blockers in **12 of 12** changes.
 
@@ -158,30 +158,122 @@ Wrong predictions after calibration (first seed block):
 | legacy dump (no manifest) | truncated dump, checksum taken after damage | True | True | - |
 | legacy dump (no manifest) | altered row, checksum taken after damage | True | True | - |
 
+## H6: DRIT strategy selection vs simple fixed policies (simulated)
+
+**Hypothesis.** DRIT never selects a plan that violates a constraint, selects a plan whenever at least one strategy is feasible, and is never more expensive than a fixed policy whose plan is also feasible.
+
+5292 cases = 14 states (healthy + every scenario with default parameters) x 378 policies (max RTO [5, 8, 10, 12, 15, 20, 30, 45, 60] x max RPO [1, 2, 5, 15, 30, 60, 120] x budget [100, 300, 500, 800, 1200, 2000]; engine/sensitivity.py RTO_GRID x RPO_GRID x BUDGET_GRID). Banking API, illustrative pricing. Definition: case = one scenario (or the healthy state) x one (max RTO, max RPO, budget) policy; max risk stays at the application's value. Every policy picks one of the same three evaluated strategies. 'meets' shares are over ALL cases (a policy that picks no plan does not meet anything); 'fully feasible' also requires the risk limit and no mandatory blocker for that strategy; a violation is one violated constraint of the chosen plan (RTO, RPO, Budget, Risk, Mandatory). Saving of DRIT vs a baseline = baseline cost - DRIT cost, averaged over cases where BOTH plans are fully feasible (denominator both_feasible); 'DRIT cheaper' = saving >= 1% of the baseline cost.
+
+Shares are of all cases, with the count in brackets.
+
+| Policy | Plan chosen | Meets RTO | Meets RPO | Meets budget | Meets RTO+RPO+budget | Fully feasible | Cases with a violation | Violations RTO/RPO/Budget/Risk/Mandatory (total) | Mean cost of chosen plans |
+|---|---|---|---|---|---|---|---|---|---|
+| DRIT optimizer | 0.3583 (1896) | 0.3583 (1896) | 0.3583 (1896) | 0.3583 (1896) | 0.3583 (1896) | 0.3583 (1896) | 0 | 0/0/0/0/0 (0) | 448.56 |
+| Always full standby | 1.0000 (5292) | 1.0000 (5292) | 0.9388 (4968) | 0.3333 (1764) | 0.3129 (1656) | 0.1939 (1026) | 4266 | 0/324/3528/0/1890 (5742) | 1014.7 |
+| Always warm standby | 1.0000 (5292) | 0.6508 (3444) | 0.9388 (4968) | 0.8333 (4410) | 0.5121 (2710) | 0.2740 (1450) | 3842 | 1848/324/882/0/2268 (5322) | 285.7 |
+| Always backup restore | 1.0000 (5292) | 0.2143 (1134) | 0.2653 (1404) | 0.8333 (4410) | 0.0472 (250) | 0.0208 (110) | 5182 | 4158/3888/882/0/3024 (11952) | 137.1 |
+| Cheapest, ignoring constraints | 1.0000 (5292) | 0.2143 (1134) | 0.2653 (1404) | 0.8333 (4410) | 0.0472 (250) | 0.0208 (110) | 5182 | 4158/3888/882/0/3024 (11952) | 137.1 |
+
+Cost saving of DRIT vs each baseline, over the cases where BOTH plans are fully feasible (the denominator):
+
+| Baseline | Both feasible (denominator) | Mean saving of DRIT | DRIT cheaper (>= 1%) | Same cost | DRIT more expensive |
+|---|---|---|---|---|---|
+| Always full standby | 1026 | 418.48 | 580 | 446 | 0 |
+| Always warm standby | 1450 | 11.27 | 110 | 1340 | 0 |
+| Always backup restore | 110 | 0.0 | 0 | 110 | 0 |
+| Cheapest, ignoring constraints | 110 | 0.0 | 0 | 110 | 0 |
+
+In **3396 of 5292** cases no strategy is feasible: DRIT selects no plan (recovery is not approved), while every fixed policy still returns a plan that violates at least one constraint. 'Cheapest, ignoring constraints' picked the same strategy as 'always backup restore' in 5292 of 5292 cases.
+
+**Verdict: held.** DRIT plans violating a constraint: 0; cases with a feasible strategy where DRIT selected none: 0; cases where a feasible baseline plan was cheaper than DRIT's: 0. DRIT searches the same three strategies exhaustively, so (i)-(iii) hold by construction if the implementation is correct; the experiment checks that and quantifies what the fixed policies cost or violate.
+
+Counter-examples: none found.
+
+| Scenario | Cases | With a feasible strategy | DRIT plan full / warm / backup / none | Violating plans: always full / always warm / always backup / cheapest |
+|---|---|---|---|---|
+| no_failure | 378 | 252 | 42 / 190 / 20 / 126 | 252 / 168 / 358 / 358 |
+| aws_region_outage | 378 | 252 | 42 / 190 / 20 / 126 | 252 / 168 / 358 / 358 |
+| primary_service_failure | 378 | 252 | 42 / 190 / 20 / 126 | 252 / 168 / 358 / 358 |
+| database_failure | 378 | 252 | 42 / 190 / 20 / 126 | 252 / 168 / 358 / 358 |
+| network_interruption | 378 | 0 | 0 / 0 / 0 / 378 | 378 / 378 / 378 / 378 |
+| high_latency | 378 | 150 | 50 / 90 / 10 / 228 | 288 / 278 / 368 / 368 |
+| invalid_credentials | 378 | 0 | 0 / 0 / 0 / 378 | 378 / 378 / 378 / 378 |
+| missing_dns | 378 | 0 | 0 / 0 / 0 / 378 | 378 / 378 / 378 / 378 |
+| replication_delay | 378 | 108 | 18 / 70 / 20 / 270 | 324 / 288 / 358 / 358 |
+| capacity_shortage | 378 | 126 | 126 / 0 / 0 / 252 | 252 / 378 / 378 / 378 |
+| auth_outage | 378 | 0 | 0 / 0 / 0 / 378 | 378 / 378 / 378 / 378 |
+| backup_corruption | 378 | 252 | 42 / 210 / 0 / 126 | 252 / 168 / 378 / 378 |
+| missing_configuration | 378 | 0 | 0 / 0 / 0 / 378 | 378 / 378 / 378 / 378 |
+| silent_backup_corruption | 378 | 252 | 42 / 210 / 0 / 126 | 252 / 168 / 378 / 378 |
+
+## H7: generalisation across applications (simulated)
+
+**Hypothesis.** On applications it was not tuned on, the decision logic produces the outcome each scenario's documented intent prescribes (simulator.SCENARIOS[...]['expected'], made explicit as conditions), and the dependency-aware recovery order agrees with the graph's stages.
+
+Definition: each scenario runs with its default parameters on an isolated copy of each application; 'expected' is a list of explicit conditions per scenario (see engine/research_ext.expectation); a scenario is not applicable when the application lacks the component it targets (ScenarioError). Applications come from seed.py (Banking API, the application the logic was developed on) and experiments/apps/*.json.
+
+| Application | Source | Components | Scenarios run | Approvable / Blocked / No feasible | Baseline readiness | Baseline plan (cost) | Mean readiness over scenarios | Recovery order matches stages | Expected outcome met |
+|---|---|---|---|---|---|---|---|---|---|
+| Banking API (reference) | backend/dri/seed.py | 5 | 13 | 5 / 5 / 3 | 97.5 (High readiness) | warm_standby (285.7) | 90.98 | True | 13 of 13 |
+| E-commerce | experiments/apps/ecommerce.json | 6 | 12 (n/a: auth_outage) | 5 / 4 / 3 | 97.5 (High readiness) | warm_standby (387.6) | 91.43 | True | 12 of 12 |
+| SaaS Analytics | experiments/apps/saas_analytics.json | 6 | 13 | 6 / 5 / 2 | 97.5 (High readiness) | warm_standby (627.6) | 91.93 | True | 13 of 13 |
+
+Per scenario: decision, selected plan, readiness score, and whether the expected outcome was met.
+
+| Scenario | Expected decision | Banking API | E-commerce | SaaS Analytics |
+|---|---|---|---|---|
+| aws_region_outage | unchanged from healthy baseline (RECOVERY_APPROVABLE) | RECOVERY_APPROVABLE, warm_standby, 97.5, ok | RECOVERY_APPROVABLE, warm_standby, 97.5, ok | RECOVERY_APPROVABLE, warm_standby, 97.5, ok |
+| primary_service_failure | unchanged from healthy baseline (RECOVERY_APPROVABLE) | RECOVERY_APPROVABLE, warm_standby, 97.5, ok | RECOVERY_APPROVABLE, warm_standby, 97.5, ok | RECOVERY_APPROVABLE, warm_standby, 97.5, ok |
+| database_failure | unchanged from healthy baseline (RECOVERY_APPROVABLE) | RECOVERY_APPROVABLE, warm_standby, 97.5, ok | RECOVERY_APPROVABLE, warm_standby, 97.5, ok | RECOVERY_APPROVABLE, warm_standby, 97.5, ok |
+| network_interruption | RECOVERY_BLOCKED | RECOVERY_BLOCKED, none, 77.9, ok | RECOVERY_BLOCKED, none, 77.2, ok | RECOVERY_BLOCKED, none, 77.2, ok |
+| high_latency | any | NO_FEASIBLE_STRATEGY, none, 96.4, ok | NO_FEASIBLE_STRATEGY, none, 96.6, ok | RECOVERY_APPROVABLE, warm_standby, 96.6, ok |
+| invalid_credentials | RECOVERY_BLOCKED | RECOVERY_BLOCKED, none, 84.5, ok | RECOVERY_BLOCKED, none, 83.8, ok | RECOVERY_BLOCKED, none, 83.8, ok |
+| missing_dns | RECOVERY_BLOCKED | RECOVERY_BLOCKED, none, 95.4, ok | RECOVERY_BLOCKED, none, 95.6, ok | RECOVERY_BLOCKED, none, 95.6, ok |
+| replication_delay | not approvable via a replication strategy | NO_FEASIBLE_STRATEGY, none, 92.5, ok | NO_FEASIBLE_STRATEGY, none, 92.5, ok | NO_FEASIBLE_STRATEGY, none, 92.5, ok |
+| capacity_shortage | no plan among ['backup_restore', 'warm_standby'] | NO_FEASIBLE_STRATEGY, none, 94.5, ok | NO_FEASIBLE_STRATEGY, none, 95.0, ok | NO_FEASIBLE_STRATEGY, none, 95.4, ok |
+| auth_outage | RECOVERY_BLOCKED | RECOVERY_BLOCKED, none, 85.4, ok | n/a | RECOVERY_BLOCKED, none, 85.6, ok |
+| backup_corruption | not approvable via backup_restore | RECOVERY_APPROVABLE, warm_standby, 85.0, ok | RECOVERY_APPROVABLE, warm_standby, 85.0, ok | RECOVERY_APPROVABLE, warm_standby, 94.4, ok |
+| missing_configuration | RECOVERY_BLOCKED | RECOVERY_BLOCKED, none, 86.2, ok | RECOVERY_BLOCKED, none, 86.5, ok | RECOVERY_BLOCKED, none, 86.5, ok |
+| silent_backup_corruption | not approvable via backup_restore | RECOVERY_APPROVABLE, warm_standby, 92.5, ok | RECOVERY_APPROVABLE, warm_standby, 92.5, ok | RECOVERY_APPROVABLE, warm_standby, 95.0, ok |
+
+Dependency-aware recovery order (graph.recovery_order, used by the orchestrator) vs the graph's stages:
+
+- Banking API: order auth -> database -> payment -> api -> frontend; stages [['auth', 'database', 'payment'], ['api'], ['frontend']]; dependencies first True; stages match independently computed levels True; order follows stages True
+- E-commerce: order orders_db -> payment -> queue -> search -> api -> web; stages [['orders_db', 'payment', 'queue', 'search'], ['api'], ['web']]; dependencies first True; stages match independently computed levels True; order follows stages True
+- SaaS Analytics: order auth -> cache -> objects -> warehouse -> api -> frontend; stages [['auth', 'cache', 'objects', 'warehouse'], ['api'], ['frontend']]; dependencies first True; stages match independently computed levels True; order follows stages True
+
+Mismatches (failed conditions):
+
+- none
+
+**Verdict: held.** On the applications the logic was not tuned on, **25 of 25** applicable scenario runs met their expected outcome; recovery order matches the stages on all applications: True. Reference application (Banking API): 13 of 13. The expected conditions per run are listed in h7_scenarios.csv.
+
 ## Measured on this machine (not simulated)
 
-Restore test of the demo backup, 20 repetitions on PostgreSQL scratch database on postgres:5432 (20 valid, 500 rows). measured on this machine for the demo dump (500 rows). The twin's restore model is for the modelled 40 GB database; these numbers validate the restore pipeline, not the 40 GB duration.
+Restore test of the demo backup, 20 repetitions on SQLite in-memory database (fallback: no PostgreSQL server configured (local SQLite mode)) (20 valid, 500 rows). measured on this machine for the demo dump (500 rows). The twin's restore model is for the modelled 40 GB database; these numbers validate the restore pipeline, not the 40 GB duration.
 
 | Phase | Mean ms | Median ms | p90 ms | 95% CI of mean |
 |---|---|---|---|---|
-| create | 54.063 | 53.754 | 55.644 | [52.604, 55.662] |
-| restore | 17.082 | 16.962 | 18.198 | [16.628, 17.537] |
-| verify | 3.554 | 3.453 | 4.315 | [3.304, 3.828] |
-| transactions | 12.027 | 12.765 | 14.264 | [11.055, 12.844] |
-| drop | 26.487 | 26.363 | 28.191 | [25.865, 27.156] |
-| total | 134.788 | 132.887 | 137.889 | [131.374, 139.752] |
+| create | 0.054 | 0.044 | 0.076 | [0.041, 0.07] |
+| restore | 0.508 | 0.478 | 0.672 | [0.471, 0.553] |
+| verify | 1.295 | 1.266 | 1.492 | [1.178, 1.455] |
+| transactions | 0.337 | 0.324 | 0.412 | [0.308, 0.373] |
+| drop | 0.023 | 0.021 | 0.033 | [0.02, 0.027] |
+| total | 2.707 | 2.7 | 3.126 | [2.509, 2.938] |
 
 These numbers vary between runs and machines and are excluded from results_sha256.
 
 ## Reproducibility manifest
 
-- code sha256 `d7cbe9a2f1f831b28a7e31080b52e58b8320d6f65cefe20e9b06ffc7b58cc020` (37 files, backend/dri/**/*.py)
+- code sha256 `5e7b398123771c3d9b200c04bd30edfcdce862e9c0a39dc968f9881356cb156c` (40 files, backend/dri/**/*.py)
 - python 3.12.16; packages {'fastapi': '0.170.0', 'SQLAlchemy': '2.1.10', 'networkx': '3.7', 'pydantic': '2.14.4', 'psycopg': '3.3.11', 'reportlab': '5.2.0', 'celery': '5.7.0'}
-- database {'dialect': 'sqlite', 'version': '3.46.1', 'restore_engine': 'PostgreSQL scratch database on postgres:5432'}; dependencies pinned in backend/requirements.lock
+- database {'dialect': 'sqlite', 'version': '3.46.1', 'restore_engine': 'SQLite in-memory database (fallback: no PostgreSQL server configured (local SQLite mode))'}; dependencies pinned in backend/requirements.lock
 - status: verified by automated tests (see tests/test_research_repro.py) and `run_experiments.py --check`
-- reference time 2026-12-30T05:37:24.230219Z; input sha256 `60f25e774058cd686b57c954c2ecd5a3169fbcde550c65fc5c7aa7a3bad98a15`
+- reference time 2027-01-02T10:24:27.379567Z; input sha256 `60f25e774058cd686b57c954c2ecd5a3169fbcde550c65fc5c7aa7a3bad98a15`
 - seeds {'h4_seed_blocks': [1, 100001, 200001], 'h4_rehearsal_offset_calibrated': 50000, 'monte_carlo': "string seeds '<run seed>:<strategy>'", 'h4_monte_carlo_samples': 500}
 - parameters {'h2b_max_rto_min': [8, 10, 12, 15, 20, 30, 45], 'h2b_budget': [300, 500, 800, 1200], 'h4_folds': 4, 'h4_baseline_cases': 8, 'conformal_alpha': 0.2, 'paramopt_step': 0.01}
-- results sha256 `d78abc54a365240aab57cd8b54b6a20e0028dd3d7198dfa6e7b61e7d273ae269` (excluding full_ms, manifest, measured, ms, restore_measured, restore_ms, restore_rows_per_s, targeted_ms, timings, *_ms, reference_time)
+- results sha256 `d78abc54a365240aab57cd8b54b6a20e0028dd3d7198dfa6e7b61e7d273ae269` (H1-H5; excluding full_ms, manifest, measured, ms, restore_measured, restore_ms, restore_rows_per_s, targeted_ms, timings, *_ms, reference_time)
+- H6/H7 results sha256 `ca040679ea9989ecbe23ee4549d7e4b0431d325cba9bc2ddeac054f78015f301` (H6 without its per-case table, which is covered by H6.cases_sha256, and H7); H6 per-case table sha256 `c5c1642f1d90d82004d01fd65530fb1f6c5c1c298faff15fa5699bd0047255ab`
+- H7 applications: Banking API (backend/dri/seed.py, input sha256 `60f25e774058cd68`); E-commerce (experiments/apps/ecommerce.json, input sha256 `48e4f354b0529268`, definition sha256 `bf5f95e1b2feef0b`); SaaS Analytics (experiments/apps/saas_analytics.json, input sha256 `c0f7201f67850172`, definition sha256 `d0f0de8f96963525`)
 
 All results come from a simulated environment with a synthetic ground truth (simulated clock, hidden faults). They show how the methods behave, not real AWS/Azure performance.

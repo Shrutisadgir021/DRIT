@@ -63,6 +63,7 @@
       <ul>
         <li><a href="#what">What it does</a></li>
         <li><a href="#how">How it works</a></li>
+        <li><a href="#measured">Measured</a></li>
         <li><a href="#scenarios">Scenarios</a></li>
         <li><a href="#screens">Screenshots</a></li>
         <li><a href="#start">Get started</a></li>
@@ -90,11 +91,13 @@
     <h2>What it does</h2>
     <p class="lead">Most disaster-recovery plans are documents that nobody has tested. DR-Intelligence treats readiness as something to measure with evidence, and refuses to approve a failover when the evidence is missing.</p>
     <div class="stats">
-      <div class="stat"><b>79</b><span>REST API routes</span></div>
+      <div class="stat"><b>81</b><span>REST API routes</span></div>
       <div class="stat"><b>18</b><span>readiness check types</span></div>
       <div class="stat"><b>13</b><span>failure scenarios</span></div>
       <div class="stat"><b>7</b><span>injectable runtime faults</span></div>
-      <div class="stat"><b>159</b><span>tests passing on PostgreSQL 16</span></div>
+      <div class="stat"><b>192</b><span>tests passing on PostgreSQL 16</span></div>
+      <div class="stat"><b>91%</b><span>test coverage</span></div>
+      <div class="stat"><b>3.94 s</b><span>measured PostgreSQL failover (median)</span></div>
     </div>
     <div class="grid g3" style="margin-top:22px">
       <div class="card"><h3>Dependency-aware readiness</h3><p>Services and their dependencies form a graph. Checks cover backups, replication, DNS, credentials, capacity and configuration, weighted by how critical each dependency is.</p></div>
@@ -117,6 +120,14 @@
       <figure><img src="images/dependency-graph.svg" alt="Dependency graph of the demo application"><figcaption>Dependency graph of the demo application, drawn from the live API. Recovery order: auth, database and payment, then api, then frontend.</figcaption></figure>
       <figure><img src="images/sections/04-state-machine.svg" alt="Failover state machine"><figcaption>The failover state machine.</figcaption></figure>
     </div>
+  </div>
+</section>
+
+<section id="measured">
+  <div class="wrap">
+    <h2>Real measurements</h2>
+    <p class="lead">The clouds in the product are simulated, so a separate harness measures a real PostgreSQL 16 primary and streaming replica in throwaway containers: crash or hang the primary, promote the replica, count what was lost. Measured on one Windows 11 PC with Docker Desktop, not in a cloud.</p>
+    <figure style="margin-top:16px"><img src="images/sections/27-real-failover.svg" alt="Measured failover: median 3.94 s, of which detection 3.47 s; failover under injected faults; model versus measured values"><figcaption>10 crash trials, 25 trials under injected faults, restores of 112 MiB and 995 MiB. Details: <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/experiments/real/results.md">results.md</a> · <a href="https://github.com/Shrutisadgir021/DRIT/blob/main/docs/THREATS_TO_VALIDITY.md">threats to validity</a>.</figcaption></figure>
   </div>
 </section>
 
@@ -153,6 +164,7 @@
   <div class="wrap">
     <h2>Dashboard screenshots</h2>
     <p class="lead">Captured from the running Docker stack at 1440×900.</p>
+    <figure style="margin-top:14px"><a href="demo/"><img loading="lazy" src="images/demo-tour.gif" alt="Animated tour of the recorded demo"></a><figcaption>A tour of the recorded demo. <a href="demo/">Open it</a> to click through yourself.</figcaption></figure>
     <div class="grid g2" style="margin-top:18px">
       <figure><img loading="lazy" src="images/screenshots/01-overview.png" alt="Overview"><figcaption>Overview</figcaption></figure>
       <figure><img loading="lazy" src="images/screenshots/02-readiness.png" alt="Readiness"><figcaption>Readiness</figcaption></figure>

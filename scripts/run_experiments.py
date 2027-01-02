@@ -1,7 +1,10 @@
-"""Simulation experiments for the research hypotheses (H1-H5).
+"""Simulation experiments for the research hypotheses (H1-H7).
 
-Uses the same research engine as the dashboard's Research tab (POST /api/applications/{id}/research)
-on a throw-away database seeded with the reference Banking API workload.
+H1-H5 use the same research engine as the dashboard's Research tab (POST /api/applications/{id}/research)
+on a throw-away database seeded with the reference Banking API workload. H6 (DRIT vs fixed policies) and H7
+(generalisation to the experiment-only applications in experiments/apps/) are computed in-process by
+dri.engine.research_ext on the same throw-away database; they have their own hash (h6_h7_results_sha256), so
+results_sha256 keeps covering exactly H1-H5.
 
 Reproducibility: the reference time is fixed to "seeded backup + 60 min", so every run sees the same input; the
 response carries a manifest (code hash, environment, seeds, parameters, input hash, results hash).
@@ -115,6 +118,10 @@ def to_markdown(res: dict) -> str:
                "| Dump | Fault | Checksum valid | Restore test valid | Failed data checks |", "|---|---|---|---|---|"]
         md += [f"| {x['dump']} | {x['fault']} | {x['checksum_says_valid']} | {x['restore_test_says_valid']} | {', '.join(x['failed_checks']) or '-'} |"
                for x in res["H5"]["rows"]]
+    if "H6" in res:
+        md += h6_markdown(res["H6"])
+    if "H7" in res:
+        md += h7_markdown(res["H7"])
     me = res.get("measured") or {}
     if me.get("available"):
         md += ["", "## Measured on this machine (not simulated)", "",
@@ -134,10 +141,143 @@ def to_markdown(res: dict) -> str:
                f"- status: {m.get('status', '')}",
                f"- reference time {m['reference_time']}; input sha256 `{m['input_sha256']}`",
                f"- seeds {m['seeds']}", f"- parameters {m['parameters']}",
-               f"- results sha256 `{m['results_sha256']}` (excluding {', '.join(m['volatile_fields_excluded'])})"]
+               f"- results sha256 `{m['results_sha256']}` (H1-H5; excluding {', '.join(m['volatile_fields_excluded'])})"]
+        if m.get("h6_h7_results_sha256"):
+            e = m["h6_h7"]
+            md += [f"- H6/H7 results sha256 `{m['h6_h7_results_sha256']}` ({e['covers']}); H6 per-case table sha256 "
+                   f"`{e['h6_cases_sha256']}`",
+                   "- H7 applications: " + "; ".join(f"{a['application']} ({a['source']}, input sha256 `{a['input_sha256'][:16]}`"
+                                                     + (f", definition sha256 `{a['definition_sha256'][:16]}`" if a.get('definition_sha256') else "")
+                                                     + ")" for a in e["h7_applications"])]
     md += ["", "All results come from a simulated environment with a synthetic ground truth (simulated clock, hidden faults). "
                "They show how the methods behave, not real AWS/Azure performance."]
     return "\n".join(md) + "\n"
+
+
+def _pct(k: int, n: int) -> str:
+    return f"{k / n:.4f} ({k})" if n else "-"
+
+
+def h6_markdown(h6: dict) -> list[str]:
+    s, g = h6["summary"], h6["grid"]
+    n = s["h6_cases"]
+    md = ["", "## H6: DRIT strategy selection vs simple fixed policies (simulated)", "",
+          f"**Hypothesis.** {h6['hypothesis']}", "",
+          f"{n} cases = {s['h6_scenarios']} states (healthy + every scenario with default parameters) x {s['h6_policies_grid']} "
+          f"policies (max RTO {g['max_rto_min']} x max RPO {g['max_rpo_min']} x budget {g['budget']}; {g['source']}). "
+          f"Banking API, illustrative pricing. Definition: {h6['definition']}", "",
+          "Shares are of all cases, with the count in brackets.", "",
+          "| Policy | Plan chosen | Meets RTO | Meets RPO | Meets budget | Meets RTO+RPO+budget | Fully feasible | "
+          "Cases with a violation | Violations RTO/RPO/Budget/Risk/Mandatory (total) | Mean cost of chosen plans |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for m in h6["policies"].values():
+        v = m["violations"]
+        md.append(f"| {m['label']} | {_pct(m['plan_chosen'], n)} | {_pct(m['meets_rto'], n)} | {_pct(m['meets_rpo'], n)} | "
+                  f"{_pct(m['meets_budget'], n)} | {_pct(m['meets_rto_rpo_budget'], n)} | {_pct(m['fully_feasible'], n)} | "
+                  f"{m['cases_with_violation']} | {v['RTO']}/{v['RPO']}/{v['Budget']}/{v['Risk']}/{v['Mandatory']} "
+                  f"({m['violations_total']}) | {m['mean_cost_of_chosen_plans'] if m['mean_cost_of_chosen_plans'] is not None else '-'} |")
+    md += ["", "Cost saving of DRIT vs each baseline, over the cases where BOTH plans are fully feasible (the denominator):", "",
+           "| Baseline | Both feasible (denominator) | Mean saving of DRIT | DRIT cheaper (>= 1%) | Same cost | DRIT more expensive |",
+           "|---|---|---|---|---|---|"]
+    for p, m in h6["policies"].items():
+        if p == "drit":
+            continue
+        md.append(f"| {m['label']} | {m['both_feasible']} | {m['mean_saving_of_drit'] if m['mean_saving_of_drit'] is not None else '-'} | "
+                  f"{m['drit_cheaper_count']} | {m['drit_same_cost_count']} | {m['drit_more_expensive_count']} |")
+    hc = h6["hypothesis_checks"]
+    md += ["", f"In **{s['h6_cases_without_feasible_strategy']} of {n}** cases no strategy is feasible: DRIT selects no plan "
+               "(recovery is not approved), while every fixed policy still returns a plan that violates at least one constraint. "
+               f"'Cheapest, ignoring constraints' picked the same strategy as 'always backup restore' in "
+               f"{s['h6_cheapest_equals_backup_restore']} of {n} cases.", "",
+           f"**Verdict: {'held' if h6['hypothesis_held'] else 'NOT held'}.** DRIT plans violating a constraint: "
+           f"{hc['drit_infeasible_selections']}; cases with a feasible strategy where DRIT selected none: {hc['drit_missed_feasible']}; "
+           f"cases where a feasible baseline plan was cheaper than DRIT's: {hc['drit_more_expensive_than_feasible_baseline']}. "
+           f"{h6['note']}", ""]
+    if h6["counter_examples"]:
+        md += [f"Counter-examples ({h6['counter_examples_total']} in total, first {len(h6['counter_examples'])}):", ""]
+        md += [f"- {x['case']}: {x['violation']}" for x in h6["counter_examples"]]
+    else:
+        md.append("Counter-examples: none found.")
+    md += ["", "| Scenario | Cases | With a feasible strategy | DRIT plan full / warm / backup / none | "
+               "Violating plans: always full / always warm / always backup / cheapest |", "|---|---|---|---|---|"]
+    for r in h6["per_scenario"]:
+        d = r["drit_selected"]
+        md.append(f"| {r['scenario']} | {r['cases']} | {r['cases_with_a_feasible_strategy']} | {d['full_standby']} / "
+                  f"{d['warm_standby']} / {d['backup_restore']} / {r['drit_no_plan']} | {r['always_full_standby_violating']} / "
+                  f"{r['always_warm_standby_violating']} / {r['always_backup_restore_violating']} / "
+                  f"{r['cheapest_ignoring_constraints_violating']} |")
+    return md
+
+
+def h7_markdown(h7: dict) -> list[str]:
+    s, apps = h7["summary"], h7["applications"]
+    md = ["", "## H7: generalisation across applications (simulated)", "",
+          f"**Hypothesis.** {h7['hypothesis']}", "", f"Definition: {h7['definition']}", "",
+          "| Application | Source | Components | Scenarios run | Approvable / Blocked / No feasible | Baseline readiness | "
+          "Baseline plan (cost) | Mean readiness over scenarios | Recovery order matches stages | Expected outcome met |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for a in apps:
+        x, b, d = a["summary"], a["baseline"], a["summary"]["decisions"]
+        na = f" (n/a: {', '.join(x['not_applicable'])})" if x["not_applicable"] else ""
+        md.append(f"| {a['application']}{' (reference)' if a['tuned_on'] else ''} | {a['source']} | {len(a['components'])} | "
+                  f"{x['applicable']}{na} | {d['RECOVERY_APPROVABLE']} / {d['RECOVERY_BLOCKED']} / {d['NO_FEASIBLE_STRATEGY']} | "
+                  f"{b['readiness_score']} ({b['readiness_status']}) | {b['selected'] or 'none'} ({b['selected_cost'] if b['selected_cost'] is not None else '-'}) | "
+                  f"{x['mean_readiness_score']} | {a['recovery_order']['matches']} | {x['expected_met']} of {x['applicable']} |")
+    md += ["", "Per scenario: decision, selected plan, readiness score, and whether the expected outcome was met.", "",
+           "| Scenario | Expected decision | " + " | ".join(a["application"] for a in apps) + " |",
+           "|---|---|" + "---|" * len(apps)]
+    for i, sc in enumerate(apps[0]["scenarios"]):
+        name = sc["scenario"]
+        exp = next((a["scenarios"][i]["expected_decision"] for a in apps if a["scenarios"][i]["applicable"]), "-")
+        cells = []
+        for a in apps:
+            r = a["scenarios"][i]
+            cells.append(f"{r['decision']}, {r['selected'] or 'none'}, {r['readiness_score']}, {'ok' if r['met'] else '**MISMATCH**'}"
+                         if r["applicable"] else "n/a")
+        md.append(f"| {name} | {exp} | " + " | ".join(cells) + " |")
+    md += ["", "Dependency-aware recovery order (graph.recovery_order, used by the orchestrator) vs the graph's stages:", ""]
+    for a in apps:
+        o = a["recovery_order"]
+        md.append(f"- {a['application']}: order {' -> '.join(o['order'])}; stages {o['stages']}; dependencies first "
+                  f"{o['dependencies_first']}; stages match independently computed levels {o['stages_match_independent_levels']}; "
+                  f"order follows stages {o['order_follows_stages']}")
+    md += ["", "Mismatches (failed conditions):", ""]
+    mm = [f"- {a['application']} / {x['scenario']}: {'; '.join(x['failed_conditions'])}" for a in apps for x in a["summary"]["mismatches"]]
+    md += mm or ["- none"]
+    md += ["", f"**Verdict: {'held' if h7['hypothesis_held'] else 'NOT held'}.** On the applications the logic was not tuned on, "
+               f"**{s['h7_untuned_expected_met']} of {s['h7_untuned_runs']}** applicable scenario runs met their expected outcome; "
+               f"recovery order matches the stages on all applications: {s['h7_recovery_order_matches_all']}. Reference application "
+               f"(Banking API): {s['h7_reference_app_expected_met']} of {s['h7_reference_app_runs']}. The expected conditions per run "
+               "are listed in h7_scenarios.csv."]
+    return md
+
+
+def run_extensions(ref: datetime, tmp: Path) -> tuple[dict, dict, dict]:
+    """H6 and H7 on the same throw-away database (Banking API = application 1) plus the experiment-only applications,
+    each registered in its own in-memory database. Returns (H6, H7, manifest additions)."""
+    from dri.db import SessionLocal
+    from dri.engine.research import hashable_results
+    from dri.engine.research_ext import extension_results, run_h6, run_h7
+    from dri.engine.util import sha256_hex
+    from dri.experiment_apps import build_state, load_definitions
+    from dri.models import Application
+    from dri.services import load_state
+    with SessionLocal() as s:
+        banking = load_state(s, s.get(Application, 1))
+    banking.now = ref
+    defs = load_definitions()
+    apps = [("backend/dri/seed.py", True, banking)]
+    apps += [(f"experiments/apps/{d['file']}", False, build_state(d, tmp / "h7_apps")) for d in defs]
+    sandbox = tmp / "sandbox_h6_h7"
+    h6 = run_h6(banking, sandbox)
+    h7 = run_h7(apps, sandbox)
+    sha = {f"experiments/apps/{d['file']}": d["sha256"] for d in defs}
+    meta = {"h6_h7_results_sha256": sha256_hex(hashable_results(extension_results(h6, h7))),
+            "h6_h7": {"covers": "H6 without its per-case table, which is covered by H6.cases_sha256, and H7",
+                      "h6_grid": h6["grid"], "h6_scenarios": h6["scenarios"], "h6_cases_sha256": h6["cases_sha256"],
+                      "h7_applications": [{"application": a["application"], "source": a["source"], "input_sha256": a["input_sha256"],
+                                           "definition_sha256": sha.get(a["source"])} for a in h7["applications"]]}}
+    return h6, h7, meta
 
 
 def run_once(seeds: list[int] | None, restore_engine: str = "auto") -> dict:
@@ -156,7 +296,10 @@ def run_once(seeds: list[int] | None, restore_engine: str = "auto") -> dict:
         body["h4_seed_blocks"] = seeds
     r = c.post("/api/applications/1/research", json=body, headers=h)
     r.raise_for_status()
-    return r.json()
+    res = r.json()
+    res["H6"], res["H7"], meta = run_extensions(ref, tmp)
+    res["manifest"].update(meta)
+    return res
 
 
 def diff_paths(a, b, path=""):
@@ -196,7 +339,8 @@ def main():
     res = run_once(a.seeds, a.restore_engine)
     out = ROOT / "experiments"
     out.mkdir(exist_ok=True)
-    (out / "results.json").write_text(json.dumps(res, indent=2))
+    # the H6 per-case table (one row per scenario x policy) goes to h6_cases.csv only; results.json keeps its hash
+    (out / "results.json").write_text(json.dumps({**res, "H6": {k: v for k, v in res["H6"].items() if k != "cases"}}, indent=2))
     (out / "manifest.json").write_text(json.dumps(res["manifest"], indent=2))
     write_csv(out / "h1.csv", res["H1"])
     write_csv(out / "h2.csv", res["H2"])
@@ -207,6 +351,18 @@ def main():
     write_csv(out / "h5.csv", res["H5"]["rows"])
     write_csv(out / "h4_calibration_curve.csv", res["H4"].get("calibration_curve") or [])
     write_csv(out / "h4_unseen_faults.csv", (res["H4"].get("unseen_fault_types") or {}).get("runs") or [])
+    write_csv(out / "h6_cases.csv", res["H6"]["cases"])
+    write_csv(out / "h6_policies.csv", list(res["H6"]["policies"].values()))
+    write_csv(out / "h6_per_scenario.csv", res["H6"]["per_scenario"])
+    write_csv(out / "h7_applications.csv", [
+        {"application": a["application"], "source": a["source"], "tuned_on": a["tuned_on"], "components": len(a["components"]),
+         **{k: v for k, v in a["summary"].items() if k != "mismatches"}, "mismatches": len(a["summary"]["mismatches"]),
+         "baseline_decision": a["baseline"]["decision"], "baseline_readiness": a["baseline"]["readiness_score"],
+         "baseline_selected": a["baseline"]["selected"], "baseline_cost": a["baseline"]["selected_cost"],
+         "recovery_order": a["recovery_order"]["order"], "recovery_stages": a["recovery_order"]["stages"],
+         "recovery_order_matches_stages": a["recovery_order"]["matches"]} for a in res["H7"]["applications"]])
+    write_csv(out / "h7_scenarios.csv", [{"application": a["application"], **r} for a in res["H7"]["applications"]
+                                         for r in a["scenarios"]])
     me = res.get("measured") or {}
     write_csv(out / "measured_restore.csv", [{"phase": k, **me[k]} for k in ("create_ms", "restore_ms", "verify_ms",
                                                                             "transactions_ms", "drop_ms", "total_ms") if me.get(k)])
@@ -214,23 +370,28 @@ def main():
     (out / "results.md").write_text(md, encoding="utf-8")
     print(md)
     m = res["manifest"]
-    print(f"results_sha256 {m['results_sha256']}  input_sha256 {m['input_sha256']}  code {m['code']['sha256'][:16]}")
+    print(f"results_sha256 {m['results_sha256']}  h6_h7_results_sha256 {m['h6_h7_results_sha256']}  "
+          f"input_sha256 {m['input_sha256']}  code {m['code']['sha256'][:16]}")
     if a.check:
         from dri.engine.research import hashable_results
         res2 = run_once(a.seeds, a.restore_engine)
         same = res2["manifest"]["results_sha256"] == m["results_sha256"]
         same_in = res2["manifest"]["input_sha256"] == m["input_sha256"]
+        same_ext = res2["manifest"]["h6_h7_results_sha256"] == m["h6_h7_results_sha256"]
         diffs = list(diff_paths(hashable_results(res), hashable_results(res2)))
         for p in diffs[:20]:
             print("  differs:", p)
         print(f"REPRODUCIBILITY CHECK: second run on a fresh database -> input {'identical' if same_in else 'DIFFERENT'}, "
-              f"results {'identical' if same else 'DIFFERENT'} ({res2['manifest']['results_sha256']})")
+              f"results {'identical' if same else 'DIFFERENT'} ({res2['manifest']['results_sha256']}), "
+              f"H6/H7 {'identical' if same_ext else 'DIFFERENT'} ({res2['manifest']['h6_h7_results_sha256']})")
         (out / "reproducibility_check.json").write_text(json.dumps(
             {"run1": m["results_sha256"], "run2": res2["manifest"]["results_sha256"], "identical": same,
-             "input_identical": same_in, "differing_paths": diffs[:50],
+             "input_identical": same_in,
+             "h6_h7_run1": m["h6_h7_results_sha256"], "h6_h7_run2": res2["manifest"]["h6_h7_results_sha256"],
+             "h6_h7_identical": same_ext, "differing_paths": diffs[:50],
              "method": "two runs, each on a freshly seeded throw-away database, same code, seeds and relative reference time"},
             indent=2))
-        if not same:
+        if not (same and same_ext):
             sys.exit(1)
 
 

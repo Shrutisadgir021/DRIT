@@ -1,12 +1,12 @@
 """REST API (all routes under /api)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import Response
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from . import __version__, ledger, metrics, orchestrator, reports
+from . import __version__, alerts, ledger, metrics, orchestrator, reports
 from .config import get_settings
 from .db import get_session, utcnow
 from .engine.changes import CHANGE_MATRIX, Change, diff_attributes
@@ -26,7 +26,7 @@ from .schemas import (ApplicationIn, AttributesPatch, BackupCreateIn, ComponentA
                       PasswordChangeIn, PolicyIn, PrimaryWritesIn, RecoveryActionIn, ResolveIn, SensitivityIn,
                       ResearchIn, SimulationIn,
                       StrategyUpdateIn, TwinIn, TwinMatrixIn, UserCreateIn, UserUpdateIn)
-from .security import current_user, hash_password, issue_token, require, revoke_token, verify_password
+from .security import ROLE_LEVEL, LoginLimiter, current_user, hash_password, issue_token, require, revoke_token, verify_password
 from .services import (add_evidence, audit, get_app, load_state, record_changes, revalidate, run_full_validation,
                        run_targeted_validation, scan_all_apps, scan_drift, validate_all_apps, verify_evidence_chain)
 
@@ -134,13 +134,37 @@ def health():
     return {"status": "ok", "mode": "simulation", "time": iso(utcnow())}
 
 
+def _login_limiter(request: Request) -> LoginLimiter:
+    lim = getattr(request.app.state, "login_limiter", None)
+    if lim is None:  # router mounted without create_app()
+        s = get_settings()
+        lim = request.app.state.login_limiter = LoginLimiter(s.login_max_failures, s.login_window_s)
+    return lim
+
+
+def _too_many(wait: int) -> HTTPException:
+    return HTTPException(429, f"too many failed sign-in attempts for this user from your address; try again in {wait} s",
+                         headers={"Retry-After": str(wait)})
+
+
 @router.post("/auth/login")
-def login(body: LoginIn, db: Session = Depends(get_session)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_session)):
+    limiter = _login_limiter(request)
+    ip = request.client.host if request.client else "unknown"
+    key = (body.username, ip)
+    wait = limiter.retry_after(key)
+    if wait:
+        raise _too_many(wait)
     u = db.scalar(select(User).where(User.username == body.username))
     if not u or not verify_password(body.password, u.password_hash):
         audit(db, body.username, "auth.login", outcome="denied")
+        wait = limiter.failure(key)
+        if wait:
+            audit(db, body.username, "auth.lockout", f"client:{ip}", "locked",
+                  {"failures": limiter.max_failures, "window_s": limiter.window_s, "retry_after_s": wait})
         db.commit()
         raise HTTPException(401, "invalid username or password")
+    limiter.reset(key)
     token = issue_token(db, u)
     audit(db, u.username, "auth.login")
     db.commit()
@@ -373,7 +397,7 @@ def job_status(job_id: str, _: User = Depends(viewer)):
 
 
 @router.get("/system")
-def system(db: Session = Depends(get_session), _: User = Depends(viewer)):
+def system(db: Session = Depends(get_session), user: User = Depends(viewer)):
     from .db import dialect
     from .tasks import jobs_status
     s = get_settings()
@@ -383,9 +407,21 @@ def system(db: Session = Depends(get_session), _: User = Depends(viewer)):
                    "fallback_reason": getattr(eng, "fallback_reason", None)}
     except ValueError as e:
         restore = {"mode": s.restore_engine, "engine": None, "error": str(e)}
-    return {"database": dialect(), "jobs": jobs_status(), "mode": "simulation", "version": __version__,
-            "restore_engine": restore,
-            "links": {"api_docs": "/docs", "metrics": "/metrics", "grafana": s.grafana_url, "prometheus": s.prometheus_url}}
+    out = {"database": dialect(), "jobs": jobs_status(), "mode": "simulation", "version": __version__,
+           "restore_engine": restore, "alerts": alerts.status(),
+           "links": {"api_docs": "/docs", "metrics": "/metrics", "grafana": s.grafana_url, "prometheus": s.prometheus_url}}
+    if ROLE_LEVEL.get(user.role, 0) >= ROLE_LEVEL["admin"]:
+        from .seed import default_passwords_in_use
+        out["default_passwords_in_use"] = default_passwords_in_use(db)  # admins only
+    return out
+
+
+@router.post("/alerts/test")
+def alerts_test(db: Session = Depends(get_session), user: User = Depends(admin)):
+    """Send a test message to the configured webhook (DRI_ALERT_WEBHOOK_URL) and return the delivery result."""
+    if not alerts.status()["enabled"]:
+        raise HTTPException(503, "alerts are disabled (DRI_ALERT_WEBHOOK_URL not set)")
+    return alerts.send_test(db, user.username)
 
 
 @router.get("/applications/{app_id}/readiness")
@@ -547,6 +583,68 @@ def list_changes(app_id: int, db: Session = Depends(get_session), _: User = Depe
     get_app(db, app_id)
     return [ser_change(c) for c in db.scalars(select(ChangeEvent).where(ChangeEvent.application_id == app_id)
                                               .order_by(ChangeEvent.id.desc()).limit(200))]
+
+
+def _run_brief(db: Session, run: ValidationRun | None) -> dict | None:
+    if not run:
+        return None
+    ra = db.scalar(select(ReadinessAssessment).where(ReadinessAssessment.run_id == run.id))
+    return {"id": run.id, "kind": run.kind, "trigger": run.trigger, "end_time": iso(run.end_time or run.start_time),
+            "final_decision": run.final_decision, "readiness": {"score": ra.score, "status": ra.status} if ra else None}
+
+
+@router.get("/applications/{app_id}/drift-since-approval")
+def drift_since_approval(app_id: int, db: Session = Depends(get_session), _: User = Depends(viewer)):
+    """What changed between the latest validation run that was RECOVERY_APPROVABLE and the latest run: checks whose
+    result changed, readiness and decision before/after, and the change events recorded in between."""
+    from sqlalchemy import and_, or_
+    get_app(db, app_id)
+    done = (ValidationRun.application_id == app_id, ValidationRun.status == "completed")
+    latest = db.scalar(select(ValidationRun).where(*done).order_by(ValidationRun.id.desc()).limit(1))
+    approved = db.scalar(select(ValidationRun).where(*done, ValidationRun.final_decision == "RECOVERY_APPROVABLE")
+                         .order_by(ValidationRun.id.desc()).limit(1))
+    la, ap = _run_brief(db, latest), _run_brief(db, approved)
+
+    def score(b):
+        return b["readiness"]["score"] if b and b["readiness"] else None
+
+    out = {"application_id": app_id, "approved_run": ap, "latest_run": la, "never_approved": approved is None,
+           "same_run": bool(approved and latest and approved.id == latest.id),
+           "decision": {"before": ap["final_decision"] if ap else None, "after": la["final_decision"] if la else None,
+                        "changed": None},
+           "readiness": {"before": score(ap), "after": score(la),
+                         "delta": round(score(la) - score(ap), 2) if score(ap) is not None and score(la) is not None else None},
+           "checks_changed": [], "changes": [], "simulated": True}
+    if approved is None:
+        out["message"] = ("never approved: no validation run of this application has reached RECOVERY_APPROVABLE yet"
+                          if latest else "never approved: the application has not been validated yet")
+        return out
+    out["decision"]["changed"] = out["decision"]["before"] != out["decision"]["after"]
+    if out["same_run"]:
+        out["message"] = f"the latest validation (run #{latest.id}) is the last approval: nothing has drifted"
+        return out
+    before = {r.check_id: r for r in approved.results}
+    after = {r.check_id: r for r in latest.results}
+    for cid in sorted(set(before) | set(after)):
+        b, a = before.get(cid), after.get(cid)
+        if (b.result if b else None) != (a.result if a else None):
+            ref = a or b
+            out["checks_changed"].append({"check_id": cid, "name": ref.name, "component": ref.component,
+                                          "before": b.result if b else None, "after": a.result if a else None})
+    # change events between the two runs: validated by a run after the approval up to the latest run (drift found by
+    # a full run is stored just after that run ends, so run ids are more reliable than timestamps), plus not yet
+    # validated events detected between the two run end times
+    t0, t1 = approved.end_time or approved.start_time, latest.end_time or latest.start_time
+    vrid = ChangeEvent.validation_run_id
+    evs = db.scalars(select(ChangeEvent).where(
+        ChangeEvent.application_id == app_id,
+        or_(and_(vrid > approved.id, vrid <= latest.id),
+            and_(vrid.is_(None), ChangeEvent.detected_at > t0, ChangeEvent.detected_at <= t1)))
+        .order_by(ChangeEvent.id))
+    out["changes"] = [ser_change(c) for c in evs]
+    out["message"] = (f"{len(out['checks_changed'])} check result(s) and {len(out['changes'])} recorded change(s) "
+                      f"since the last approval (run #{approved.id})")
+    return out
 
 
 # ---------------------------------------------------------------------------- simulated disaster + orchestration

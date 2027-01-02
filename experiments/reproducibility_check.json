@@ -3,6 +3,9 @@
   "run2": "d78abc54a365240aab57cd8b54b6a20e0028dd3d7198dfa6e7b61e7d273ae269",
   "identical": true,
   "input_identical": true,
+  "h6_h7_run1": "ca040679ea9989ecbe23ee4549d7e4b0431d325cba9bc2ddeac054f78015f301",
+  "h6_h7_run2": "ca040679ea9989ecbe23ee4549d7e4b0431d325cba9bc2ddeac054f78015f301",
+  "h6_h7_identical": true,
   "differing_paths": [],
   "method": "two runs, each on a freshly seeded throw-away database, same code, seeds and relative reference time"
 }

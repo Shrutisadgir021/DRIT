@@ -47,12 +47,15 @@ app state ─► graph ─► 31 checks ─► readiness gate ─► strategy + 
 ## 2. Researcher track
 
 ```powershell
-python scripts/run_experiments.py            # H1–H5: experiments/results.md, results.json, CSVs, manifest.json
+python scripts/run_experiments.py            # H1–H7: experiments/results.md, results.json, CSVs, manifest.json
 python scripts/run_experiments.py --check    # run twice on fresh databases; fails if the results differ
 python scripts/run_experiments.py --seeds 1 100001 200001 --restore-engine postgres
 ```
 
-- Results are hashed without wall-clock fields; measured timings are reported separately.
+- Results are hashed without wall-clock fields; measured timings are reported separately. `results_sha256` covers
+  H1–H5 (computed by the research endpoint); `h6_h7_results_sha256` covers H6 and H7 (`dri/engine/research_ext.py`).
+- H7 also runs on the experiment-only applications in `experiments/apps/*.json`. They are registered in a throw-away
+  in-memory database (`dri/experiment_apps.py`), never seeded into the product database.
 - Label every number **simulated** or **measured**. The twin predicts this simulation, not real cloud recovery.
 - A change that moves a result must say why in the pull request.
 
@@ -70,13 +73,23 @@ python scripts/run_experiments.py --seeds 1 100001 200001 --restore-engine postg
 
 ```powershell
 cd backend
-python -m pytest -q                                            # SQLite: 151 run, 8 PostgreSQL-only skipped
+python -m pytest -q                                            # SQLite: 184 run, 8 PostgreSQL-only skipped
 $env:DRI_TEST_PG_ADMIN_URL = "postgresql://dri:...@localhost:5432/dri"
 $env:DRI_RESTORE_PG_URL    = $env:DRI_TEST_PG_ADMIN_URL
-python -m pytest -q                                            # all 159
+python -m pytest -q                                            # all 192
+pip install coverage; python -m coverage run --source=dri -m pytest -q; python -m coverage report   # 91% on SQLite
 ```
 
 The PostgreSQL tests create and drop `dri_rt_*` scratch databases and roles; they never touch the main database.
+The isolation test expects the main database to contain the application tables (as on a running stack); on an
+empty server, create them first, as `.github/workflows/ci.yml` does.
+
+## Real measurements
+
+`experiments/real/` measures a real PostgreSQL failover, injected network faults and restores (R1–R3) in throwaway
+containers named `drit-real-*`; it never touches the stack's database. Run it with
+`docker compose -f experiments/real/compose.yaml run --rm --build runner` (about 15 minutes; `--quick` for a smoke
+test) and see [experiments/real/README.md](experiments/real/README.md).
 
 ## Figures
 

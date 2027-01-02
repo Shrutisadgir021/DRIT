@@ -1,0 +1,15 @@
+scenario,cases,cases_with_a_feasible_strategy,drit_selected,drit_no_plan,always_full_standby_violating,always_warm_standby_violating,always_backup_restore_violating,cheapest_ignoring_constraints_violating
+no_failure,378,252,"{""full_standby"": 42, ""warm_standby"": 190, ""backup_restore"": 20}",126,252,168,358,358
+aws_region_outage,378,252,"{""full_standby"": 42, ""warm_standby"": 190, ""backup_restore"": 20}",126,252,168,358,358
+primary_service_failure,378,252,"{""full_standby"": 42, ""warm_standby"": 190, ""backup_restore"": 20}",126,252,168,358,358
+database_failure,378,252,"{""full_standby"": 42, ""warm_standby"": 190, ""backup_restore"": 20}",126,252,168,358,358
+network_interruption,378,0,"{""full_standby"": 0, ""warm_standby"": 0, ""backup_restore"": 0}",378,378,378,378,378
+high_latency,378,150,"{""full_standby"": 50, ""warm_standby"": 90, ""backup_restore"": 10}",228,288,278,368,368
+invalid_credentials,378,0,"{""full_standby"": 0, ""warm_standby"": 0, ""backup_restore"": 0}",378,378,378,378,378
+missing_dns,378,0,"{""full_standby"": 0, ""warm_standby"": 0, ""backup_restore"": 0}",378,378,378,378,378
+replication_delay,378,108,"{""full_standby"": 18, ""warm_standby"": 70, ""backup_restore"": 20}",270,324,288,358,358
+capacity_shortage,378,126,"{""full_standby"": 126, ""warm_standby"": 0, ""backup_restore"": 0}",252,252,378,378,378
+auth_outage,378,0,"{""full_standby"": 0, ""warm_standby"": 0, ""backup_restore"": 0}",378,378,378,378,378
+backup_corruption,378,252,"{""full_standby"": 42, ""warm_standby"": 210, ""backup_restore"": 0}",126,252,168,378,378
+missing_configuration,378,0,"{""full_standby"": 0, ""warm_standby"": 0, ""backup_restore"": 0}",378,378,378,378,378
+silent_backup_corruption,378,252,"{""full_standby"": 42, ""warm_standby"": 210, ""backup_restore"": 0}",126,252,168,378,378

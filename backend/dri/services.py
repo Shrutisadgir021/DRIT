@@ -241,7 +241,14 @@ def run_full_validation(db: Session, app: Application, actor: str, trigger: str 
     db.commit()
     if drift:
         _record_scanned(db, app, drift, last.end_time or last.start_time, run.id)
+    _alert(db, app, run)
     return run
+
+
+def _alert(db: Session, app: Application, run: ValidationRun):
+    """Webhook alert if readiness got worse (no-op unless DRI_ALERT_WEBHOOK_URL is set; never raises)."""
+    from .alerts import notify_validation
+    notify_validation(db, app, run)
 
 
 def run_targeted_validation(db: Session, app: Application, changes: list[Change], actor: str, trigger: str) -> ValidationRun:
@@ -257,6 +264,7 @@ def run_targeted_validation(db: Session, app: Application, changes: list[Change]
     plan["checks_full_equivalent"] = len(merged)
     run = _persist_run(db, app, state, "targeted", trigger, merged, len(fresh), started, start_time, actor, plan)
     db.commit()
+    _alert(db, app, run)
     return run
 
 
